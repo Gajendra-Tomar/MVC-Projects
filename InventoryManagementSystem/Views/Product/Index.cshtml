@@ -1,0 +1,205 @@
+﻿@model dynamic
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Product Master</h2>
+
+<button class="btn btn-success mb-3"
+        data-bs-toggle="modal"
+        data-bs-target="#productModal">
+    Add Product
+</button>
+
+<table class="table table-bordered">
+
+    <thead>
+
+        <tr>
+
+            <th>Name</th>
+
+            <th>Code</th>
+
+            <th>Category</th>
+
+            <th>Purchase</th>
+
+            <th>Sale</th>
+
+            <th>Stock</th>
+
+            <th>Action</th>
+
+        </tr>
+
+    </thead>
+
+    <tbody>
+
+        @foreach (var item in Model)
+        {
+            <tr>
+
+                <td>@item.ProductName</td>
+
+                <td>@item.ProductCode</td>
+
+                <td>@item.CategoryName</td>
+
+                <td>@item.PurchasePrice</td>
+
+                <td>@item.SalePrice</td>
+
+                <td>@item.CurrentStock</td>
+
+                <td>
+                    Edit | Delete
+                </td>
+
+            </tr>
+        }
+
+    </tbody>
+
+</table>
+
+
+
+<div class="modal fade"
+     id="productModal">
+
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5>Product</h5>
+            </div>
+
+            <div class="modal-body">
+
+                <input type="hidden"
+                       id="ProductId" />
+
+                <select id="CategoryId"
+                        class="form-control mb-2">
+
+                    <option value="">
+                        Select Category
+                    </option>
+
+                </select>
+
+                <input type="text"
+                       id="ProductName"
+                       class="form-control mb-2"
+                       placeholder="Product Name" />
+
+                <input type="text"
+                       id="ProductCode"
+                       class="form-control mb-2"
+                       placeholder="Product Code" />
+
+                <input type="number"
+                       id="PurchasePrice"
+                       class="form-control mb-2"
+                       placeholder="Purchase Price" />
+
+                <input type="number"
+                       id="SalePrice"
+                       class="form-control mb-2"
+                       placeholder="Sale Price" />
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button class="btn btn-primary"
+                        onclick="SaveProduct()">
+
+                    Save
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    function SaveProduct() {
+        var obj =
+        {
+            CategoryId:
+                $("#CategoryId").val(),
+
+            ProductName:
+                $("#ProductName").val(),
+
+            ProductCode:
+                $("#ProductCode").val(),
+
+            PurchasePrice:
+                $("#PurchasePrice").val(),
+
+            SalePrice:
+                $("#SalePrice").val()
+        };
+
+        $.ajax({
+
+            url: '/Product/Save',
+
+            type: 'POST',
+
+            data: obj,
+
+            success: function () {
+                Swal.fire(
+                    "Success",
+                    "Product Saved",
+                    "success");
+
+                setTimeout(function () {
+                    location.reload();
+                }, 1000);
+            }
+        });
+    }
+
+    $(document).ready(function () {
+
+        LoadCategory();
+
+        $('.table').DataTable();
+    });
+
+    function LoadCategory() {
+        $.get('/Product/GetCategories',
+            function (data) {
+                $("#CategoryId").empty();
+
+                $("#CategoryId").append(
+                    '<option value="">Select Category</option>');
+
+                $.each(data, function (i, v) {
+                    $("#CategoryId").append(
+
+                        '<option value="' +
+                        v.CategoryId +
+                        '">' +
+                        v.CategoryName +
+                        '</option>'
+
+                    );
+                });
+            });
+    }
+
+</script>

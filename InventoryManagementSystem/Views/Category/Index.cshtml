@@ -1,0 +1,204 @@
+﻿@model IEnumerable<InventoryManagementSystem.Models.Category>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Categories</h2>
+
+<button class="btn btn-success mb-3"
+        data-bs-toggle="modal"
+        data-bs-target="#categoryModal">
+    Add Category
+</button>
+
+<input type="hidden" id="CategoryId" />
+
+<table class="table table-bordered">
+
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Category Name</th>
+            <th>Description</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        @foreach (var item in Model)
+        {
+        <tr>
+
+            <td>@item.CategoryId</td>
+
+            <td>@item.CategoryName</td>
+
+            <td>@item.Description</td>
+
+            <td>
+
+                <button class="btn btn-warning btn-sm"
+                        onclick="EditCategory(
+                    '@item.CategoryId',
+                    '@item.CategoryName',
+                    '@item.Description')">
+
+                    Edit
+
+                </button>
+
+                <button class="btn btn-danger btn-sm"
+                        onclick="DeleteCategory(@item.CategoryId)">
+
+                    Delete
+
+                </button>
+
+            </td>
+
+        </tr>
+        }
+
+    </tbody>
+
+</table>
+
+
+
+
+<div class="modal fade"
+     id="categoryModal">
+
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5>Add Category</h5>
+            </div>
+
+            <div class="modal-body">
+
+                <input type="text"
+                       id="CategoryName"
+                       class="form-control mb-2"
+                       placeholder="Category Name" />
+
+                <textarea id="Description"
+                          class="form-control"
+                          placeholder="Description"></textarea>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button class="btn btn-primary"
+                        onclick="SaveCategory()">
+                    Save
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+<script>
+
+    function SaveCategory() {
+        if ($("#CategoryName").val() == "") {
+            Swal.fire(
+                "Validation",
+                "Enter Category Name",
+                "warning");
+
+            return;
+        }
+
+        var obj =
+        {
+            CategoryId:
+                $("#CategoryId").val(),
+
+            CategoryName:
+                $("#CategoryName").val(),
+
+            Description:
+                $("#Description").val(),
+
+            IsActive: true
+        };
+
+        $.ajax({
+
+            url: '/Category/SaveORUpdateCategory',
+
+            type: 'POST',
+
+            data: obj,
+
+            success: function () {
+                Swal.fire(
+                    "Success",
+                    "Record Saved",
+                    "success");
+
+                setTimeout(function () {
+                    location.reload();
+                }, 1000);
+            }
+        });
+    }
+
+
+    function EditCategory(id, name, description) {
+        $("#CategoryId").val(id);
+
+        $("#CategoryName").val(name);
+
+        $("#Description").val(description);
+
+        $("#categoryModal").modal('show');
+    }
+
+
+    function DeleteCategory(id) {
+        Swal.fire({
+
+            title: 'Delete Record?',
+
+            icon: 'warning',
+
+            showCancelButton: true
+
+        }).then((result) => {
+
+            if (result.isConfirmed) {
+                $.ajax({
+
+                    url: '/Category/Delete',
+
+                    type: 'POST',
+
+                    data: { id: id },
+
+                    success: function () {
+                        location.reload();
+                    }
+                });
+            }
+        });
+    }
+
+
+
+</script>
+
+
