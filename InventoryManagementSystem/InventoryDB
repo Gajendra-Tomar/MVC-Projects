@@ -76,4 +76,17 @@ VALUES
 );
 
 
+===============================================26-06-2026=============================
+CREATE TABLE Suppliers
+(
+    SupplierId INT IDENTITY(1,1) PRIMARY KEY,
+    SupplierName NVARCHAR(150) NOT NULL,
+    ContactNo NVARCHAR(15),
+    Email NVARCHAR(100),
+    Address NVARCHAR(300),
+    IsActive BIT NOT NULL DEFAULT(1),
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE())
+);
+
+
 
