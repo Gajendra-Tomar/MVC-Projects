@@ -1,0 +1,79 @@
+CREATE DATABASE InventoryDB;
+GO
+
+USE InventoryDB;
+GO
+
+
+
+CREATE TABLE Categories
+(
+    CategoryId INT IDENTITY(1,1) PRIMARY KEY,
+    CategoryName NVARCHAR(100) NOT NULL,
+    Description NVARCHAR(500),
+    IsActive BIT DEFAULT 1,
+    CreatedDate DATETIME DEFAULT GETDATE()
+);
+
+
+
+CREATE TABLE Products
+(
+    ProductId INT IDENTITY(1,1) PRIMARY KEY,
+    CategoryId INT NOT NULL,
+    ProductName NVARCHAR(200) NOT NULL,
+    ProductCode NVARCHAR(50),
+    PurchasePrice DECIMAL(18,2),
+    SalePrice DECIMAL(18,2),
+    CurrentStock INT DEFAULT 0,
+    IsActive BIT DEFAULT 1,
+    CreatedDate DATETIME DEFAULT GETDATE(),
+
+    CONSTRAINT FK_Product_Category
+    FOREIGN KEY(CategoryId)
+    REFERENCES Categories(CategoryId)
+);
+
+
+
+CREATE TABLE Suppliers
+(
+    SupplierId INT IDENTITY(1,1) PRIMARY KEY,
+    SupplierName NVARCHAR(200),
+    ContactNo NVARCHAR(20),
+    Email NVARCHAR(200),
+    Address NVARCHAR(500),
+    CreatedDate DATETIME DEFAULT GETDATE()
+);
+
+
+
+CREATE TABLE Users
+(
+    UserId INT IDENTITY(1,1) PRIMARY KEY,
+    UserName NVARCHAR(100),
+    Password NVARCHAR(500),
+    FullName NVARCHAR(200),
+    RoleName NVARCHAR(50),
+    IsActive BIT DEFAULT 1
+);
+
+
+
+INSERT INTO Users
+(
+    UserName,
+    Password,
+    FullName,
+    RoleName
+)
+VALUES
+(
+    'admin',
+    'admin123',
+    'System Admin',
+    'Admin'
+);
+
+
+
