@@ -20,6 +20,11 @@ namespace InventoryManagementSystem.DAL
 
         public DbSet<Supplier> Suppliers { get; set; }
 
+        public DbSet<Customer> Customers { get; set; }
+
+        public DbSet<Purchase> Purchases { get; set; }
+
+        public DbSet<PurchaseDetail> PurchaseDetails { get; set; }
 
     }
 }

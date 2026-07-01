@@ -1,0 +1,185 @@
+﻿@model IEnumerable<InventoryManagementSystem.Models.Customer>
+
+@{
+    ViewBag.Title = "Customer Master";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <div class="card">
+
+        <div class="card-header bg-primary text-white">
+
+            <h4>Customer Master</h4>
+
+        </div>
+
+        <div class="card-body">
+
+            <button class="btn btn-success mb-3"
+                    onclick="ClearCustomer()"
+                    data-bs-toggle="modal"
+                    data-bs-target="#customerModal">
+
+                Add Customer
+
+            </button>
+
+            <table class="table table-bordered table-striped"
+                   id="tblCustomer">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Name</th>
+
+                        <th>Mobile</th>
+
+                        <th>Email</th>
+
+                        <th>Address</th>
+
+                        <th width="180">Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+
+                            <td>@item.CustomerId</td>
+
+                            <td>@item.CustomerName</td>
+
+                            <td>@item.MobileNo</td>
+
+                            <td>@item.Email</td>
+
+                            <td>@item.Address</td>
+
+                            <td>
+
+                                <button class="btn btn-warning btn-sm"
+                                        onclick="EditCustomer(@item.CustomerId)">
+
+                                    Edit
+
+                                </button>
+
+                                <button class="btn btn-danger btn-sm"
+                                        onclick="DeleteCustomer(@item.CustomerId)">
+
+                                    Delete
+
+                                </button>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+            <div class="modal fade"
+                 id="customerModal">
+
+                <div class="modal-dialog">
+
+                    <div class="modal-content">
+
+                        <div class="modal-header bg-primary text-white">
+
+                            <h5>Customer</h5>
+
+                        </div>
+
+                        <div class="modal-body">
+
+                            <input type="hidden"
+                                   id="CustomerId" />
+
+                            <div class="mb-2">
+
+                                <label>Customer Name</label>
+
+                                <input type="text"
+                                       id="CustomerName"
+                                       class="form-control" />
+
+                            </div>
+
+                            <div class="mb-2">
+
+                                <label>Mobile Number</label>
+
+                                <input type="text"
+                                       id="MobileNo"
+                                       class="form-control" />
+
+                            </div>
+
+                            <div class="mb-2">
+
+                                <label>Email</label>
+
+                                <input type="email"
+                                       id="Email"
+                                       class="form-control" />
+
+                            </div>
+
+                            <div class="mb-2">
+
+                                <label>Address</label>
+
+<textarea id="Address"
+          class="form-control">
+
+</textarea>
+
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button class="btn btn-secondary"
+                                    data-bs-dismiss="modal">
+
+                                Close
+
+                            </button>
+
+                            <button class="btn btn-primary"
+                                    onclick="SaveCustomer()">
+
+                                Save
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script src="~/Scripts/InventoryManagementJS/customer.js"></script>

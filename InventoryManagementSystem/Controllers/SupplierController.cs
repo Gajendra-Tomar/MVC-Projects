@@ -1,81 +1,126 @@
-﻿using System;
+﻿using InventoryManagementSystem.Models;
+using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
+using System.Configuration;
+using System.Net.Http;
+using System.Text;
+using System.Threading.Tasks;
 using System.Web.Mvc;
-using InventoryManagementSystem.DAL;
-using InventoryManagementSystem.Models;
 
 namespace InventoryManagementSystem.Controllers
 {
     public class SupplierController : Controller
     {
-        // GET: Supplier
-        InventoryDBContext db = new InventoryDBContext();
+        private readonly string apiUrl = ConfigurationManager.AppSettings["InventoryWebAPI"];
 
-        public ActionResult Index()
+        public async Task<ActionResult> Index()
         {
             if (Session["UserId"] == null)
             {
                 return RedirectToAction("Login", "Account");
             }
 
-            var supplierList = db.Suppliers
-                                 .OrderByDescending(x => x.SupplierId)
-                                 .ToList();
+            using (HttpClient client = new HttpClient())
+            {
+                HttpResponseMessage response = await client.GetAsync(apiUrl + "GetSuppliers");
 
-            return View(supplierList);
+                if (response.IsSuccessStatusCode)
+                {
+                    var data = await response.Content.ReadAsStringAsync();
+                    var suppliers = JsonConvert.DeserializeObject<List<Supplier>>(data);
+
+                    return View(suppliers);
+                }
+            }
+
+            return View(new List<Supplier>());
         }
 
         [HttpPost]
-        public JsonResult Save(Supplier model)
+        public async Task<JsonResult> Save(Supplier model)
         {
-            if (model.SupplierId == 0)
+            try
             {
-                model.CreatedDate = DateTime.Now;
-                model.IsActive = true;
+                using (HttpClient client = new HttpClient())
+                {
+                    var json = JsonConvert.SerializeObject(model);
+                    var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                db.Suppliers.Add(model);
+                    HttpResponseMessage response;
+
+                    if (model.SupplierId == 0)
+                    {
+                        response = await client.PostAsync(apiUrl + "AddSupplier", content);
+                    }
+                    else
+                    {
+                        response = await client.PutAsync(apiUrl + "UpdateSupplier", content);
+                    }
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        return Json(new
+                        {
+                            success = true,
+                            message = "Supplier Saved Successfully."
+                        });
+                    }
+
+                    return Json(new
+                    {
+                        success = false,
+                        message = "API Error."
+                    });
+                }
             }
-            else
+            catch (Exception ex)
             {
-                var supplier = db.Suppliers.Find(model.SupplierId);
-
-                supplier.SupplierName = model.SupplierName;
-                supplier.ContactNo = model.ContactNo;
-                supplier.Email = model.Email;
-                supplier.Address = model.Address;
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
             }
-
-            db.SaveChanges();
-
-            return Json(new
-            {
-                success = true,
-                message = "Supplier Saved Successfully"
-            });
         }
 
         [HttpPost]
-        public JsonResult Delete(int id)
+        public async Task<JsonResult> Delete(int id)
         {
-            var supplier = db.Suppliers.Find(id);
-
-            if (supplier != null)
+            try
             {
-                db.Suppliers.Remove(supplier);
-                db.SaveChanges();
+                using (HttpClient client = new HttpClient())
+                {
+                    HttpResponseMessage response = await client.DeleteAsync(apiUrl + "DeleteSupplier/" + id);
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        return Json(new
+                        {
+                            success = true,
+                            message = "Supplier Deleted Successfully."
+                        });
+                    }
+
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Delete Failed."
+                    });
+                }
             }
-
-            return Json(new
+            catch (Exception ex)
             {
-                success = true,
-                message = "Supplier Deleted Successfully"
-            });
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
         }
+
+
+
+
     }
 }
-
-
-
-

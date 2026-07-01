@@ -1,0 +1,189 @@
+﻿using InventoryManagementSystem.DAL;
+using InventoryManagementSystem.Models;
+using InventoryManagementSystem.Models.ViewModels;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Linq;
+using System.Net.Http;
+using System.Text;
+using System.Threading.Tasks;
+using System.Web;
+using System.Web.Mvc;
+
+namespace InventoryManagementSystem.Controllers
+{
+    public class PurchaseController : Controller
+    {
+        private readonly string apiUrl = ConfigurationManager.AppSettings["InventoryWebAPI"];
+        public ActionResult Index(int? id)
+        {
+            ViewBag.PurchaseId = id ?? 0;
+
+            return View();
+        }
+
+
+        [HttpGet]
+        public async Task<JsonResult> GetSuppliers()
+        {
+            try
+            {
+                using (HttpClient client = new HttpClient())
+                {
+                    client.BaseAddress = new Uri(apiUrl);
+
+                    HttpResponseMessage response =
+                        await client.GetAsync("GetSuppliers");
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var json = await response.Content.ReadAsStringAsync();
+
+                        var data = JsonConvert.DeserializeObject<List<Supplier>>(json);
+
+                        return Json(data, JsonRequestBehavior.AllowGet);
+                    }
+
+                    return Json(new List<Supplier>(), JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch
+            {
+                return Json(new List<Supplier>(), JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+        [HttpGet]
+        public async Task<JsonResult> GetProducts()
+        {
+            try
+            {
+                using (HttpClient client = new HttpClient())
+                {
+                    client.BaseAddress = new Uri(apiUrl);
+
+                    HttpResponseMessage response =
+                        await client.GetAsync("GetProducts");
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var json = await response.Content.ReadAsStringAsync();
+
+                        var data = JsonConvert.DeserializeObject<List<Product>>(json);
+
+                        return Json(data, JsonRequestBehavior.AllowGet);
+                    }
+
+                    return Json(new List<Product>(), JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch
+            {
+                return Json(new List<Product>(), JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+        [HttpPost]
+        public async Task<JsonResult> Save(PurchaseVM model)
+        {
+            try
+            {
+                using (HttpClient client = new HttpClient())
+                {
+                    client.BaseAddress = new Uri(apiUrl);
+
+                    var json = JsonConvert.SerializeObject(model);
+
+                    var content = new StringContent(
+                        json,
+                        Encoding.UTF8,
+                        "application/json");
+
+                    HttpResponseMessage response =
+                        await client.PostAsync("SavePurchase", content);
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        return Json(new
+                        {
+                            success = true,
+                            message = "Purchase Saved Successfully."
+                        });
+                    }
+
+                    string error = await response.Content.ReadAsStringAsync();
+
+                    return Json(new
+                    {
+                        success = false,
+                        message = error
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
+
+        [HttpGet]
+        public async Task<JsonResult> GetPurchaseList()
+        {
+            try
+            {
+                using (HttpClient client = new HttpClient())
+                {
+                    client.BaseAddress = new Uri(apiUrl);
+
+                    HttpResponseMessage response =
+                        await client.GetAsync("Purchase/GetPurchaseList");
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var json = await response.Content.ReadAsStringAsync();
+
+                        var data = JsonConvert.DeserializeObject<List<PurchaseListVM>>(json);
+
+                        return Json(data, JsonRequestBehavior.AllowGet);
+                    }
+
+                    return Json(new List<PurchaseListVM>(), JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch
+            {
+                return Json(new List<PurchaseListVM>(), JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+        [HttpGet]
+        public async Task<JsonResult> GetPurchaseById(int id)
+        {
+            using (HttpClient client = new HttpClient())
+            {
+                client.BaseAddress = new Uri(apiUrl);
+
+                HttpResponseMessage response =
+                    await client.GetAsync("Purchase/GetPurchaseById?id=" + id);
+
+                var json = await response.Content.ReadAsStringAsync();
+
+                return Json(json, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+    }
+}
+
+

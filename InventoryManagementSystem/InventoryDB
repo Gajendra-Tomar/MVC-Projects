@@ -34,19 +34,8 @@ CREATE TABLE Products
     REFERENCES Categories(CategoryId)
 );
 
-
-
-CREATE TABLE Suppliers
-(
-    SupplierId INT IDENTITY(1,1) PRIMARY KEY,
-    SupplierName NVARCHAR(200),
-    ContactNo NVARCHAR(20),
-    Email NVARCHAR(200),
-    Address NVARCHAR(500),
-    CreatedDate DATETIME DEFAULT GETDATE()
-);
-
-
+ALTER TABLE Products
+ADD CurrentStock DECIMAL(18,2) NOT NULL DEFAULT(0)
 
 CREATE TABLE Users
 (
@@ -89,4 +78,53 @@ CREATE TABLE Suppliers
 );
 
 
+
+CREATE TABLE Customers
+(
+    CustomerId INT IDENTITY(1,1) PRIMARY KEY,
+    CustomerName NVARCHAR(150) NOT NULL,
+    MobileNo NVARCHAR(15),
+    Email NVARCHAR(100),
+    Address NVARCHAR(300),
+    IsActive BIT NOT NULL DEFAULT(1),
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE())
+);
+
+
+CREATE TABLE Purchases
+(
+    PurchaseId INT IDENTITY(1,1) PRIMARY KEY,
+
+    SupplierId INT NOT NULL,
+
+    InvoiceNo NVARCHAR(50),
+
+    PurchaseDate DATETIME NOT NULL,
+
+    GrandTotal DECIMAL(18,2),
+
+    Remarks NVARCHAR(500),
+
+    IsActive BIT DEFAULT(1),
+
+    CreatedDate DATETIME DEFAULT(GETDATE())
+)
+
+
+CREATE TABLE PurchaseDetails
+(
+    PurchaseDetailId INT IDENTITY(1,1) PRIMARY KEY,
+
+    PurchaseId INT NOT NULL,
+
+    ProductId INT NOT NULL,
+
+    Qty DECIMAL(18,2) NOT NULL,
+
+    Rate DECIMAL(18,2) NOT NULL,
+
+    Amount DECIMAL(18,2) NOT NULL,
+
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE())
+)
 

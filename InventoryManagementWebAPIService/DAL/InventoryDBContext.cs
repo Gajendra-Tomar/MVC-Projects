@@ -10,12 +10,22 @@ namespace InventoryManagementWebAPIService.DAL
     public class InventoryDBContext : DbContext
     {
         public InventoryDBContext()
-                  : base("InventoryDBContext")
+            : base("InventoryDBContext")
         {
         }
 
         public DbSet<User> Users { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<Product> Products { get; set; }
+
+        public DbSet<Supplier> Suppliers { get; set; }
+
+        public DbSet<Customer> Customers { get; set; }
+
+        public DbSet<Purchase> Purchases { get; set; }
+
+        public DbSet<PurchaseDetail> PurchaseDetails { get; set; }
+
+
     }
 }
