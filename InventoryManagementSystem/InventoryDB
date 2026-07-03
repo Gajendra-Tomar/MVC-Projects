@@ -128,3 +128,50 @@ CREATE TABLE PurchaseDetails
     CreatedDate DATETIME NOT NULL DEFAULT(GETDATE())
 )
 
+
+
+CREATE TABLE Sales
+(
+    SalesId INT IDENTITY(1,1) PRIMARY KEY,
+
+    CustomerId INT NOT NULL,
+
+    InvoiceNo NVARCHAR(50) NOT NULL,
+
+    SalesDate DATETIME NOT NULL,
+
+    GrandTotal DECIMAL(18,2) NOT NULL,
+
+    Remarks NVARCHAR(500) NULL,
+
+    IsActive BIT NOT NULL DEFAULT(1),
+
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE())
+);
+
+
+
+CREATE TABLE SalesDetails
+(
+    SalesDetailId INT IDENTITY(1,1) PRIMARY KEY,
+
+    SalesId INT NOT NULL,
+
+    ProductId INT NOT NULL,
+
+    Qty INT NOT NULL,
+
+    Rate DECIMAL(18,2) NOT NULL,
+
+    Amount DECIMAL(18,2) NOT NULL,
+
+    CONSTRAINT FK_SalesDetails_Sales
+        FOREIGN KEY (SalesId)
+        REFERENCES Sales(SalesId),
+
+    CONSTRAINT FK_SalesDetails_Product
+        FOREIGN KEY (ProductId)
+        REFERENCES Products(ProductId)
+);
+
+
