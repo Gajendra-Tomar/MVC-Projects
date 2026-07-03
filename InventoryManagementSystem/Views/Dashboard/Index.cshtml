@@ -3,19 +3,19 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2>Dashboard</h2>
+<h2 class="mb-4">Dashboard</h2>
 
 <hr />
 
 <div class="alert alert-success">
 
     <h5 class="mb-0">
-        Welcome, @Session["FullName"]
+        Welcome, @(Session["FullName"] ?? "User")
     </h5>
 
 </div>
 
-<div class="container-fluid">
+<div class="container-fluid py-3">
 
     <div class="row">
 
@@ -85,13 +85,15 @@
 
     </div>
 
-    <br />
+    @*<br />*@
+
+    <div class="my-4"></div>
 
     <div class="row">
 
         <div class="col-md-3">
 
-            <div class="card border-primary h-100 border-primary">
+            <div class="card border-primary h-100">
 
                 <div class="card-body">
 
@@ -107,7 +109,7 @@
 
         <div class="col-md-3">
 
-            <div class="card border-primary h-100 border-success">
+            <div class="card border-success h-100">
 
                 <div class="card-body">
 
@@ -123,7 +125,7 @@
 
         <div class="col-md-3">
 
-            <div class="card border-primary h-100 border-warning">
+            <div class="card border-warning h-100">
 
                 <div class="card-body">
 
@@ -139,7 +141,7 @@
 
         <div class="col-md-3">
 
-            <div class="card border-primary h-100 border-danger">
+            <div class="card border-danger h-100">
 
                 <div class="card-body">
 
@@ -170,7 +172,7 @@
 
             <div class="table-responsive">
 
-                <table class="table table-bordered table-striped" id="tblRecentSales">
+                <table class="table table-bordered table-striped table-hover" id="tblRecentSales">
 
                     <thead class="table-dark">
 
@@ -202,7 +204,7 @@
 
     <hr />
 
-    <div class="card bg-primary text-white h-100">
+    <div class="card shadow-sm">
 
         <div class="card-header bg-success text-white">
 
@@ -214,8 +216,7 @@
 
             <div class="table-responsive">
 
-                <table class="table table-bordered table-striped"
-                       id="tblRecentPurchase">
+                <table class="table table-bordered table-striped table-hover" id="tblRecentPurchase">
 
                     <thead class="table-dark">
 
@@ -259,8 +260,7 @@
 
             <div class="table-responsive">
 
-                <table class="table table-bordered table-striped"
-                       id="tblLowStock">
+                <table class="table table-bordered table-striped table-hover" id="tblLowStock">
 
                     <thead class="table-dark">
 
