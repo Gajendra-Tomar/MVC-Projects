@@ -16,7 +16,7 @@ namespace InventoryManagementSystem.Controllers
     public class CategoryController : Controller
     {
         InventoryDBContext db = new InventoryDBContext();
-
+        String ServiceURL = ConfigurationManager.AppSettings["InventoryWebAPI"];
         [Route("")]
         public ActionResult Index()
         {
@@ -28,7 +28,7 @@ namespace InventoryManagementSystem.Controllers
             //var data = db.Categories.ToList();
 
             // Use API And Bind Data By Using API
-            String ServiceURL = ConfigurationManager.AppSettings["InventoryWebAPI"];
+
             String FullURL = ServiceURL + "CategoryList";
             WebClient client = new WebClient();
             Stream ClientData = client.OpenRead(FullURL);
@@ -46,7 +46,7 @@ namespace InventoryManagementSystem.Controllers
             try
             {
                 string request = JsonConvert.SerializeObject(model);
-                String ServiceURL = ConfigurationManager.AppSettings["InventoryWebAPI"];
+                
                 String FullURL = ServiceURL + "SaveORUpdateCategory";
                 using (WebClient client = new WebClient())
                 {
@@ -70,7 +70,7 @@ namespace InventoryManagementSystem.Controllers
         {
             try
             {
-                String ServiceURL = ConfigurationManager.AppSettings["InventoryWebAPI"];
+ 
                 String FullURL = ServiceURL + "DeleteCategory?id=" + id;
                 WebClient client = new WebClient();
                 Stream ClientData = client.OpenRead(FullURL);

@@ -1,0 +1,228 @@
+﻿@model InventoryManagementSystem.Models.ViewModels.SalesVM
+
+@{
+    ViewBag.Title = "Sales Entry";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <div class="card shadow">
+
+        <div class="card-header bg-success text-white">
+
+            <h4 class="mb-0">
+                Sales Entry
+            </h4>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-4">
+
+                    <label>Customer</label>
+
+                    <select id="CustomerId" class="form-control">
+
+                        <option value="">Select Customer</option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label>Invoice No</label>
+
+                    <input type="text"
+                           id="InvoiceNo"
+                           class="form-control" />
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label>Sales Date</label>
+
+                    <input type="date"
+                           id="SalesDate"
+                           value="@DateTime.Now.ToString("yyyy-MM-dd")"
+                           class="form-control" />
+
+                </div>
+
+            </div>
+
+            <hr />
+
+            <div class="row">
+
+                <div class="col-md-4">
+
+                    <label>Product</label>
+
+                    <select id="ProductId"
+                            class="form-control">
+
+                        <option value="">Select Product</option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <label>Qty</label>
+
+                    <input type="number"
+                           id="Qty"
+                           value="1"
+                           class="form-control" />
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <label>Rate</label>
+
+                    <input type="number"
+                           id="Rate"
+                           value="0"
+                           class="form-control" />
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <label>Amount</label>
+
+                    <input type="number"
+                           id="Amount"
+                           readonly
+                           class="form-control" />
+
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+
+                    <button type="button"
+                            id="btnAdd"
+                            class="btn btn-success w-100">
+
+                        Add Item
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <hr />
+
+            <table class="table table-bordered"
+                   id="tblSales">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th style="display:none">
+                            ProductId
+                        </th>
+
+                        <th>
+                            Product
+                        </th>
+
+                        <th>
+                            Qty
+                        </th>
+
+                        <th>
+                            Rate
+                        </th>
+
+                        <th>
+                            Amount
+                        </th>
+
+                        <th>
+                            Action
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+                </tbody>
+
+            </table>
+
+            <div class="row">
+
+                <div class="col-md-9 text-end">
+
+                    <h4>
+
+                        Grand Total
+
+                    </h4>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <input type="text"
+                           id="GrandTotal"
+                           value="0"
+                           readonly
+                           class="form-control text-end fw-bold" />
+
+                </div>
+
+            </div>
+
+            <div class="row mt-3">
+
+                <div class="col-md-12">
+
+                    <label>Remarks</label>
+
+                    <textarea id="Remarks"
+                              rows="3"
+                              class="form-control"></textarea>
+
+                </div>
+
+            </div>
+
+            <div class="row mt-4">
+
+                <div class="col-md-12 text-center">
+
+                    <button id="btnSaveSales"
+                            class="btn btn-primary btn-lg">
+
+                        Save Sales
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<input type="hidden"
+       id="SalesId"
+       value="@ViewBag.SalesId" />
+
+<script src="~/Scripts/InventoryManagementJS/sales.js"></script>

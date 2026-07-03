@@ -7,31 +7,18 @@ $(document).ready(function () {
     LoadProducts();
 
     CalculateAmount();
-    var id = $("#PurchaseId").val();
 
-    if (id > 0) {
+    // var purchaseId = $("#PurchaseId").val();
 
-        GetPurchaseById(id);
+    // if (purchaseId > 0) {
 
-    }
+    //     GetPurchaseById(purchaseId);
 
-});
+    // }
 
-$("#Qty,#Rate").on("keyup change", function () {
-
-    CalculateAmount();
 
 });
 
-function CalculateAmount() {
-
-    var qty = parseFloat($("#Qty").val()) || 0;
-
-    var rate = parseFloat($("#Rate").val()) || 0;
-
-    $("#Amount").val((qty * rate).toFixed(2));
-
-}
 
 
 $("#btnAdd").click(function () {
@@ -195,9 +182,20 @@ function LoadProducts() {
 
             $.each(response, function (i, item) {
 
-              $("#ProductId").append('<option value="' + item.ProductId +'" data-rate="' + item.PurchasePrice + '">' +item.ProductName +'</option>');
+                $("#ProductId").append(
+                    '<option value="' + item.ProductId + '" data-rate="' + item.PurchasePrice + '">' +
+                    item.ProductName +
+                    '</option>');
 
             });
+
+            var purchaseId = $("#PurchaseId").val();
+
+            if (purchaseId > 0) {
+
+                GetPurchaseById(purchaseId);
+
+            }
 
         }
 
@@ -329,7 +327,8 @@ function ClearPurchaseForm() {
 
     $("#InvoiceNo").val("");
 
-    $("#PurchaseDate").val("");
+    // $("#PurchaseDate").val("");
+    $("#PurchaseDate").val(new Date().toISOString().split('T')[0]);
 
     $("#Remarks").val("");
 
@@ -362,4 +361,100 @@ function GetPurchaseById(id) {
 
 }
 
+
+function BindPurchase(data) {
+
+    $("#PurchaseId").val(data.PurchaseId);
+
+    $("#SupplierId").val(data.SupplierId);
+
+    $("#InvoiceNo").val(data.InvoiceNo);
+
+    $("#PurchaseDate").val(data.PurchaseDate.substring(0, 10));
+
+    $("#Remarks").val(data.Remarks);
+
+    purchaseItems = [];
+
+    $.each(data.PurchaseDetails, function (i, item) {
+
+        purchaseItems.push({
+
+            ProductId: item.ProductId,
+
+            ProductName: $("#ProductId option[value='" + item.ProductId + "']").text(),
+
+            Qty: item.Qty,
+
+            Rate: item.Rate,
+
+            Amount: item.Amount
+
+        });
+
+    });
+
+    BindTable();
+
+}
+
+
+
+function DeletePurchase(id) {
+
+    Swal.fire({
+
+        title: 'Are you sure?',
+
+        text: "You want to delete this Purchase?",
+
+        icon: 'warning',
+
+        showCancelButton: true,
+
+        confirmButtonText: 'Yes, Delete'
+
+    }).then((result) => {
+
+        if (result.isConfirmed) {
+
+            DeletePurchaseData(id);
+
+        }
+
+    });
+
+}
+
+
+function DeletePurchaseData(id) {
+
+    $.ajax({
+
+        url: "/Purchase/Delete",
+
+        type: "POST",
+
+        data: { id: id },
+
+        success: function (response) {
+
+            if (response.success) {
+
+                Swal.fire("Success", response.message, "success");
+
+                LoadPurchaseList();
+
+            }
+            else {
+
+                Swal.fire("Error", response.message, "error");
+
+            }
+
+        }
+
+    });
+
+}
 

@@ -170,13 +170,133 @@ namespace InventoryManagementWebAPIService.Controllers
         [Route("GetPurchaseById")]
         public IHttpActionResult GetPurchaseById(int id)
         {
-            // Purchase Header
+            try
+            {
+                var purchase = db.Purchases
+                                 .FirstOrDefault(x => x.PurchaseId == id);
 
-            // Purchase Details
+                if (purchase == null)
+                    return NotFound();
 
-            // Return PurchaseVM
+                PurchaseVM model = new PurchaseVM();
+
+                model.PurchaseId = purchase.PurchaseId;
+                model.SupplierId = purchase.SupplierId;
+                model.InvoiceNo = purchase.InvoiceNo;
+                model.PurchaseDate = purchase.PurchaseDate;
+                model.GrandTotal = purchase.GrandTotal;
+                model.Remarks = purchase.Remarks;
+
+                model.PurchaseDetails = db.PurchaseDetails
+                                          .Where(x => x.PurchaseId == id)
+                                          .Select(x => new PurchaseDetailVM
+                                          {
+                                              ProductId = x.ProductId,
+                                              Qty = x.Qty,
+                                              Rate = x.Rate,
+                                              Amount = x.Amount
+                                          }).ToList();
+
+                return Ok(model);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
+
+        [HttpPut]
+        [Route("UpdatePurchase")]
+        public IHttpActionResult UpdatePurchase(PurchaseVM model)
+        {
+            using (var transaction = db.Database.BeginTransaction())
+            {
+                try
+                {
+
+                    Purchase purchase = db.Purchases
+                      .FirstOrDefault(x => x.PurchaseId == model.PurchaseId);
+
+                    purchase.SupplierId = model.SupplierId;
+
+                    purchase.InvoiceNo = model.InvoiceNo;
+
+                    purchase.PurchaseDate = model.PurchaseDate;
+
+                    purchase.GrandTotal = model.GrandTotal;
+
+                    purchase.Remarks = model.Remarks;
+
+                    db.Entry(purchase).State = EntityState.Modified;
+
+                    var oldDetails = db.PurchaseDetails
+                   .Where(x => x.PurchaseId == model.PurchaseId)
+                   .ToList();
+
+                    foreach (var item in oldDetails)
+                    {
+                        Product product = db.Products
+                                            .FirstOrDefault(x => x.ProductId == item.ProductId);
+
+                        if (product != null)
+                        {
+                            product.CurrentStock -= item.Qty;
+
+                            db.Entry(product).State = EntityState.Modified;
+                        }
+                    }
+                    db.PurchaseDetails.RemoveRange(oldDetails);
+
+                    db.SaveChanges();
+
+                    foreach (var item in model.PurchaseDetails)
+                    {
+                        PurchaseDetail detail = new PurchaseDetail();
+
+                        detail.PurchaseId = model.PurchaseId;
+
+                        detail.ProductId = item.ProductId;
+
+                        detail.Qty = item.Qty;
+
+                        detail.Rate = item.Rate;
+
+                        detail.Amount = item.Amount;
+
+                        db.PurchaseDetails.Add(detail);
+
+                        Product product = db.Products
+                    .FirstOrDefault(x => x.ProductId == item.ProductId);
+
+                        if (product != null)
+                        {
+                            product.CurrentStock += item.Qty;
+
+                            db.Entry(product).State = EntityState.Modified;
+                        }
+
+                    }
+
+                    db.SaveChanges();
+
+                    transaction.Commit();
+
+                    return Ok(new
+                    {
+                        Success = true,
+                        Message = "Purchase Updated Successfully."
+                    });
+                }
+                catch (Exception ex)
+                {
+                    transaction.Rollback();
+
+                    return BadRequest(ex.Message);
+                }
+
+            }
+        }
 
 
     }

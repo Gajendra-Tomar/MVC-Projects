@@ -25,6 +25,8 @@ namespace InventoryManagementWebAPIService.DAL
         public DbSet<Purchase> Purchases { get; set; }
 
         public DbSet<PurchaseDetail> PurchaseDetails { get; set; }
+        public DbSet<Sales> Sales { get; set; }
+        public DbSet<SalesDetail> SalesDetails { get; set; }
 
 
     }

@@ -1,6 +1,11 @@
-﻿using System;
+﻿using InventoryManagementSystem.Models.ViewModels;
+using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Linq;
+using System.Net.Http;
+using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
 
@@ -9,6 +14,8 @@ namespace InventoryManagementSystem.Controllers
     [RoutePrefix("Dashboard")]
     public class DashboardController : Controller
     {
+        String apiUrl = ConfigurationManager.AppSettings["InventoryWebAPI"];
+
         // GET: Dashboard
         [Route("")]
         public ActionResult Index()
@@ -20,6 +27,155 @@ namespace InventoryManagementSystem.Controllers
 
             return View();
         }
+
+
+
+        [HttpGet]
+        public async Task<JsonResult> GetDashboard()
+        {
+            try
+            {
+                using (HttpClient client = new HttpClient())
+                {
+                    client.BaseAddress = new Uri(apiUrl);
+
+                    HttpResponseMessage response =
+                        await client.GetAsync("GetDashboard");
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var json = await response.Content.ReadAsStringAsync();
+
+                        var data = JsonConvert.DeserializeObject<DashboardVM>(json);
+
+                        return Json(data, JsonRequestBehavior.AllowGet);
+                    }
+
+                    return Json(null, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    message = ex.Message
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+        [HttpGet]
+        public async Task<JsonResult> GetRecentSales()
+        {
+            using (HttpClient client = new HttpClient())
+            {
+                client.BaseAddress = new Uri(apiUrl);
+
+                HttpResponseMessage response =
+                    await client.GetAsync("GetRecentSales");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var json = await response.Content.ReadAsStringAsync();
+
+                    var data =
+                        JsonConvert.DeserializeObject<List<RecentSalesVM>>(json);
+
+                    return Json(data, JsonRequestBehavior.AllowGet);
+                }
+
+                return Json(null, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+        [HttpGet]
+        public async Task<JsonResult> GetRecentPurchases()
+        {
+            using (HttpClient client = new HttpClient())
+            {
+                client.BaseAddress = new Uri(apiUrl);
+
+                HttpResponseMessage response =
+                    await client.GetAsync("GetRecentPurchases");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var json = await response.Content.ReadAsStringAsync();
+
+                    var data =
+                        JsonConvert.DeserializeObject<List<RecentPurchaseVM>>(json);
+
+                    return Json(data, JsonRequestBehavior.AllowGet);
+                }
+
+                return Json(null, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+        [HttpGet]
+        public async Task<JsonResult> GetLowStockProducts()
+        {
+            try
+            {
+                using (HttpClient client = new HttpClient())
+                {
+                    client.BaseAddress = new Uri(apiUrl);
+
+                    HttpResponseMessage response =
+                        await client.GetAsync("GetLowStockProducts");
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var json = await response.Content.ReadAsStringAsync();
+
+                        var data =
+                            JsonConvert.DeserializeObject<List<LowStockVM>>(json);
+
+                        return Json(data, JsonRequestBehavior.AllowGet);
+                    }
+
+                    return Json(null, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    message = ex.Message
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+        [HttpGet]
+        public async Task<JsonResult> GetMonthlySales()
+        {
+            using (HttpClient client = new HttpClient())
+            {
+                client.BaseAddress = new Uri(apiUrl);
+
+                HttpResponseMessage response =
+                    await client.GetAsync("GetMonthlySales");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var json =
+                        await response.Content.ReadAsStringAsync();
+
+                    var data =
+                        JsonConvert.DeserializeObject<List<MonthlySalesVM>>(json);
+
+                    return Json(data, JsonRequestBehavior.AllowGet);
+                }
+
+                return Json(null, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
 
     }
 }

@@ -1,11 +1,317 @@
 ﻿@{
+    ViewBag.Title = "Dashboard";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
 <h2>Dashboard</h2>
 
-<hr>
+<hr />
 
-<h4>
-    Welcome @Session["FullName"]
-</h4>
+<div class="alert alert-success">
+
+    <h5 class="mb-0">
+        Welcome, @Session["FullName"]
+    </h5>
+
+</div>
+
+<div class="container-fluid">
+
+    <div class="row">
+
+        <div class="col-md-3">
+
+            <div class="card border-primary h-100 bg-primary text-white">
+
+                <div class="card-body">
+
+                    <h5>Total Products</h5>
+
+                    <h2 id="TotalProducts">0</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card border-primary h-100 bg-success text-white">
+
+                <div class="card-body">
+
+                    <h5>Total Categories</h5>
+
+                    <h2 id="TotalCategories">0</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card border-primary h-100 bg-warning text-dark">
+
+                <div class="card-body">
+
+                    <h5>Total Customers</h5>
+
+                    <h2 id="TotalCustomers">0</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card border-primary h-100 bg-danger text-white">
+
+                <div class="card-body">
+
+                    <h5>Total Suppliers</h5>
+
+                    <h2 id="TotalSuppliers">0</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <br />
+
+    <div class="row">
+
+        <div class="col-md-3">
+
+            <div class="card border-primary h-100 border-primary">
+
+                <div class="card-body">
+
+                    <h5>Today's Purchase</h5>
+
+                    <h3 id="TodayPurchase">0</h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card border-primary h-100 border-success">
+
+                <div class="card-body">
+
+                    <h5>Today's Sales</h5>
+
+                    <h3 id="TodaySales">0</h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card border-primary h-100 border-warning">
+
+                <div class="card-body">
+
+                    <h5>Stock Value</h5>
+
+                    <h3 id="StockValue">0</h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card border-primary h-100 border-danger">
+
+                <div class="card-body">
+
+                    <h5>Low Stock</h5>
+
+                    <h3 id="LowStockCount">0</h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <hr />
+
+    <div class="card bg-primary text-white h-100">
+
+        <div class="card-header bg-primary text-white">
+
+            Recent Sales
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped" id="tblRecentSales">
+
+                    <thead class="table-dark">
+
+                        <tr>
+
+                            <th>Invoice</th>
+
+                            <th>Date</th>
+
+                            <th>Customer</th>
+
+                            <th class="text-end">Total</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <hr />
+
+    <div class="card bg-primary text-white h-100">
+
+        <div class="card-header bg-success text-white">
+
+            Recent Purchases
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped"
+                       id="tblRecentPurchase">
+
+                    <thead class="table-dark">
+
+                        <tr>
+
+                            <th>Invoice</th>
+
+                            <th>Date</th>
+
+                            <th>Supplier</th>
+
+                            <th class="text-end">Total</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <hr />
+
+    <div class="card bg-primary text-white h-100">
+
+        <div class="card-header bg-danger text-white">
+
+            Low Stock Products
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped"
+                       id="tblLowStock">
+
+                    <thead class="table-dark">
+
+                        <tr>
+
+                            <th>Product</th>
+
+                            <th>Category</th>
+
+                            <th class="text-center">Stock</th>
+
+                            <th class="text-end">Purchase Price</th>
+
+                            <th class="text-end">Sale Price</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <hr />
+
+    <div class="card bg-primary text-white h-100">
+
+        <div class="card-header bg-info text-white">
+
+            Monthly Sales
+
+        </div>
+
+        <div class="card-body" style="height:350px;">
+
+            <canvas id="salesChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+
+</div>
+
+<script src="~/Scripts/InventoryManagementJS/dashboard.js"></script>
+

@@ -24,7 +24,7 @@ namespace InventoryManagementWebAPIService.Models
 
         public decimal SalePrice { get; set; }
 
-        public int CurrentStock { get; set; }
+        public decimal CurrentStock { get; set; }
 
         public bool IsActive { get; set; }
 

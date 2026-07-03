@@ -97,21 +97,27 @@ namespace InventoryManagementSystem.Controllers
                     client.BaseAddress = new Uri(apiUrl);
 
                     var json = JsonConvert.SerializeObject(model);
+                    var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                    var content = new StringContent(
-                        json,
-                        Encoding.UTF8,
-                        "application/json");
+                    HttpResponseMessage response;
 
-                    HttpResponseMessage response =
-                        await client.PostAsync("SavePurchase", content);
+                    if (model.PurchaseId == 0)
+                    {
+                        response = await client.PostAsync("SavePurchase", content);
+                    }
+                    else
+                    {
+                        response = await client.PutAsync("UpdatePurchase", content); // agar API HttpPut hai
+                    }
 
                     if (response.IsSuccessStatusCode)
                     {
                         return Json(new
                         {
                             success = true,
-                            message = "Purchase Saved Successfully."
+                            message = model.PurchaseId == 0
+                                ? "Purchase Saved Successfully."
+                                : "Purchase Updated Successfully."
                         });
                     }
 
@@ -169,16 +175,69 @@ namespace InventoryManagementSystem.Controllers
         [HttpGet]
         public async Task<JsonResult> GetPurchaseById(int id)
         {
-            using (HttpClient client = new HttpClient())
+            try
             {
-                client.BaseAddress = new Uri(apiUrl);
+                using (HttpClient client = new HttpClient())
+                {
+                    client.BaseAddress = new Uri(apiUrl);
 
-                HttpResponseMessage response =
-                    await client.GetAsync("Purchase/GetPurchaseById?id=" + id);
+                    HttpResponseMessage response =
+                        await client.GetAsync("Purchase/GetPurchaseById?id=" + id);
 
-                var json = await response.Content.ReadAsStringAsync();
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var json = await response.Content.ReadAsStringAsync();
 
-                return Json(json, JsonRequestBehavior.AllowGet);
+                        var data = JsonConvert.DeserializeObject<PurchaseVM>(json);
+
+                        return Json(data, JsonRequestBehavior.AllowGet);
+                    }
+
+                    return Json(null, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { message = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+        [HttpPost]
+        public async Task<JsonResult> Delete(int id)
+        {
+            try
+            {
+                using (HttpClient client = new HttpClient())
+                {
+                    client.BaseAddress = new Uri(apiUrl);
+
+                    HttpResponseMessage response =
+                        await client.DeleteAsync("DeletePurchase?id=" + id);
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        return Json(new
+                        {
+                            success = true,
+                            message = "Purchase Deleted Successfully."
+                        });
+                    }
+
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Delete Failed."
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
             }
         }
 

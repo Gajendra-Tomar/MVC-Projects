@@ -40,6 +40,13 @@ namespace InventoryManagementSystem.Controllers
                     Session["Role"] = user.RoleName;
                     Session["FullName"] = user.FullName;
 
+
+                    Session["UserId"] = "admin";
+                    Session["UserName"] = "admin";
+                    Session["Role"] = "admin";
+                    Session["FullName"] = "admin";
+
+
                     return RedirectToAction("Index", "Dashboard");
                 }
 
