@@ -35,23 +35,34 @@ namespace InventoryManagementSystem.Controllers
         {
             try
             {
-                using (HttpClient client = new HttpClient())
+                using (HttpClientHandler handler = new HttpClientHandler())
                 {
-                    client.BaseAddress = new Uri(apiUrl);
+                    // ye Code Development ke liye he, Production pr nhi jana Chahiye ye Code  Niche Comment kr deta hu jo code nhi jana Chahiye Production pr
 
-                    HttpResponseMessage response =
-                        await client.GetAsync("GetDashboard");
+                    //  using (HttpClientHandler handler = new HttpClientHandler())
+                    //    handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) => true;
 
-                    if (response.IsSuccessStatusCode)
+                    handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) => true;
+
+
+                    using (HttpClient client = new HttpClient(handler))
                     {
-                        var json = await response.Content.ReadAsStringAsync();
+                        client.BaseAddress = new Uri(apiUrl);
 
-                        var data = JsonConvert.DeserializeObject<DashboardVM>(json);
+                        HttpResponseMessage response =
+                            await client.GetAsync("api/DashboardData/GetDashboard");
 
-                        return Json(data, JsonRequestBehavior.AllowGet);
+                        if (response.IsSuccessStatusCode)
+                        {
+                            var json = await response.Content.ReadAsStringAsync();
+
+                            var data = JsonConvert.DeserializeObject<DashboardVM>(json);
+
+                            return Json(data, JsonRequestBehavior.AllowGet);
+                        }
+
+                        return Json(null, JsonRequestBehavior.AllowGet);
                     }
-
-                    return Json(null, JsonRequestBehavior.AllowGet);
                 }
             }
             catch (Exception ex)
@@ -67,23 +78,33 @@ namespace InventoryManagementSystem.Controllers
         [HttpGet]
         public async Task<JsonResult> GetRecentSales()
         {
-            using (HttpClient client = new HttpClient())
+            using (HttpClientHandler handler = new HttpClientHandler())
             {
-                client.BaseAddress = new Uri(apiUrl);
+                // ye Code Development ke liye he, Production pr nhi jana Chahiye ye Code  Niche Comment kr deta hu jo code nhi jana Chahiye Production pr
 
-                HttpResponseMessage response =
-                    await client.GetAsync("GetRecentSales");
+                //  using (HttpClientHandler handler = new HttpClientHandler())
+                //    handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) => true;
 
-                if (response.IsSuccessStatusCode)
+                handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) => true;
+
+
+                using (HttpClient client = new HttpClient(handler))
                 {
-                    var json = await response.Content.ReadAsStringAsync();
+                    client.BaseAddress = new Uri(apiUrl);
 
-                    var data =
-                        JsonConvert.DeserializeObject<List<RecentSalesVM>>(json);
+                    HttpResponseMessage response =
+                        await client.GetAsync("api/DashboardData/GetRecentSales");
 
-                    return Json(data, JsonRequestBehavior.AllowGet);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var json = await response.Content.ReadAsStringAsync();
+
+                        var data =
+                            JsonConvert.DeserializeObject<List<RecentSalesVM>>(json);
+
+                        return Json(data, JsonRequestBehavior.AllowGet);
+                    }
                 }
-
                 return Json(null, JsonRequestBehavior.AllowGet);
             }
         }
@@ -92,23 +113,33 @@ namespace InventoryManagementSystem.Controllers
         [HttpGet]
         public async Task<JsonResult> GetRecentPurchases()
         {
-            using (HttpClient client = new HttpClient())
+            using (HttpClientHandler handler = new HttpClientHandler())
             {
-                client.BaseAddress = new Uri(apiUrl);
+                // ye Code Development ke liye he, Production pr nhi jana Chahiye ye Code  Niche Comment kr deta hu jo code nhi jana Chahiye Production pr
 
-                HttpResponseMessage response =
-                    await client.GetAsync("GetRecentPurchases");
+                //  using (HttpClientHandler handler = new HttpClientHandler())
+                //    handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) => true;
 
-                if (response.IsSuccessStatusCode)
+                handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) => true;
+
+
+                using (HttpClient client = new HttpClient(handler))
                 {
-                    var json = await response.Content.ReadAsStringAsync();
+                    client.BaseAddress = new Uri(apiUrl);
 
-                    var data =
-                        JsonConvert.DeserializeObject<List<RecentPurchaseVM>>(json);
+                    HttpResponseMessage response =
+                        await client.GetAsync("api/DashboardData/GetRecentPurchases");
 
-                    return Json(data, JsonRequestBehavior.AllowGet);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var json = await response.Content.ReadAsStringAsync();
+
+                        var data =
+                            JsonConvert.DeserializeObject<List<RecentPurchaseVM>>(json);
+
+                        return Json(data, JsonRequestBehavior.AllowGet);
+                    }
                 }
-
                 return Json(null, JsonRequestBehavior.AllowGet);
             }
         }
@@ -119,23 +150,33 @@ namespace InventoryManagementSystem.Controllers
         {
             try
             {
-                using (HttpClient client = new HttpClient())
+                using (HttpClientHandler handler = new HttpClientHandler())
                 {
-                    client.BaseAddress = new Uri(apiUrl);
+                    // ye Code Development ke liye he, Production pr nhi jana Chahiye ye Code  Niche Comment kr deta hu jo code nhi jana Chahiye Production pr
 
-                    HttpResponseMessage response =
-                        await client.GetAsync("GetLowStockProducts");
+                    //  using (HttpClientHandler handler = new HttpClientHandler())
+                    //    handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) => true;
 
-                    if (response.IsSuccessStatusCode)
+                    handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) => true;
+
+
+                    using (HttpClient client = new HttpClient(handler))
                     {
-                        var json = await response.Content.ReadAsStringAsync();
+                        client.BaseAddress = new Uri(apiUrl);
 
-                        var data =
-                            JsonConvert.DeserializeObject<List<LowStockVM>>(json);
+                        HttpResponseMessage response =
+                            await client.GetAsync("api/DashboardData/GetLowStockProducts");
 
-                        return Json(data, JsonRequestBehavior.AllowGet);
+                        if (response.IsSuccessStatusCode)
+                        {
+                            var json = await response.Content.ReadAsStringAsync();
+
+                            var data =
+                                JsonConvert.DeserializeObject<List<LowStockVM>>(json);
+
+                            return Json(data, JsonRequestBehavior.AllowGet);
+                        }
                     }
-
                     return Json(null, JsonRequestBehavior.AllowGet);
                 }
             }
@@ -152,25 +193,36 @@ namespace InventoryManagementSystem.Controllers
         [HttpGet]
         public async Task<JsonResult> GetMonthlySales()
         {
-            using (HttpClient client = new HttpClient())
+            using (HttpClientHandler handler = new HttpClientHandler())
             {
-                client.BaseAddress = new Uri(apiUrl);
+                // ye Code Development ke liye he, Production pr nhi jana Chahiye ye Code  Niche Comment kr deta hu jo code nhi jana Chahiye Production pr
 
-                HttpResponseMessage response =
-                    await client.GetAsync("GetMonthlySales");
+                //  using (HttpClientHandler handler = new HttpClientHandler())
+                //    handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) => true;
 
-                if (response.IsSuccessStatusCode)
+                handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) => true;
+
+
+                using (HttpClient client = new HttpClient(handler))
                 {
-                    var json =
-                        await response.Content.ReadAsStringAsync();
+                    client.BaseAddress = new Uri(apiUrl);
 
-                    var data =
-                        JsonConvert.DeserializeObject<List<MonthlySalesVM>>(json);
+                    HttpResponseMessage response =
+                        await client.GetAsync("api/DashboardData/GetMonthlySales");
 
-                    return Json(data, JsonRequestBehavior.AllowGet);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var json =
+                            await response.Content.ReadAsStringAsync();
+
+                        var data =
+                            JsonConvert.DeserializeObject<List<MonthlySalesVM>>(json);
+
+                        return Json(data, JsonRequestBehavior.AllowGet);
+                    }
+
+                    return Json(null, JsonRequestBehavior.AllowGet);
                 }
-
-                return Json(null, JsonRequestBehavior.AllowGet);
             }
         }
 
