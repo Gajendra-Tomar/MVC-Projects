@@ -10,6 +10,8 @@ using System.Web.Http;
 
 namespace InventoryManagementWebAPIService.Controllers
 {
+
+    [RoutePrefix("api/DashboardData")]
     public class DashboardDataController : ApiController
     {
         InventoryDBContext db = new InventoryDBContext();
