@@ -1,0 +1,87 @@
+﻿@model List<InventoryManagementSystem.Models.ViewModels.PurchaseListVM>
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+
+    <title>Purchase Report</title>
+
+    <style>
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid black;
+            padding: 8px;
+        }
+
+        th {
+            background: #ddd;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <h2 style="text-align:center">
+        Purchase Report
+    </h2>
+
+
+    <table>
+
+        <thead>
+
+            <tr>
+
+                <th>Invoice No</th>
+                <th>Date</th>
+                <th>Supplier</th>
+                <th>Total</th>
+
+            </tr>
+
+        </thead>
+
+
+        <tbody>
+
+            @foreach (var item in Model)
+            {
+                <tr>
+
+                    <td>@item.InvoiceNo</td>
+
+                    <td>
+                        @item.PurchaseDate.ToString("dd-MM-yyyy")
+                    </td>
+
+                    <td>
+                        @item.SupplierName
+                    </td>
+
+                    <td>
+                        @item.GrandTotal
+                    </td>
+
+                </tr>
+            }
+
+        </tbody>
+
+
+    </table>
+
+
+</body>
+
+</html>

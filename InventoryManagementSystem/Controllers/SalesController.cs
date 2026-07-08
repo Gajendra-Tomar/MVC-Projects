@@ -244,7 +244,34 @@ namespace InventoryManagementSystem.Controllers
         }
 
 
+        //public ActionResult PrintInvoice()
+        //{
+        //    return View();
+        //}
 
+
+        public async Task<ActionResult> PrintInvoice(int id)
+        {
+            using (HttpClient client = new HttpClient())
+            {
+                client.BaseAddress = new Uri(apiUrl);
+
+                HttpResponseMessage response =
+                    await client.GetAsync("GetInvoice?id=" + id);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var json = await response.Content.ReadAsStringAsync();
+
+                    var model =
+                        JsonConvert.DeserializeObject<InvoiceVM>(json);
+
+                    return View(model);
+                }
+            }
+
+            return RedirectToAction("Index");
+        }
 
     }
 }

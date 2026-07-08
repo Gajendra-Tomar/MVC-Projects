@@ -22,6 +22,20 @@ namespace InventoryManagementWebAPIService.Models.ViewModels
         public int LowStockCount { get; set; }
 
         public decimal StockValue { get; set; }
+
+
+
+        public List<RecentSalesVM> RecentSales { get; set; }
+
+        public List<RecentPurchaseVM> RecentPurchases { get; set; }
+
+        public List<LowStockVM> LowStockProducts { get; set; }
+
+
+        public List<ChartVM> MonthlySales { get; set; }
+
+        public List<ChartVM> MonthlyPurchase { get; set; }
+
     }
 
 }

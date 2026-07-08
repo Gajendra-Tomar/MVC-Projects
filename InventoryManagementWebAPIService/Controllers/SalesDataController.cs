@@ -294,6 +294,50 @@ namespace InventoryManagementWebAPIService.Controllers
         }
 
 
+        [HttpGet]
+        [Route("GetInvoice")]
+        public IHttpActionResult GetInvoice(int id)
+        {
+            try
+            {
+                var sales = db.Sales.FirstOrDefault(x => x.SalesId == id && x.IsActive);
+
+                if (sales == null)
+                    return NotFound();
+
+                var customer = db.Customers
+                                 .FirstOrDefault(x => x.CustomerId == sales.CustomerId);
+
+                InvoiceVM invoice = new InvoiceVM();
+
+                invoice.SalesId = sales.SalesId;
+                invoice.InvoiceNo = sales.InvoiceNo;
+                invoice.SalesDate = sales.SalesDate;
+                invoice.CustomerName = customer.CustomerName;
+                invoice.MobileNo = customer.MobileNo;
+                invoice.Address = customer.Address;
+                invoice.GrandTotal = sales.GrandTotal;
+
+                invoice.InvoiceDetails = (from d in db.SalesDetails
+                                          join p in db.Products
+                                          on d.ProductId equals p.ProductId
+                                          where d.SalesId == sales.SalesId
+                                          select new InvoiceDetailVM
+                                          {
+                                              ProductName = p.ProductName,
+                                              Qty = d.Qty,
+                                              Rate = d.Rate,
+                                              Amount = d.Amount
+                                          }).ToList();
+
+                return Ok(invoice);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
 
 
 

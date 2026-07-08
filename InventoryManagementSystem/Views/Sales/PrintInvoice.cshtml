@@ -1,0 +1,171 @@
+﻿@model InventoryManagementSystem.Models.ViewModels.InvoiceVM
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+    <title>Invoice</title>
+
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+
+    <style>
+
+        @@media print {
+
+            #btnPrint {
+                display: none;
+            }
+
+            body {
+                margin: 10px;
+            }
+
+            table {
+                font-size: 13px;
+            }
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+    <div class="container mt-4">
+
+        <div class="text-center">
+
+            <h2>Inventory Management System</h2>
+
+            <h3 class="fw-bold">
+                @System.Configuration.ConfigurationManager.AppSettings["CompanyName"]
+            </h3>
+
+            <p class="mb-1">
+                @System.Configuration.ConfigurationManager.AppSettings["CompanyAddress"]
+            </p>
+
+            <p>
+                Mobile :
+                @System.Configuration.ConfigurationManager.AppSettings["CompanyMobile"]
+            </p>
+
+        </div>
+
+
+        <hr />
+
+        <table class="table table-borderless">
+
+            <tr>
+                <td><b>Invoice No :</b> @Model.InvoiceNo</td>
+                <td class="text-end"><b>Date :</b> @Model.SalesDate.ToString("dd-MM-yyyy")</td>
+            </tr>
+
+            <tr>
+                <td><b>Customer :</b> @Model.CustomerName</td>
+                <td class="text-end"><b>Mobile :</b> @Model.MobileNo</td>
+            </tr>
+
+            <tr>
+                <td colspan="2"><b>Address :</b> @Model.Address</td>
+            </tr>
+
+        </table>
+
+        <br />
+
+        <table class="table table-bordered">
+
+            <thead>
+
+                <tr>
+                    <th>S.No.</th>
+
+                    <th>Product</th>
+
+                    <th>Qty</th>
+
+                    <th>Rate</th>
+
+                    <th>Amount</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @{ int srNo = 1; }
+
+                @foreach (var item in Model.InvoiceDetails)
+                {
+                <tr>
+
+                    <td>@srNo</td>
+
+                    <td>@item.ProductName</td>
+
+                    <td>@item.Qty</td>
+
+                    <td>@item.Rate.ToString("0.00")</td>
+
+                    <td>@item.Amount.ToString("0.00")</td>
+
+                </tr>
+
+                    srNo++;
+
+                }
+
+            </tbody>
+
+            <tfoot>
+                <tr class="table-dark">
+
+                    <th colspan="4" class="text-end">
+
+                        Grand Total
+
+                    </th>
+
+                    <th>
+
+                        @Model.GrandTotal.ToString("0.00")
+
+                    </th>
+
+                </tr>
+            </tfoot>
+
+        </table>
+
+        <hr />
+
+        <div class="text-center">
+
+            <b>Thank You! Visit Again.</b>
+
+        </div>
+
+        <div class="text-center mt-4">
+
+            <button id="btnPrint" class="btn btn-primary" onclick="window.print();">
+                Print Invoice
+            </button>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>
+
+

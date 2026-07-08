@@ -20,35 +20,138 @@ namespace InventoryManagementWebAPIService.Controllers
         [Route("GetDashboard")]
         public IHttpActionResult GetDashboard()
         {
-            DashboardVM model = new DashboardVM();
+            try
+            {
 
-            model.TotalProducts = db.Products.Count(x => x.IsActive);
+                DashboardVM model = new DashboardVM();
 
-            model.TotalCategories = db.Categories.Count(x => x.IsActive);
 
-            model.TotalCustomers = db.Customers.Count(x => x.IsActive);
+                // Cards
 
-            model.TotalSuppliers = db.Suppliers.Count(x => x.IsActive);
+                model.TotalProducts =
+                    db.Products.Count(x => x.IsActive);
 
-            model.TodayPurchase =
-                db.Purchases
-                .Where(x => x.PurchaseDate == DbFunctions.TruncateTime(DateTime.Now))
-                .Sum(x => (decimal?)x.GrandTotal) ?? 0;
 
-            model.TodaySales =
-                db.Sales
-                .Where(x => x.SalesDate == DbFunctions.TruncateTime(DateTime.Now))
-                .Sum(x => (decimal?)x.GrandTotal) ?? 0;
+                model.TotalCategories =
+                    db.Categories.Count(x => x.IsActive);
 
-            model.LowStockCount =
-                db.Products.Count(x => x.CurrentStock <= 5);
 
-            model.StockValue =
-                db.Products.Sum(x => (decimal?)(x.CurrentStock * x.PurchasePrice)) ?? 0;
+                model.TotalCustomers =
+                    db.Customers.Count(x => x.IsActive);
 
-            return Ok(model);
+
+                model.TotalSuppliers =
+                    db.Suppliers.Count(x => x.IsActive);
+
+
+
+                // Today's Purchase
+
+                model.TodayPurchase =
+                    db.Purchases
+                    .Where(x => x.PurchaseDate.Date == DateTime.Today)
+                    .Sum(x => (decimal?)x.GrandTotal) ?? 0;
+
+
+
+                // Today's Sales
+
+                model.TodaySales =
+                    db.Sales
+                    .Where(x => x.SalesDate.Date == DateTime.Today)
+                    .Sum(x => (decimal?)x.GrandTotal) ?? 0;
+
+
+
+                // Stock Value
+
+                model.StockValue =
+                    db.Products
+                    .Sum(x => x.CurrentStock * x.PurchasePrice);
+
+
+
+                // Low Stock
+
+                model.LowStockCount =
+                    db.Products
+                    .Count(x => x.CurrentStock <= 5);
+
+
+
+                // Recent Sales
+
+                model.RecentSales =
+                    (from s in db.Sales
+                     join c in db.Customers
+                     on s.CustomerId equals c.CustomerId
+
+                     orderby s.SalesId descending
+
+                     select new RecentSalesVM
+                     {
+                         SalesId = s.SalesId,
+                         InvoiceNo = s.InvoiceNo,
+                         SalesDate = s.SalesDate,
+                         CustomerName = c.CustomerName,
+                         GrandTotal = s.GrandTotal
+
+                     }).Take(5).ToList();
+
+
+
+                // Recent Purchase
+
+                model.RecentPurchases =
+                    (from p in db.Purchases
+                     join s in db.Suppliers
+                     on p.SupplierId equals s.SupplierId
+
+                     orderby p.PurchaseId descending
+
+                     select new RecentPurchaseVM
+                     {
+                         PurchaseId = p.PurchaseId,
+                         InvoiceNo = p.InvoiceNo,
+                         PurchaseDate = p.PurchaseDate,
+                         SupplierName = s.SupplierName,
+                         GrandTotal = p.GrandTotal
+
+                     }).Take(5).ToList();
+
+
+
+                // Low Stock Products
+
+                model.LowStockProducts =
+                    (from p in db.Products
+                     join c in db.Categories
+                     on p.CategoryId equals c.CategoryId
+
+                     where p.CurrentStock <= 5
+
+                     select new LowStockVM
+                     {
+                         ProductId = p.ProductId,
+                         ProductName = p.ProductName,
+                         CategoryName = c.CategoryName,
+                         CurrentStock = p.CurrentStock,
+                         PurchasePrice = p.PurchasePrice,
+                         SalePrice = p.SalePrice
+
+                     }).ToList();
+
+
+
+                return Ok(model);
+
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+
         }
-
 
 
         [HttpGet]
@@ -155,6 +258,62 @@ namespace InventoryManagementWebAPIService.Controllers
             return Ok(data);
         }
 
+
+        [HttpGet]
+        [Route("GetMonthlyPurchase")]
+        public IHttpActionResult GetMonthlyPurchase()
+        {
+            var data = db.Purchases
+                         .Where(x => x.IsActive)
+                         .GroupBy(x => new
+                         {
+                             x.PurchaseDate.Year,
+                             x.PurchaseDate.Month
+                         })
+                         .Select(x => new MonthlyPurchaseVM
+                         {
+                             MonthName = x.Key.Month + "-" + x.Key.Year,
+
+                             TotalPurchase = x.Sum(y => y.GrandTotal)
+                         })
+                         .OrderBy(x => x.MonthName)
+                         .ToList();
+
+            return Ok(data);
+        }
+
+
+        [HttpGet]
+        [Route("GetMonthlyChart")]
+        public IHttpActionResult GetMonthlyChart()
+        {
+            var months = Enumerable.Range(1, 12)
+                .Select(m => new
+                {
+                    Month = m,
+                    Year = DateTime.Now.Year
+                }).ToList();
+
+            var data = months.Select(x => new MonthlyChartVM
+            {
+                MonthName = new DateTime(x.Year, x.Month, 1).ToString("MMM"),
+
+                TotalSales = db.Sales
+                    .Where(s => s.IsActive
+                             && s.SalesDate.Year == x.Year
+                             && s.SalesDate.Month == x.Month)
+                    .Sum(s => (decimal?)s.GrandTotal) ?? 0,
+
+                TotalPurchase = db.Purchases
+                    .Where(p => p.IsActive
+                             && p.PurchaseDate.Year == x.Year
+                             && p.PurchaseDate.Month == x.Month)
+                    .Sum(p => (decimal?)p.GrandTotal) ?? 0
+
+            }).ToList();
+
+            return Ok(data);
+        }
 
     }
 }

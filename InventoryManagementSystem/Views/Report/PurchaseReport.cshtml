@@ -1,0 +1,82 @@
+﻿@{
+    ViewBag.Title = "Purchase Report";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <div class="card">
+
+        <div class="card-header bg-primary text-white">
+            Purchase Report
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-3">
+                    <input type="date" id="fromDate" class="form-control" />
+                </div>
+
+                <div class="col-md-3">
+                    <input type="date" id="toDate" class="form-control" />
+                </div>
+
+                <div class="col-md-3">
+                    <select id="supplierId" class="form-control">
+                        <option value="0">All Supplier</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <button class="btn btn-success w-100" onclick="LoadReport()">
+                        Search
+                    </button>
+                </div>
+
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-success w-100" onclick="ExportPurchaseExcel()">
+                        Export Excel
+                    </button>
+                </div>
+
+                <div class="col-md-2">
+
+                    <button type="button"
+                            class="btn btn-danger w-100"
+                            onclick="ExportPurchasePdf()">
+
+                        Export PDF
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <hr />
+
+            <table class="table table-bordered table-striped" id="tblPurchaseReport">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Date</th>
+                        <th>Supplier</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+
+                <tbody></tbody>
+
+            </table>
+
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/InventoryManagementJS/report.js"></script>
+
+
+

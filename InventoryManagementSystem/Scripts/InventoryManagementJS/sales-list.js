@@ -43,11 +43,11 @@ function BindTable(data) {
 
         html += "<td>";
 
-        html += "<button class='btn btn-primary btn-sm' onclick='Edit(" + item.SalesId + ")'>Edit</button> ";
+        html += "<a href='/Sales/Edit?id=" + item.SalesId + "' class='btn btn-primary btn-sm'>Edit</a> ";
 
         html += "<button class='btn btn-danger btn-sm' onclick='DeleteSales(" + item.SalesId + ")'>Delete</button> ";
 
-        html += "<button class='btn btn-success btn-sm' onclick='Print(" + item.SalesId + ")'>Print</button>";
+        html += "<a href='/Sales/PrintInvoice?id=" + item.SalesId + "' target='_blank' class='btn btn-info btn-sm'>Print</a>";
 
         html += "</td>";
 

@@ -1,4 +1,9 @@
-﻿$(document).ready(function () {
+﻿var salesChart;
+var purchaseChart;
+var monthlyChart;
+
+
+$(document).ready(function () {
 
     LoadDashboard();
 
@@ -9,6 +14,10 @@
     LoadLowStockProducts();
 
     LoadMonthlySales();
+
+    LoadMonthlyPurchase();
+
+    LoadMonthlyChart();
 
 
 });
@@ -64,7 +73,7 @@ function LoadRecentSales() {
 
                 html += "<td>" + item.InvoiceNo + "</td>";
 
-                html += "<td>" + item.SalesDateString + "</td>";
+                html += "<td>" + item.SalesDate.substring(0, 10) + "</td>";
 
                 html += "<td>" + item.CustomerName + "</td>";
 
@@ -101,7 +110,7 @@ function LoadRecentPurchases() {
 
                 html += "<td>" + item.InvoiceNo + "</td>";
 
-                html += "<td>" + item.PurchaseDateString + "</td>";
+                html += "<td>" + item.PurchaseDate.substring(0, 10) + "</td>";
 
                 html += "<td>" + item.SupplierName + "</td>";
 
@@ -216,7 +225,13 @@ function CreateSalesChart(labels, data) {
 
     var ctx = document.getElementById("salesChart");
 
-    new Chart(ctx, {
+    if (salesChart) {
+
+        salesChart.destroy();
+
+    }
+
+    salesChart  = new Chart(ctx, {
 
         type: 'bar',
 
@@ -231,6 +246,165 @@ function CreateSalesChart(labels, data) {
                 data: data
 
             }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false
+
+        }
+
+    });
+
+}
+
+
+function LoadMonthlyPurchase() {
+
+    $.ajax({
+
+        url: "/Dashboard/GetMonthlyPurchase",
+
+        type: "GET",
+
+        success: function (response) {
+
+            var labels = [];
+
+            var data = [];
+
+            $.each(response, function (i, item) {
+
+                labels.push(item.MonthName);
+
+                data.push(item.TotalPurchase);
+
+            });
+
+            CreatePurchaseChart(labels, data);
+
+        }
+
+    });
+
+}
+
+
+
+
+function CreatePurchaseChart(labels, data) {
+
+    var ctx = document.getElementById("purchaseChart");
+
+
+    if (purchaseChart) {
+
+        purchaseChart.destroy();
+
+    }
+
+
+    purchaseChart = new Chart(ctx, {
+
+        type: 'line',
+
+        data: {
+
+            labels: labels,
+
+            datasets: [{
+
+                label: 'Monthly Purchase',
+
+                data: data,
+
+                fill: false
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false
+
+        }
+
+    });
+
+}
+
+
+function LoadMonthlyChart() {
+
+    $.ajax({
+
+        url: "/Dashboard/GetMonthlyChart",
+
+        type: "GET",
+
+        success: function (response) {
+
+            var labels = [];
+
+            var sales = [];
+
+            var purchase = [];
+
+            $.each(response, function (i, item) {
+
+                labels.push(item.MonthName);
+
+                sales.push(item.TotalSales);
+
+                purchase.push(item.TotalPurchase);
+
+            });
+
+            CreateMonthlyChart(labels, sales, purchase);
+
+        }
+
+    });
+
+}
+
+
+function CreateMonthlyChart(labels, sales, purchase) {
+
+    var ctx = document.getElementById("salesPurchaseChart");
+
+    if (monthlyChart) {
+
+        monthlyChart.destroy();
+
+    }
+
+    monthlyChart = new Chart(ctx, {
+
+        type: "bar",
+
+        data: {
+
+            labels: labels,
+
+            datasets: [
+
+                {
+                    label: "Sales",
+                    data: sales
+                },
+                {
+                    label: "Purchase",
+                    data: purchase
+                }
+
+            ]
 
         },
 

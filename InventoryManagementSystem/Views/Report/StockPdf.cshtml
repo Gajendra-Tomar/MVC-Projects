@@ -1,0 +1,120 @@
+﻿@model List<InventoryManagementSystem.Models.ViewModels.StockReportVM>
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+    <title>Stock Report</title>
+
+    <style>
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid black;
+            padding: 8px;
+        }
+
+        th {
+            background: #ddd;
+        }
+
+        h2 {
+            text-align: center;
+        }
+    </style>
+
+</head>
+
+<body>
+
+
+    <h2>
+        Stock Report
+    </h2>
+
+
+    <table>
+
+        <thead>
+
+            <tr>
+
+                <th>Product</th>
+
+                <th>Category</th>
+
+                <th>Stock</th>
+
+                <th>Purchase Price</th>
+
+                <th>Sale Price</th>
+
+                <th>Stock Value</th>
+
+            </tr>
+
+        </thead>
+
+
+        <tbody>
+
+
+            @foreach (var item in Model)
+            {
+
+                <tr>
+
+                    <td>
+                        @item.ProductName
+                    </td>
+
+
+                    <td>
+                        @item.CategoryName
+                    </td>
+
+
+                    <td>
+                        @item.CurrentStock
+                    </td>
+
+
+                    <td>
+                        @item.PurchasePrice.ToString("0.00")
+                    </td>
+
+
+                    <td>
+                        @item.SalePrice.ToString("0.00")
+                    </td>
+
+
+                    <td>
+                        @((item.CurrentStock * item.PurchasePrice).ToString("0.00"))
+                    </td>
+
+
+                </tr>
+
+            }
+
+
+        </tbody>
+
+
+    </table>
+
+
+</body>
+
+</html>

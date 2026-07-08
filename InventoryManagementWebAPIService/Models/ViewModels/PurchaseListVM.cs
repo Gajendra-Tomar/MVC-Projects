@@ -16,6 +16,9 @@ namespace InventoryManagementWebAPIService.Models.ViewModels
         public DateTime PurchaseDate { get; set; }
 
         public decimal GrandTotal { get; set; }
+
+        public int SupplierId { get; set; }
+
     }
 
 }

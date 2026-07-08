@@ -227,6 +227,80 @@ namespace InventoryManagementSystem.Controllers
         }
 
 
+        [HttpGet]
+        public async Task<JsonResult> GetMonthlyPurchase()
+        {
+            using (HttpClientHandler handler = new HttpClientHandler())
+            {
+                // ye Code Development ke liye he, Production pr nhi jana Chahiye ye Code  Niche Comment kr deta hu jo code nhi jana Chahiye Production pr
+
+                //  using (HttpClientHandler handler = new HttpClientHandler())
+                //    handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) => true;
+
+                handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) => true;
+
+
+                using (HttpClient client = new HttpClient(handler))
+                {
+                    client.BaseAddress = new Uri(apiUrl);
+
+                    HttpResponseMessage response =
+                        await client.GetAsync("api/DashboardData/GetMonthlyPurchase");
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var json = await response.Content.ReadAsStringAsync();
+
+                        var data =
+                            JsonConvert.DeserializeObject<List<MonthlyPurchaseVM>>(json);
+
+                        return Json(data, JsonRequestBehavior.AllowGet);
+                    }
+
+                    return Json(null, JsonRequestBehavior.AllowGet);
+                }
+            }
+        }
+
+
+        [HttpGet]
+        public async Task<JsonResult> GetMonthlyChart()
+        {
+            using (HttpClientHandler handler = new HttpClientHandler())
+            {
+                handler.ServerCertificateCustomValidationCallback =
+                    (message, cert, chain, sslPolicyErrors) => true;
+
+
+                using (HttpClient client = new HttpClient(handler))
+                {
+                    client.BaseAddress = new Uri(apiUrl);
+
+
+                    HttpResponseMessage response =
+                        await client.GetAsync("api/DashboardData/GetMonthlyChart");
+
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var json =
+                            await response.Content.ReadAsStringAsync();
+
+
+                        var data =
+                            JsonConvert.DeserializeObject<List<MonthlyChartVM>>(json);
+
+
+                        return Json(data, JsonRequestBehavior.AllowGet);
+                    }
+
+
+                    return Json(null, JsonRequestBehavior.AllowGet);
+                }
+            }
+        }
+
+
 
 
     }

@@ -1,0 +1,67 @@
+﻿@{
+    ViewBag.Title = "Stock Report";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <div class="card">
+
+        <div class="card-header bg-dark text-white">
+
+            Stock Report
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="text-end mb-3">
+
+                <button class="btn btn-success" onclick="ExportStockExcel()"> Export Excel </button>
+            </div>
+
+            <div class="text-end mb-3">
+
+                <button class="btn btn-danger"
+                        onclick="ExportStockPdf()">
+
+                    Export PDF
+
+                </button>
+
+            </div>
+
+
+            <table class="table table-bordered table-striped" id="tblStock">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>Product</th>
+
+                        <th>Category</th>
+
+                        <th>Stock</th>
+
+                        <th>Purchase Price</th>
+
+                        <th>Sale Price</th>
+
+                        <th>Stock Value</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="~/Scripts/InventoryManagementJS/report.js"></script>

@@ -31,3 +31,4 @@ namespace InventoryManagementSystem.Models.ViewModels
         public decimal Amount { get; set; }
     }
 }
+
