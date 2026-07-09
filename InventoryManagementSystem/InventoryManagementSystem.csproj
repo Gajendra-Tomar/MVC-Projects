@@ -223,6 +223,17 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
+    <Content Include="Content\Images\category.png" />
+    <Content Include="Content\Images\dashboard.png" />
+    <Content Include="Content\Images\InventoryManagement.png" />
+    <Content Include="Content\Images\logout.png" />
+    <Content Include="Content\Images\product.png" />
+    <Content Include="Content\Images\purchase.png" />
+    <Content Include="Content\Images\purchases.png" />
+    <Content Include="Content\Images\report.png" />
+    <Content Include="Content\Images\sales.png" />
+    <Content Include="Content\Images\SalesList.png" />
+    <Content Include="Content\Images\supplier.png" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
