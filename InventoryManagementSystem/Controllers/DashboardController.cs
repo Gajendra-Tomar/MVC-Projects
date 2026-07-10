@@ -12,6 +12,7 @@ using System.Web.Mvc;
 namespace InventoryManagementSystem.Controllers
 {
     [RoutePrefix("Dashboard")]
+    [SessionAuthorize]
     public class DashboardController : Controller
     {
         String apiUrl = ConfigurationManager.AppSettings["InventoryWebAPI"];

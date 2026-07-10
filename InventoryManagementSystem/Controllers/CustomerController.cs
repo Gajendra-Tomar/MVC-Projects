@@ -12,6 +12,7 @@ using Newtonsoft.Json;
 
 namespace InventoryManagementSystem.Controllers
 {
+    [SessionAuthorize]
     public class CustomerController : Controller
     {
         private readonly string apiUrl = ConfigurationManager.AppSettings["InventoryWebAPI"];

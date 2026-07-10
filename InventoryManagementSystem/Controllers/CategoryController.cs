@@ -13,6 +13,7 @@ using Newtonsoft.Json;
 namespace InventoryManagementSystem.Controllers
 {
     [RoutePrefix("Category")]
+    [SessionAuthorize]
     public class CategoryController : Controller
     {
         InventoryDBContext db = new InventoryDBContext();

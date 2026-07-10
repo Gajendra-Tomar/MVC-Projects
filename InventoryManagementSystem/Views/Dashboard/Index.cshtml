@@ -3,6 +3,27 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
+<style>
+
+    .dashboard-card {
+        transition: 0.3s;
+        border-radius: 15px;
+    }
+
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+
+    .dashboard-icon {
+        width: 45px;
+        height: 45px;
+        margin-bottom: 10px;
+    }
+</style>
+
 <h2 class="mb-4">Dashboard</h2>
 
 <hr />
@@ -21,9 +42,11 @@
 
         <div class="col-md-3">
 
-            <div class="card border-primary h-100 bg-primary text-white">
+            <div class="card dashboard-card border-primary h-100 bg-primary text-white">
 
                 <div class="card-body">
+
+                    <img src="~/Content/Images/product.png" class="dashboard-icon" />
 
                     <h5>Total Products</h5>
 
@@ -40,7 +63,7 @@
             <div class="card border-primary h-100 bg-success text-white">
 
                 <div class="card-body">
-
+                    <img src="~/Content/Images/category.png" class="dashboard-icon" />
                     <h5>Total Categories</h5>
 
                     <h2 id="TotalCategories">0</h2>
@@ -56,7 +79,7 @@
             <div class="card border-primary h-100 bg-warning text-dark">
 
                 <div class="card-body">
-
+                    <img src="~/Content/Images/customer.png" class="dashboard-icon" />
                     <h5>Total Customers</h5>
 
                     <h2 id="TotalCustomers">0</h2>
@@ -72,7 +95,7 @@
             <div class="card border-primary h-100 bg-danger text-white">
 
                 <div class="card-body">
-
+                    <img src="~/Content/Images/supplier.png" class="dashboard-icon" />
                     <h5>Total Suppliers</h5>
 
                     <h2 id="TotalSuppliers">0</h2>
@@ -96,7 +119,7 @@
             <div class="card border-primary h-100">
 
                 <div class="card-body">
-
+                    <img src="~/Content/Images/purchase.png" class="dashboard-icon" />
                     <h5>Today's Purchase</h5>
 
                     <h3 id="TodayPurchase">0</h3>
@@ -112,7 +135,7 @@
             <div class="card border-success h-100">
 
                 <div class="card-body">
-
+                    <img src="~/Content/Images/sales.png" class="dashboard-icon" />
                     <h5>Today's Sales</h5>
 
                     <h3 id="TodaySales">0</h3>
@@ -128,7 +151,7 @@
             <div class="card border-warning h-100">
 
                 <div class="card-body">
-
+                    <img src="~/Content/Images/stock.png" class="dashboard-icon" />
                     <h5>Stock Value</h5>
 
                     <h3 id="StockValue">0</h3>
@@ -144,7 +167,7 @@
             <div class="card border-danger h-100">
 
                 <div class="card-body">
-
+                    <img src="~/Content/Images/warning.png" class="dashboard-icon" />
                     <h5>Low Stock</h5>
 
                     <h3 id="LowStockCount">0</h3>

@@ -14,6 +14,7 @@ using System.Web.Mvc;
 
 namespace InventoryManagementSystem.Controllers
 {
+    [SessionAuthorize]
     public class PurchaseController : Controller
     {
         private readonly string apiUrl = ConfigurationManager.AppSettings["InventoryWebAPI"];

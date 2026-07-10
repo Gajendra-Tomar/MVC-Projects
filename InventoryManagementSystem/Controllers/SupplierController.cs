@@ -10,6 +10,7 @@ using System.Web.Mvc;
 
 namespace InventoryManagementSystem.Controllers
 {
+    [SessionAuthorize]
     public class SupplierController : Controller
     {
         private readonly string apiUrl = ConfigurationManager.AppSettings["InventoryWebAPI"];

@@ -7,6 +7,7 @@ using InventoryManagementSystem.Models;
 namespace InventoryManagementSystem.Controllers
 {
     [RoutePrefix("Product")]
+    [SessionAuthorize]
     public class ProductController : Controller
     {
         InventoryDBContext db = new InventoryDBContext();

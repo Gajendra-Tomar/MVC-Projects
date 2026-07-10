@@ -6,6 +6,7 @@ using System.Web.Mvc;
 
 namespace InventoryManagementSystem.Controllers
 {
+    [SessionAuthorize]
     public class HomeController : Controller
     {
         public ActionResult Index()
