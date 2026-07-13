@@ -35,8 +35,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                HttpResponseMessage response =
-                    await client.GetAsync("GetCustomers");
+                HttpResponseMessage response = await client.GetAsync("API/CustomerData/GetCustomers");
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -59,8 +58,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                HttpResponseMessage response =
-                    await client.GetAsync("GetProducts");
+                HttpResponseMessage response = await client.GetAsync("API/ProductData/GetProducts");
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -96,11 +94,11 @@ namespace InventoryManagementSystem.Controllers
 
                     if (model.SalesId == 0)
                     {
-                        response = await client.PostAsync("SaveSales", content);
+                        response = await client.PostAsync("API/SalesAPI/SaveSales", content);
                     }
                     else
                     {
-                        response = await client.PutAsync("UpdateSales", content);
+                        response = await client.PutAsync("API/SalesAPI/UpdateSales", content);
                     }
 
                     if (response.IsSuccessStatusCode)
@@ -143,15 +141,13 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response =
-                        await client.GetAsync("GetSalesById?id=" + id);
+                    HttpResponseMessage response = await client.GetAsync("API/SalesAPI/GetSalesById?id=" + id);
 
                     if (response.IsSuccessStatusCode)
                     {
                         var json = await response.Content.ReadAsStringAsync();
 
-                        var data =
-                            JsonConvert.DeserializeObject<SalesVM>(json);
+                        var data = JsonConvert.DeserializeObject<SalesVM>(json);
 
                         return Json(data, JsonRequestBehavior.AllowGet);
                     }
@@ -178,8 +174,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response =
-                        await client.DeleteAsync("DeleteSales?id=" + id);
+                    HttpResponseMessage response = await client.DeleteAsync("API/SalesAPI/DeleteSales?id=" + id);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -218,16 +213,13 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response =
-                        await client.GetAsync("GetSalesList");
+                    HttpResponseMessage response = await client.GetAsync("API/SalesAPI/GetSalesList");
 
                     if (response.IsSuccessStatusCode)
                     {
-                        var json =
-                            await response.Content.ReadAsStringAsync();
+                        var json = await response.Content.ReadAsStringAsync();
 
-                        var data =
-                            JsonConvert.DeserializeObject<List<SalesListVM>>(json);
+                        var data = JsonConvert.DeserializeObject<List<SalesListVM>>(json);
 
                         return Json(data, JsonRequestBehavior.AllowGet);
                     }
@@ -257,15 +249,13 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                HttpResponseMessage response =
-                    await client.GetAsync("GetInvoice?id=" + id);
+                HttpResponseMessage response = await client.GetAsync("API/SalesAPI/GetInvoice?id=" + id);
 
                 if (response.IsSuccessStatusCode)
                 {
                     var json = await response.Content.ReadAsStringAsync();
 
-                    var model =
-                        JsonConvert.DeserializeObject<InvoiceVM>(json);
+                    var model = JsonConvert.DeserializeObject<InvoiceVM>(json);
 
                     return View(model);
                 }

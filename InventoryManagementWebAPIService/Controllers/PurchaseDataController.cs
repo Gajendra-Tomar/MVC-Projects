@@ -11,12 +11,13 @@ using System.Web.Http;
 
 namespace InventoryManagementWebAPIService.Controllers
 {
+    [RoutePrefix("API/PurchaseData")]
     public class PurchaseDataController : ApiController
     {
         InventoryDBContext db = new InventoryDBContext();
 
         [HttpGet]
-        [Route("api/Purchase/GetSuppliers")]
+        [Route("GetSuppliers")]
         public IHttpActionResult GetSuppliers()
         {
             try
@@ -38,34 +39,6 @@ namespace InventoryManagementWebAPIService.Controllers
                 return BadRequest(ex.Message);
             }
         }
-
-
-        [HttpGet]
-        [Route("api/Purchase/GetProducts")]
-        public IHttpActionResult GetProducts()
-        {
-            try
-            {
-                var data = db.Products
-                             .Where(x => x.IsActive)
-                             .OrderBy(x => x.ProductName)
-                             .Select(x => new
-                             {
-                                 x.ProductId,
-                                 x.ProductName,
-                                 x.PurchasePrice,
-                                 x.CurrentStock
-                             })
-                             .ToList();
-
-                return Ok(data);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
-        }
-
 
         [HttpPost]
         [Route("SavePurchase")]
@@ -230,9 +203,7 @@ namespace InventoryManagementWebAPIService.Controllers
 
                     db.Entry(purchase).State = EntityState.Modified;
 
-                    var oldDetails = db.PurchaseDetails
-                   .Where(x => x.PurchaseId == model.PurchaseId)
-                   .ToList();
+                    var oldDetails = db.PurchaseDetails.Where(x => x.PurchaseId == model.PurchaseId).ToList();
 
                     foreach (var item in oldDetails)
                     {
@@ -241,7 +212,7 @@ namespace InventoryManagementWebAPIService.Controllers
 
                         if (product != null)
                         {
-                            product.CurrentStock -= item.Qty;
+                            product.CurrentStock -= Convert.ToInt32(item.Qty);
 
                             db.Entry(product).State = EntityState.Modified;
                         }
@@ -266,12 +237,11 @@ namespace InventoryManagementWebAPIService.Controllers
 
                         db.PurchaseDetails.Add(detail);
 
-                        Product product = db.Products
-                    .FirstOrDefault(x => x.ProductId == item.ProductId);
+                        Product product = db.Products.FirstOrDefault(x => x.ProductId == item.ProductId);
 
                         if (product != null)
                         {
-                            product.CurrentStock += item.Qty;
+                            product.CurrentStock += Convert.ToInt32(item.Qty);
 
                             db.Entry(product).State = EntityState.Modified;
                         }

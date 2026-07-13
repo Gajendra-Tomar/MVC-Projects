@@ -26,7 +26,7 @@ namespace InventoryManagementSystem.Controllers
 
             using (HttpClient client = new HttpClient())
             {
-                HttpResponseMessage response = await client.GetAsync(apiUrl + "GetCustomers");
+                HttpResponseMessage response = await client.GetAsync(apiUrl + "API/CustomerData/GetCustomers");
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -53,11 +53,11 @@ namespace InventoryManagementSystem.Controllers
 
                     if (model.CustomerId == 0)
                     {
-                        response = await client.PostAsync(apiUrl + "AddCustomer", content);
+                        response = await client.PostAsync(apiUrl + "API/CustomerData/AddCustomer", content);
                     }
                     else
                     {
-                        response = await client.PutAsync(apiUrl + "UpdateCustomer", content);
+                        response = await client.PutAsync(apiUrl + "API/CustomerData/UpdateCustomer", content);
                     }
 
                     if (response.IsSuccessStatusCode)
@@ -98,7 +98,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 using (HttpClient client = new HttpClient())
                 {
-                    HttpResponseMessage response = await client.DeleteAsync(apiUrl + "DeleteCustomer/" + id);
+                    HttpResponseMessage response = await client.DeleteAsync(apiUrl + "API/CustomerData/DeleteCustomer/" + id);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -133,7 +133,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 using (HttpClient client = new HttpClient())
                 {
-                    HttpResponseMessage response = await client.GetAsync(apiUrl + "GetCustomerById/" + id);
+                    HttpResponseMessage response = await client.GetAsync(apiUrl + "API/CustomerData/GetCustomerById/" + id);
 
                     if (response.IsSuccessStatusCode)
                     {

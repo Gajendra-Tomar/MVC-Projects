@@ -10,7 +10,7 @@ using System.Web.Http;
 
 namespace InventoryManagementWebAPIService.Controllers
 {
-    [RoutePrefix("api/CustomerAPI")]
+    [RoutePrefix("API/CustomerData")]
     public class CustomerDataController : ApiController
     {
 

@@ -9,6 +9,7 @@ using System.Web.Http;
 
 namespace InventoryManagementWebAPIService.Controllers
 {
+    [RoutePrefix("API/ReportData")]
     public class ReportDataController : ApiController
     {
         InventoryDBContext db = new InventoryDBContext();

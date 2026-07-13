@@ -35,8 +35,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response =
-                        await client.GetAsync("GetSuppliers");
+                    HttpResponseMessage response = await client.GetAsync("API/PurchaseData/GetSuppliers");
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -67,7 +66,7 @@ namespace InventoryManagementSystem.Controllers
                     client.BaseAddress = new Uri(apiUrl);
 
                     HttpResponseMessage response =
-                        await client.GetAsync("GetProducts");
+                        await client.GetAsync("API/ProductData/GetProducts");
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -104,11 +103,11 @@ namespace InventoryManagementSystem.Controllers
 
                     if (model.PurchaseId == 0)
                     {
-                        response = await client.PostAsync("SavePurchase", content);
+                        response = await client.PostAsync("API/PurchaseData/SavePurchase", content);
                     }
                     else
                     {
-                        response = await client.PutAsync("UpdatePurchase", content); // agar API HttpPut hai
+                        response = await client.PutAsync("API/PurchaseData/UpdatePurchase", content); // agar API HttpPut hai
                     }
 
                     if (response.IsSuccessStatusCode)
@@ -151,8 +150,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response =
-                        await client.GetAsync("Purchase/GetPurchaseList");
+                    HttpResponseMessage response = await client.GetAsync("API/PurchaseData/GetPurchaseList");
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -183,7 +181,7 @@ namespace InventoryManagementSystem.Controllers
                     client.BaseAddress = new Uri(apiUrl);
 
                     HttpResponseMessage response =
-                        await client.GetAsync("Purchase/GetPurchaseById?id=" + id);
+                        await client.GetAsync("API/PurchaseData/GetPurchaseById?id=" + id);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -214,7 +212,7 @@ namespace InventoryManagementSystem.Controllers
                     client.BaseAddress = new Uri(apiUrl);
 
                     HttpResponseMessage response =
-                        await client.DeleteAsync("DeletePurchase?id=" + id);
+                        await client.DeleteAsync("API/PurchaseData/DeletePurchase?id=" + id);
 
                     if (response.IsSuccessStatusCode)
                     {

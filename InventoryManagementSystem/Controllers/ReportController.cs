@@ -38,7 +38,7 @@ namespace InventoryManagementSystem.Controllers
                 client.BaseAddress = new Uri(apiUrl);
 
                 HttpResponseMessage response =
-                    await client.GetAsync("GetStockReport");
+                    await client.GetAsync("API/ReportData/GetStockReport");
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -67,7 +67,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                string url = $"GetPurchaseReport?fromDate={fromDate}&toDate={toDate}&supplierId={supplierId}";
+                string url = $"API/ReportData/GetPurchaseReport?fromDate={fromDate}&toDate={toDate}&supplierId={supplierId}";
 
                 HttpResponseMessage response = await client.GetAsync(url);
 
@@ -97,7 +97,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                string url = $"GetSalesReport?fromDate={fromDate}&toDate={toDate}&customerId={customerId}";
+                string url = $"API/ReportData/GetSalesReport?fromDate={fromDate}&toDate={toDate}&customerId={customerId}";
 
                 HttpResponseMessage response = await client.GetAsync(url);
 
@@ -122,7 +122,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                HttpResponseMessage response = await client.GetAsync("GetCustomers");
+                HttpResponseMessage response = await client.GetAsync("API/CustomerData/GetCustomers");
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -144,7 +144,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                string url = $"GetPurchaseReport?fromDate={fromDate}&toDate={toDate}&supplierId={supplierId}";
+                string url = $"API/ReportData/GetPurchaseReport?fromDate={fromDate}&toDate={toDate}&supplierId={supplierId}";
 
                 HttpResponseMessage response = await client.GetAsync(url);
 
@@ -204,8 +204,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                string url =
-                $"GetPurchaseReport?fromDate={fromDate}&toDate={toDate}&supplierId={supplierId}";
+                string url = $"API/ReportData/GetPurchaseReport?fromDate={fromDate}&toDate={toDate}&supplierId={supplierId}";
 
                 HttpResponseMessage response = await client.GetAsync(url);
 
@@ -243,29 +242,18 @@ namespace InventoryManagementSystem.Controllers
 
                 client.BaseAddress = new Uri(apiUrl);
 
+                string url = $"API/ReportData/GetSalesReport?fromDate={fromDate}&toDate={toDate}&customerId={customerId}";
 
-                string url =
-                $"GetSalesReport?fromDate={fromDate}&toDate={toDate}&customerId={customerId}";
-
-
-                HttpResponseMessage response =
-                    await client.GetAsync(url);
-
+                HttpResponseMessage response = await client.GetAsync(url);
 
                 if (!response.IsSuccessStatusCode)
                 {
                     return RedirectToAction("SalesReport");
                 }
 
+                var json = await response.Content.ReadAsStringAsync();
 
-                var json =
-                    await response.Content.ReadAsStringAsync();
-
-
-                var data =
-                    JsonConvert.DeserializeObject<List<SalesReportVM>>(json);
-
-
+                var data = JsonConvert.DeserializeObject<List<SalesReportVM>>(json);
 
                 return new ViewAsPdf("SalesPdf", data)
                 {
@@ -282,36 +270,30 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                string url = $"GetSalesReport?fromDate={fromDate}&toDate={toDate}&customerId={customerId}";
+                string url = $"API/ReportData/GetSalesReport?fromDate={fromDate}&toDate={toDate}&customerId={customerId}";
 
                 HttpResponseMessage response = await client.GetAsync(url);
-
 
                 if (!response.IsSuccessStatusCode)
                 {
                     return RedirectToAction("SalesReport");
                 }
 
-
                 var json = await response.Content.ReadAsStringAsync();
 
                 var data = JsonConvert.DeserializeObject<List<SalesReportVM>>(json);
-
 
                 using (XLWorkbook wb = new XLWorkbook())
                 {
 
                     var ws = wb.Worksheets.Add("Sales Report");
 
-
                     ws.Cell(1, 1).Value = "Invoice No";
                     ws.Cell(1, 2).Value = "Sales Date";
                     ws.Cell(1, 3).Value = "Customer";
                     ws.Cell(1, 4).Value = "Grand Total";
 
-
                     int row = 2;
-
 
                     foreach (var item in data)
                     {
@@ -322,7 +304,6 @@ namespace InventoryManagementSystem.Controllers
 
                         row++;
                     }
-
 
                     using (MemoryStream stream = new MemoryStream())
                     {
@@ -351,25 +332,16 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-
-                HttpResponseMessage response =
-                    await client.GetAsync("GetStockReport");
-
+                HttpResponseMessage response = await client.GetAsync("API/ReportData/GetStockReport");
 
                 if (!response.IsSuccessStatusCode)
                 {
                     return RedirectToAction("StockReport");
                 }
 
+                var json = await response.Content.ReadAsStringAsync();
 
-                var json =
-                    await response.Content.ReadAsStringAsync();
-
-
-                var data =
-                    JsonConvert.DeserializeObject<List<StockReportVM>>(json);
-
-
+                var data = JsonConvert.DeserializeObject<List<StockReportVM>>(json);
 
                 return new ViewAsPdf("StockPdf", data)
                 {
@@ -386,29 +358,21 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                HttpResponseMessage response =
-                    await client.GetAsync("GetStockReport");
-
+                HttpResponseMessage response = await client.GetAsync("API/ReportData/GetStockReport");
 
                 if (!response.IsSuccessStatusCode)
                 {
                     return RedirectToAction("StockReport");
                 }
 
-
                 var json = await response.Content.ReadAsStringAsync();
 
-
-                var data =
-                    JsonConvert.DeserializeObject<List<StockReportVM>>(json);
-
-
+                var data = JsonConvert.DeserializeObject<List<StockReportVM>>(json);
 
                 using (XLWorkbook wb = new XLWorkbook())
                 {
 
                     var ws = wb.Worksheets.Add("Stock Report");
-
 
                     ws.Cell(1, 1).Value = "Product";
                     ws.Cell(1, 2).Value = "Category";
@@ -417,9 +381,7 @@ namespace InventoryManagementSystem.Controllers
                     ws.Cell(1, 5).Value = "Sale Price";
                     ws.Cell(1, 6).Value = "Stock Value";
 
-
                     int row = 2;
-
 
                     foreach (var item in data)
                     {
@@ -433,7 +395,6 @@ namespace InventoryManagementSystem.Controllers
 
                         row++;
                     }
-
 
                     using (MemoryStream stream = new MemoryStream())
                     {

@@ -9,7 +9,7 @@ using System.Web.Http;
 
 namespace InventoryManagementWebAPIService.Controllers
 {
-    [RoutePrefix("api/SupplierAPI")]
+    [RoutePrefix("API/SupplierData")]
     public class SupplierDataController : ApiController
     {
 

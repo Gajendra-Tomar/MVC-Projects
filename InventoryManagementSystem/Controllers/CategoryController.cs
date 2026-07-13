@@ -31,7 +31,7 @@ namespace InventoryManagementSystem.Controllers
             //var data = db.Categories.ToList();
 
             // Use API And Bind Data By Using API
-            String FullURL = ServiceURL + "api/CategoryData/CategoryList";
+            String FullURL = ServiceURL + "API/CategoryData/CategoryList";
             WebClient client = new WebClient();
             Stream ClientData = client.OpenRead(FullURL);
             StreamReader reader = new StreamReader(ClientData);
@@ -49,7 +49,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 string request = JsonConvert.SerializeObject(model);
                 
-                String FullURL = ServiceURL + "api/CategoryData/SaveORUpdateCategory";
+                String FullURL = ServiceURL + "API/CategoryData/SaveORUpdateCategory";
                 using (WebClient client = new WebClient())
                 {
                     client.Headers[HttpRequestHeader.ContentType] = "application/json";
@@ -73,7 +73,7 @@ namespace InventoryManagementSystem.Controllers
             try
             {
  
-                String FullURL = ServiceURL + "api/CategoryData/DeleteCategory?id=" + id;
+                String FullURL = ServiceURL + "API/CategoryData/DeleteCategory?id=" + id;
                 WebClient client = new WebClient();
                 Stream ClientData = client.OpenRead(FullURL);
                 StreamReader reader = new StreamReader(ClientData);

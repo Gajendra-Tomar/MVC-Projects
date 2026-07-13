@@ -24,7 +24,7 @@ namespace InventoryManagementSystem.Controllers
 
             using (HttpClient client = new HttpClient())
             {
-                HttpResponseMessage response = await client.GetAsync(apiUrl + "GetSuppliers");
+                HttpResponseMessage response = await client.GetAsync(apiUrl + "API/SupplierData/GetSuppliers");
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -52,11 +52,11 @@ namespace InventoryManagementSystem.Controllers
 
                     if (model.SupplierId == 0)
                     {
-                        response = await client.PostAsync(apiUrl + "AddSupplier", content);
+                        response = await client.PostAsync(apiUrl + "API/SupplierData/AddSupplier", content);
                     }
                     else
                     {
-                        response = await client.PutAsync(apiUrl + "UpdateSupplier", content);
+                        response = await client.PutAsync(apiUrl + "API/SupplierData/UpdateSupplier", content);
                     }
 
                     if (response.IsSuccessStatusCode)
@@ -92,7 +92,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 using (HttpClient client = new HttpClient())
                 {
-                    HttpResponseMessage response = await client.DeleteAsync(apiUrl + "DeleteSupplier/" + id);
+                    HttpResponseMessage response = await client.DeleteAsync(apiUrl + "API/SupplierData/DeleteSupplier/" + id);
 
                     if (response.IsSuccessStatusCode)
                     {

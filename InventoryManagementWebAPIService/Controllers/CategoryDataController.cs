@@ -9,7 +9,7 @@ using InventoryManagementWebAPIService.Models;
 
 namespace InventoryManagementWebAPIService.Controllers
 {
-    [RoutePrefix("api/CategoryData")]
+    [RoutePrefix("API/CategoryData")]
     public class CategoryDataController : ApiController
     {
         InventoryDBContext db = new InventoryDBContext();
