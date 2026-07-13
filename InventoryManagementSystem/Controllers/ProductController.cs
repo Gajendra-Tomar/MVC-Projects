@@ -3,6 +3,7 @@ using System.Linq;
 using System.Web.Mvc;
 using InventoryManagementSystem.DAL;
 using InventoryManagementSystem.Models;
+using InventoryManagementSystem.Models.ViewModels;
 
 namespace InventoryManagementSystem.Controllers
 {
@@ -23,15 +24,15 @@ namespace InventoryManagementSystem.Controllers
             var data = (from p in db.Products
                         join c in db.Categories
                         on p.CategoryId equals c.CategoryId
-                        select new
+                        select new ProductVM
                         {
-                            p.ProductId,
-                            p.ProductName,
-                            p.ProductCode,
-                            p.PurchasePrice,
-                            p.SalePrice,
-                            p.CurrentStock,
-                            c.CategoryName
+                            ProductId = p.ProductId,
+                            ProductName = p.ProductName,
+                            ProductCode = p.ProductCode,
+                            PurchasePrice = p.PurchasePrice,
+                            SalePrice = p.SalePrice,
+                            CurrentStock = p.CurrentStock,
+                            CategoryName = c.CategoryName
                         }).ToList();
 
             return View(data);
