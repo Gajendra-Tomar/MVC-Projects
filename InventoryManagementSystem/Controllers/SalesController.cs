@@ -75,7 +75,7 @@ namespace InventoryManagementSystem.Controllers
 
 
         [HttpPost]
-        public async Task<JsonResult> Save(SalesVM model)
+        public async Task<JsonResult> SaveSales(SalesVM model)
         {
             try
             {

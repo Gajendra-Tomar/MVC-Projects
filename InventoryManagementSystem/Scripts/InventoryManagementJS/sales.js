@@ -216,15 +216,15 @@ function BindTable() {
 
         html += "<tr>";
 
-        html += "<td style='display:none'>" + item.ProductId + "</td>";
+        html += "<td class='productId' style='display:none'>" + item.ProductId + "</td>";
 
         html += "<td>" + item.ProductName + "</td>";
 
-        html += "<td class='text-center'>" + item.Qty + "</td>";
+        html += "<td class='qty text-center'>" + item.Qty + "</td>";
 
-        html += "<td class='text-end'>" + item.Rate.toFixed(2) + "</td>";
+        html += "<td class='rate text-end'>" + item.Rate.toFixed(2) + "</td>";
 
-        html += "<td class='text-end'>" + item.Amount.toFixed(2) + "</td>";
+        html += "<td class='amount text-end'>" + item.Amount.toFixed(2) + "</td>";
 
         html += "<td>";
 
@@ -329,4 +329,144 @@ function BindSales(data) {
 }
 
 
+
+$("#btnSaveSales").click(function () {
+
+
+    var items = [];
+
+
+    $("#tblSales tbody tr").each(function () {
+
+
+        var row = $(this);
+
+
+        items.push({
+
+            ProductId: parseInt(row.find(".productId").text()),
+
+            Qty: parseInt(row.find(".qty").text()),
+
+            Rate: parseFloat(row.find(".rate").text()),
+
+            Amount: parseFloat(row.find(".amount").text())
+
+        });
+
+
+    });
+
+
+
+    if ($("#CustomerId").val() == "") {
+        Swal.fire(
+            "Required",
+            "Please select Customer",
+            "warning"
+        );
+
+        return;
+    }
+
+
+
+    if (items.length == 0) {
+        Swal.fire(
+            "Required",
+            "Please add at least one product",
+            "warning"
+        );
+
+        return;
+    }
+
+
+
+    var model = {
+
+
+        SalesId: $("#SalesId").val() || 0,
+
+
+        CustomerId: $("#CustomerId").val(),
+
+
+        InvoiceNo: $("#InvoiceNo").val(),
+
+
+        SalesDate: $("#SalesDate").val(),
+
+
+        GrandTotal: $("#GrandTotal").val(),
+
+
+        Remarks: $("#Remarks").val(),
+
+
+        Items: items
+
+    };
+
+
+    $.ajax({
+
+        url: "/Sales/SaveSales",
+
+        type: "POST",
+
+        data: JSON.stringify(model),
+
+        contentType: "application/json; charset=utf-8",
+
+        dataType: "json",
+
+
+        success: function (response) {
+
+
+            if (response.success) {
+
+                Swal.fire(
+                    "Success",
+                    response.message,
+                    "success"
+                )
+                    .then(() => {
+
+                        window.location.href = "/Sales/List";
+
+                    });
+
+
+            }
+            else {
+
+                Swal.fire(
+                    "Error",
+                    response.message,
+                    "error"
+                );
+
+            }
+
+
+        },
+
+
+        error: function (xhr) {
+
+            Swal.fire(
+                "Error",
+                "Something went wrong",
+                "error"
+            );
+
+        }
+
+
+    });
+
+
+});
 
