@@ -333,7 +333,7 @@ function BindSales(data) {
 $("#btnSaveSales").click(function () {
 
 
-    var items = [];
+    var salesDetails = [];
 
 
     $("#tblSales tbody tr").each(function () {
@@ -342,7 +342,7 @@ $("#btnSaveSales").click(function () {
         var row = $(this);
 
 
-        items.push({
+        salesDetails.push({
 
             ProductId: parseInt(row.find(".productId").text()),
 
@@ -360,6 +360,7 @@ $("#btnSaveSales").click(function () {
 
 
     if ($("#CustomerId").val() == "") {
+
         Swal.fire(
             "Required",
             "Please select Customer",
@@ -371,7 +372,8 @@ $("#btnSaveSales").click(function () {
 
 
 
-    if (items.length == 0) {
+    if (salesDetails.length == 0) {
+
         Swal.fire(
             "Required",
             "Please add at least one product",
@@ -386,10 +388,10 @@ $("#btnSaveSales").click(function () {
     var model = {
 
 
-        SalesId: $("#SalesId").val() || 0,
+        SalesId: parseInt($("#SalesId").val()) || 0,
 
 
-        CustomerId: $("#CustomerId").val(),
+        CustomerId: parseInt($("#CustomerId").val()),
 
 
         InvoiceNo: $("#InvoiceNo").val(),
@@ -398,28 +400,39 @@ $("#btnSaveSales").click(function () {
         SalesDate: $("#SalesDate").val(),
 
 
-        GrandTotal: $("#GrandTotal").val(),
+        GrandTotal: parseFloat($("#GrandTotal").val()),
 
 
         Remarks: $("#Remarks").val(),
 
 
-        Items: items
+        SalesDetails: salesDetails   // <-- IMPORTANT CHANGE
 
     };
 
 
+
+    console.log(model);
+
+
+
     $.ajax({
+
 
         url: "/Sales/SaveSales",
 
+
         type: "POST",
 
-        data: JSON.stringify(model),
 
         contentType: "application/json; charset=utf-8",
 
+
         dataType: "json",
+
+
+        data: JSON.stringify(model),
+
 
 
         success: function (response) {
@@ -427,12 +440,13 @@ $("#btnSaveSales").click(function () {
 
             if (response.success) {
 
+
                 Swal.fire(
                     "Success",
                     response.message,
                     "success"
                 )
-                    .then(() => {
+                    .then(function () {
 
                         window.location.href = "/Sales/List";
 
@@ -442,11 +456,13 @@ $("#btnSaveSales").click(function () {
             }
             else {
 
+
                 Swal.fire(
                     "Error",
                     response.message,
                     "error"
                 );
+
 
             }
 
@@ -456,11 +472,16 @@ $("#btnSaveSales").click(function () {
 
         error: function (xhr) {
 
+
+            console.log(xhr.responseText);
+
+
             Swal.fire(
                 "Error",
-                "Something went wrong",
+                xhr.responseText,
                 "error"
             );
+
 
         }
 
@@ -469,4 +490,3 @@ $("#btnSaveSales").click(function () {
 
 
 });
-
