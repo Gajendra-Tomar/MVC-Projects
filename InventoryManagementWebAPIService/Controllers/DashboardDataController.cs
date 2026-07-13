@@ -25,69 +25,38 @@ namespace InventoryManagementWebAPIService.Controllers
 
                 DashboardVM model = new DashboardVM();
 
+                DateTime today = DateTime.Today;
+                DateTime tomorrow = DateTime.Today.AddDays(1);
 
                 // Cards
+                model.TotalProducts = db.Products.Count(x => x.IsActive);
 
-                model.TotalProducts =
-                    db.Products.Count(x => x.IsActive);
+                model.TotalCategories = db.Categories.Count(x => x.IsActive);
 
+                model.TotalCustomers = db.Customers.Count(x => x.IsActive);
 
-                model.TotalCategories =
-                    db.Categories.Count(x => x.IsActive);
-
-
-                model.TotalCustomers =
-                    db.Customers.Count(x => x.IsActive);
-
-
-                model.TotalSuppliers =
-                    db.Suppliers.Count(x => x.IsActive);
-
+                model.TotalSuppliers = db.Suppliers.Count(x => x.IsActive);
 
 
                 // Today's Purchase
-
-                model.TodayPurchase =
-                    db.Purchases
-                    .Where(x => x.PurchaseDate.Date == DateTime.Today)
-                    .Sum(x => (decimal?)x.GrandTotal) ?? 0;
-
+                model.TodayPurchase = db.Purchases.Where(x => x.PurchaseDate >= today && x.PurchaseDate < tomorrow).Sum(x => (decimal?)x.GrandTotal) ?? 0;
 
 
                 // Today's Sales
-
-                model.TodaySales =
-                    db.Sales
-                    .Where(x => x.SalesDate.Date == DateTime.Today)
-                    .Sum(x => (decimal?)x.GrandTotal) ?? 0;
-
+                model.TodaySales = db.Sales.Where(x => x.SalesDate >= today && x.SalesDate < tomorrow).Sum(x => (decimal?)x.GrandTotal) ?? 0;
 
 
                 // Stock Value
-
-                model.StockValue =
-                    db.Products
-                    .Sum(x => x.CurrentStock * x.PurchasePrice);
-
+                model.StockValue = db.Products.Any() ? db.Products.Sum(x => x.CurrentStock * x.PurchasePrice) : 0;
 
 
                 // Low Stock
-
-                model.LowStockCount =
-                    db.Products
-                    .Count(x => x.CurrentStock <= 5);
-
+                model.LowStockCount = db.Products.Count(x => x.CurrentStock <= 5);
 
 
                 // Recent Sales
-
-                model.RecentSales =
-                    (from s in db.Sales
-                     join c in db.Customers
-                     on s.CustomerId equals c.CustomerId
-
+                model.RecentSales = (from s in db.Sales join c in db.Customers on s.CustomerId equals c.CustomerId
                      orderby s.SalesId descending
-
                      select new RecentSalesVM
                      {
                          SalesId = s.SalesId,
@@ -99,16 +68,9 @@ namespace InventoryManagementWebAPIService.Controllers
                      }).Take(5).ToList();
 
 
-
                 // Recent Purchase
-
-                model.RecentPurchases =
-                    (from p in db.Purchases
-                     join s in db.Suppliers
-                     on p.SupplierId equals s.SupplierId
-
+                model.RecentPurchases = (from p in db.Purchases join s in db.Suppliers on p.SupplierId equals s.SupplierId
                      orderby p.PurchaseId descending
-
                      select new RecentPurchaseVM
                      {
                          PurchaseId = p.PurchaseId,
@@ -122,14 +84,8 @@ namespace InventoryManagementWebAPIService.Controllers
 
 
                 // Low Stock Products
-
-                model.LowStockProducts =
-                    (from p in db.Products
-                     join c in db.Categories
-                     on p.CategoryId equals c.CategoryId
-
+                model.LowStockProducts = (from p in db.Products join c in db.Categories on p.CategoryId equals c.CategoryId
                      where p.CurrentStock <= 5
-
                      select new LowStockVM
                      {
                          ProductId = p.ProductId,
@@ -140,7 +96,6 @@ namespace InventoryManagementWebAPIService.Controllers
                          SalePrice = p.SalePrice
 
                      }).ToList();
-
 
 
                 return Ok(model);

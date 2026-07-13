@@ -9,9 +9,13 @@ using InventoryManagementWebAPIService.Models;
 
 namespace InventoryManagementWebAPIService.Controllers
 {
+    [RoutePrefix("api/CategoryData")]
     public class CategoryDataController : ApiController
     {
         InventoryDBContext db = new InventoryDBContext();
+
+        [Route("CategoryList")]
+        [HttpGet]
         public List<Category> CategoryList()
         {
             var data = db.Categories.ToList();

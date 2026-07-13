@@ -13,7 +13,7 @@ namespace InventoryManagementWebAPIService.Models.ViewModels
 
         public string CategoryName { get; set; }
 
-        public decimal CurrentStock { get; set; }
+        public int CurrentStock { get; set; }
 
         public decimal PurchasePrice { get; set; }
 

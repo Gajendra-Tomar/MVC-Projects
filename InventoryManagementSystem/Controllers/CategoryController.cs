@@ -1,4 +1,9 @@
-﻿using System;
+﻿using DocumentFormat.OpenXml.Office2010.ExcelAc;
+using InventoryManagementSystem.DAL;
+using InventoryManagementSystem.Models;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.IO;
 using System.Linq;
@@ -6,9 +11,6 @@ using System.Net;
 using System.Text;
 using System.Web;
 using System.Web.Mvc;
-using InventoryManagementSystem.DAL;
-using InventoryManagementSystem.Models;
-using Newtonsoft.Json;
 
 namespace InventoryManagementSystem.Controllers
 {
@@ -29,13 +31,12 @@ namespace InventoryManagementSystem.Controllers
             //var data = db.Categories.ToList();
 
             // Use API And Bind Data By Using API
-
-            String FullURL = ServiceURL + "CategoryList";
+            String FullURL = ServiceURL + "api/CategoryData/CategoryList";
             WebClient client = new WebClient();
             Stream ClientData = client.OpenRead(FullURL);
             StreamReader reader = new StreamReader(ClientData);
             string result_set = reader.ReadToEnd();
-            var data = Newtonsoft.Json.JsonConvert.DeserializeObject<Category>(result_set);
+            var data = Newtonsoft.Json.JsonConvert.DeserializeObject<List<Category>>(result_set);
 
             return View(data);
         }
@@ -48,7 +49,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 string request = JsonConvert.SerializeObject(model);
                 
-                String FullURL = ServiceURL + "SaveORUpdateCategory";
+                String FullURL = ServiceURL + "api/CategoryData/SaveORUpdateCategory";
                 using (WebClient client = new WebClient())
                 {
                     client.Headers[HttpRequestHeader.ContentType] = "application/json";
@@ -72,7 +73,7 @@ namespace InventoryManagementSystem.Controllers
             try
             {
  
-                String FullURL = ServiceURL + "DeleteCategory?id=" + id;
+                String FullURL = ServiceURL + "api/CategoryData/DeleteCategory?id=" + id;
                 WebClient client = new WebClient();
                 Stream ClientData = client.OpenRead(FullURL);
                 StreamReader reader = new StreamReader(ClientData);
