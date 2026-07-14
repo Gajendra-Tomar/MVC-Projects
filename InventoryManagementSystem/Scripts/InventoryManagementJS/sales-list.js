@@ -45,6 +45,7 @@ function BindTable(data) {
 
         html += "<a href='/Sales/Edit?id=" + item.SalesId + "' class='btn btn-primary btn-sm'>Edit</a> ";
 
+        html += "<button class='btn btn-primary btn-sm' onclick='EditSales(" + item.SalesId + ")'>Edit</button> ";
         html += "<button class='btn btn-danger btn-sm' onclick='DeleteSales(" + item.SalesId + ")'>Delete</button> ";
 
         html += "<a href='/Sales/PrintInvoice?id=" + item.SalesId + "' target='_blank' class='btn btn-info btn-sm'>Print</a>";
@@ -61,7 +62,7 @@ function BindTable(data) {
 
 
 
-function Edit(id) {
+function EditSales(id) {
 
     window.location.href = "/Sales/Index?id=" + id;
 
