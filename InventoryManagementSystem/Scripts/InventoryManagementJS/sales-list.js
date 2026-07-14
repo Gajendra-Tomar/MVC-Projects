@@ -43,8 +43,6 @@ function BindTable(data) {
 
         html += "<td>";
 
-        html += "<a href='/Sales/Edit?id=" + item.SalesId + "' class='btn btn-primary btn-sm'>Edit</a> ";
-
         html += "<button class='btn btn-primary btn-sm' onclick='EditSales(" + item.SalesId + ")'>Edit</button> ";
         html += "<button class='btn btn-danger btn-sm' onclick='DeleteSales(" + item.SalesId + ")'>Delete</button> ";
 
