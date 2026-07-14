@@ -1,0 +1,41 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace InventoryManagementSystem.Models
+{
+
+    [Table("OTPCode")]
+    public class OTPCode
+    {
+
+        [Key]
+        public int OTPId { get; set; }
+
+
+        public int UserId { get; set; }
+
+
+        public string Email { get; set; }
+
+
+        public string MobileNo { get; set; }
+
+
+        public string OTP { get; set; }
+
+
+        public string OTPType { get; set; }
+
+
+        public bool IsVerified { get; set; }
+
+
+        public DateTime ExpiryTime { get; set; }
+
+
+        public DateTime CreatedDate { get; set; }
+
+    }
+
+}

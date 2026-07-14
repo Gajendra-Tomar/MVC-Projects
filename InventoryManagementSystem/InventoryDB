@@ -175,3 +175,56 @@ CREATE TABLE SalesDetails
 );
 
 
+// Below Query of Alter 11-July-2026=======================
+
+ALTER TABLE Users
+ADD 
+Email varchar(100),
+MobileNo varchar(15),
+CreatedDate datetime,
+CreatedBy int NULL;
+
+
+CREATE TABLE OTPCode
+(
+    OTPId INT IDENTITY(1,1) PRIMARY KEY,
+
+    UserId INT NOT NULL,
+
+    Email NVARCHAR(100) NULL,
+
+    MobileNo NVARCHAR(15) NULL,
+
+    OTP NVARCHAR(10) NOT NULL,
+
+    OTPType NVARCHAR(50),
+    
+    IsVerified BIT DEFAULT 0,
+
+    ExpiryTime DATETIME NOT NULL,
+
+    CreatedDate DATETIME DEFAULT GETDATE(),
+
+
+)
+
+
+CREATE TABLE UserPassword
+(
+    UserPasswordId INT IDENTITY(1,1) PRIMARY KEY,
+
+    UserId INT NOT NULL,
+
+    PasswordHash NVARCHAR(500) NOT NULL,
+    Password NVARCHAR(500) NOT NULL,
+
+    PasswordChangeDate DATETIME DEFAULT GETDATE(),
+
+    IsActive BIT DEFAULT 1,
+
+    CONSTRAINT FK_UserPassword_User
+    FOREIGN KEY(UserId)
+    REFERENCES Users(UserId)
+
+)
+

@@ -17,7 +17,7 @@ namespace InventoryManagementSystem.Controllers
 
         public async Task<ActionResult> Index()
         {
-            if (Session["UserId"] == null)
+            if (HttpContext.User.Identity.Name == null)
             {
                 return RedirectToAction("Login", "Account");
             }

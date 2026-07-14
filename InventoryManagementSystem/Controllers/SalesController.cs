@@ -18,6 +18,10 @@ namespace InventoryManagementSystem.Controllers
 
         public ActionResult Index(int? id)
         {
+            if (HttpContext.User.Identity.Name == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
             ViewBag.SalesId = id ?? 0;
             return View();
         }

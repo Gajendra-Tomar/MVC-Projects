@@ -21,7 +21,7 @@ namespace InventoryManagementSystem.Controllers
         [Route("")]
         public ActionResult Index()
         {
-            if (Session["UserId"] == null)
+            if (HttpContext.User.Identity.Name == null)
             {
                 return RedirectToAction("Login", "Account");
             }
@@ -287,7 +287,6 @@ namespace InventoryManagementSystem.Controllers
             }
 
         }
-
 
 
 

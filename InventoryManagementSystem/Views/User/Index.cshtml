@@ -1,0 +1,181 @@
+﻿@model IEnumerable<InventoryManagementSystem.Models.User>
+
+@{
+    ViewBag.Title = "User List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<div class="container-fluid">
+
+
+    <div class="card shadow">
+
+
+        <div class="card-header bg-primary text-white d-flex justify-content-between">
+
+
+            <h4>
+                User List
+            </h4>
+
+
+            <a href="@Url.Action("Create","User")"
+               class="btn btn-light">
+
+                Add User
+
+            </a>
+
+
+        </div>
+
+
+
+        <div class="card-body">
+
+
+            <table class="table table-bordered table-striped">
+
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>User Name</th>
+
+                        <th>Full Name</th>
+
+                        <th>Role</th>
+
+                        <th>Status</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+
+                    @foreach (var item in Model)
+                    {
+
+                        <tr>
+
+
+                            <td>
+                                @item.UserName
+                            </td>
+
+
+                            <td>
+                                @item.FullName
+                            </td>
+
+
+                            <td>
+                                @item.RoleName
+                            </td>
+
+
+                            <td>
+
+                                @if (item.IsActive)
+                                {
+                                    <span class="badge bg-success">
+                                        Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">
+                                        Inactive
+                                    </span>
+                                }
+
+                            </td>
+
+
+
+                            <td>
+
+
+                                <a href="@Url.Action("Edit","User",
+                                new { id=item.UserId })"
+                                   class="btn btn-primary btn-sm">
+
+                                    Edit
+
+                                </a>
+
+
+
+                                <a href="javascript:void(0)"
+                                   onclick="DeleteUser(@item.UserId)"
+                                   class="btn btn-danger btn-sm">
+
+                                    Delete
+
+                                </a>
+
+
+                            </td>
+
+
+                        </tr>
+
+                    }
+
+
+                </tbody>
+
+
+            </table>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+
+<script>
+
+function DeleteUser(id)
+{
+
+    if(confirm("Are you sure want to delete this user?"))
+    {
+
+        $.ajax({
+
+            url:'/User/Delete',
+
+            type:'POST',
+
+            data:{id:id},
+
+            success:function(response)
+            {
+
+                if(response.success)
+                {
+                    location.reload();
+                }
+
+            }
+
+        });
+
+    }
+
+}
+
+</script>

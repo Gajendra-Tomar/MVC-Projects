@@ -45,15 +45,13 @@
             position: relative;
         }
 
-        .password-box i {
-            position: absolute;
-            right: 15px;
-            top: 38px;
-            cursor: pointer;
-            color: #555;
-        }
-
-
+            .password-box i {
+                position: absolute;
+                right: 15px;
+                top: 38px;
+                cursor: pointer;
+                color: #555;
+            }
     </style>
 
 
@@ -137,6 +135,22 @@
 
                 }
 
+                <div class="text-center mt-3">
+
+                    <a href="@Url.Action("ForgotPassword","Account")">
+                        Forgot Password?
+                    </a>
+
+                </div>
+
+                <div class="text-center mt-3">
+
+                    <a href="@Url.Action("Register","Account")">
+                        New User? Register Here
+                    </a>
+
+                </div>
+
 
 
             </div>
@@ -150,19 +164,17 @@
     <script>
 
 
-        document.getElementById("showPassword").onclick=function(){
-        
-             var x=document.getElementById("Password");
-        
-             if(x.type=="password")
-             {
-                 x.type="text";
-             }
-             else
-             {
-                 x.type="password";
-             }
-        
+        document.getElementById("showPassword").onclick = function () {
+
+            var x = document.getElementById("Password");
+
+            if (x.type == "password") {
+                x.type = "text";
+            }
+            else {
+                x.type = "password";
+            }
+
         }
 
 
@@ -172,5 +184,6 @@
 </body>
 
 </html>
+
 
 

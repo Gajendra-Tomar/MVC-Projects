@@ -22,6 +22,10 @@ namespace InventoryManagementSystem.Controllers
         // GET: Report
         public ActionResult Index()
         {
+            if (HttpContext.User.Identity.Name == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
             return View();
         }
 

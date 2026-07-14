@@ -22,7 +22,39 @@ namespace InventoryManagementSystem.Models
 
         public string RoleName { get; set; }
 
+        public string Email { get; set; }
+        public string MobileNo { get; set; }
+        public int? CreatedBy { get; set; }
+
+        public DateTime CreatedDate { get; set; }
+
+        public string PasswordResetToken { get; set; }
+
+        public DateTime? TokenExpiry { get; set; }
         public bool IsActive { get; set; }
 
     }
+
+    [Table("UserPassword")]
+    public class UserPassword
+    {
+
+        [Key]
+        public int UserPasswordId { get; set; }
+
+
+        public int UserId { get; set; }
+
+
+        public string PasswordHash { get; set; }
+        public string Password { get; set; }
+
+
+        public DateTime PasswordChangeDate { get; set; }
+
+
+        public bool IsActive { get; set; }
+
+    }
+
 }

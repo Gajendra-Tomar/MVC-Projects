@@ -1,4 +1,5 @@
-﻿using System.Web;
+﻿using InventoryManagementSystem.Filters;
+using System.Web;
 using System.Web.Mvc;
 
 namespace InventoryManagementSystem
@@ -8,6 +9,7 @@ namespace InventoryManagementSystem
         public static void RegisterGlobalFilters(GlobalFilterCollection filters)
         {
             filters.Add(new HandleErrorAttribute());
+            filters.Add(new CustomExceptionFilter());
         }
     }
 
