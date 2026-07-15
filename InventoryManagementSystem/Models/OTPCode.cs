@@ -29,9 +29,10 @@ namespace InventoryManagementSystem.Models
 
 
         public bool IsVerified { get; set; }
+        public bool IsActive { get; set; }
 
 
-        public DateTime ExpiryTime { get; set; }
+        public DateTime ExpiryDate { get; set; }
 
 
         public DateTime CreatedDate { get; set; }

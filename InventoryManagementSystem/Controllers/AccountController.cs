@@ -53,6 +53,10 @@ namespace InventoryManagementSystem.Controllers
 
                         Response.Cookies.Add(new HttpCookie(FormsAuthentication.FormsCookieName, encryptedTicket));
 
+                        user.LastLoginDate = DateTime.Now;
+                        db.Users.Add(user);
+                        db.SaveChanges();
+
                         Session["UserId"] = user.UserId;
                         Session["UserName"] = user.UserName;
                         Session["Role"] = user.RoleName;
@@ -83,55 +87,119 @@ namespace InventoryManagementSystem.Controllers
         [HttpPost]
         public ActionResult Register(User model)
         {
-
+            string result = string.Empty;
             try
             {
                 if (ModelState.IsValid)
                 {
 
-                    var existUser = db.Users.FirstOrDefault(x => x.UserName == model.UserName);
+                    var existUser = db.Users.FirstOrDefault(x => x.Email == model.Email || x.MobileNo == model.MobileNo);
 
                     if (existUser != null)
                     {
-                        ViewBag.Error = "Username already exists";
-                        return View(model);
+                        if (existUser.Email == model.Email)
+                        {
+                            ViewBag.Error = "Email already registered.";
+                            result = "Email already registered.";
+                        }
+                        else
+                        {
+                            ViewBag.Error = "Mobile Number already registered.";
+                            result = "Mobile Number already registered.";
+                        }
+
+                        return Json(new
+                        {
+                            success = false,
+                            message = result
+                        });
+                    }
+
+                    if (model.Password != model.ConfirmPassword)
+                    {
+                        ViewBag.Error = "Password and Confirm Password do not match.";
+                        result = "Password and Confirm Password do not match.";
+                        return Json(new
+                        {
+                            success = false,
+                            message = result
+                        });
+                    }
+                    if (model.Password.Length < 8)
+                    {
+                        ViewBag.Error = "Password must be at least 8 characters.";
+                        result = "Password must be at least 8 characters.";
+                        return Json(new
+                        {
+                            success = false,
+                            message = result
+                        });
                     }
                     string originalPassword = model.Password;
 
                     model.Password = PasswordHelper.HashPassword(model.Password);
-
+                    model.UserId = Guid.NewGuid();
+                    model.UserName = "IMS" + model.UserId.ToString("N").Substring(0, 8).ToUpper();
                     model.RoleName = "User";
-
-                    model.IsActive = true;
-
+                    model.CreatedBy = null;
+                    model.LastPasswordChangedDate = DateTime.Now;
+                    //model.IsLockedOut = false;
+                    model.IsActive = false;
+                    //model.UserName = GenerateUserName();
                     model.CreatedDate = DateTime.Now;
-
 
                     db.Users.Add(model);
 
                     db.SaveChanges();
+
+                    TempData["Email"] = model.Email;
+                    TempData["MobileNo"] = model.MobileNo;
+                    string OTPType = "Register";
+                    string otp = GenerateOTP(model, OTPType);
 
                     PasswordHistory(model, originalPassword);
 
                     EmailHelper.SendEmail(model.Email,
                     "Inventory System Registration",
                     "Hello " + model.FullName +
-                    "<br/>Your Account Created Successfully." +
-                    "<br/>Username : " + model.UserName +
-                    "<br/>Password : " + originalPassword
+                    "<br/>Welcome to Inventory Management System." +
+                    "<br/>Your OTP is : " + otp +
+                    "<br/>This OTP is valid for 10 Minutes."
                     );
 
-                    return RedirectToAction("Login");
 
+                    //EmailHelper.SendEmail(model.Email,
+                    //"Inventory System Registration",
+                    //"Hello " + model.FullName +
+                    //"<br/>Your Account Created Successfully." +
+                    //"<br/>Username : " + model.UserName +
+                    //"<br/>Password : " + originalPassword
+                    //);
+
+                    return Json(new
+                    {
+                        success = true,
+                        message = "OTP sent successfully"
+                    });
+                    
                 }
             }
             catch (Exception ex)
             {
+                ViewBag.Error = ex.Message;
+                return Json(new
+                {
+                    success = false,
+                    message = "Error :- "+ ex.Message
+                });
 
             }
+            return Json(new
+            {
+                success = false,
+                message = "Please Fill All Required Valid Fields.."
+            });
 
-
-            return View(model);
         }
 
         public string PasswordHistory(User model, string originalPassword)
@@ -140,13 +208,12 @@ namespace InventoryManagementSystem.Controllers
 
             try
             {
-                var existUser = db.Users.FirstOrDefault(x => x.UserName == model.UserName);
+                var existUser = db.Users.FirstOrDefault(x => x.UserName == model.Email);
                 if (existUser != null)
                 {
                     UserPassword pass = new UserPassword();
 
                     pass.UserId = existUser.UserId;
-
                     pass.PasswordHash = PasswordHelper.HashPassword(originalPassword);
                     pass.Password = originalPassword;
                     pass.PasswordChangeDate = DateTime.Now;
@@ -227,7 +294,7 @@ namespace InventoryManagementSystem.Controllers
             return Guid.NewGuid().ToString().Substring(0, 8);
         }
 
-        private string GenerateOTP(User user, string OTPType)
+        private string GenerateOTP(User model, string OTPType)
         {
             Random random = new Random();
 
@@ -235,11 +302,11 @@ namespace InventoryManagementSystem.Controllers
 
             OTPCode otpData = new OTPCode();
 
-            otpData.UserId = user.UserId;
+            otpData.UserId = model.UserId;
 
-            otpData.Email = user.Email;
+            otpData.Email = model.Email;
 
-            otpData.MobileNo = user.MobileNo;
+            otpData.MobileNo = model.MobileNo;
 
             otpData.OTP = otp;
 
@@ -247,8 +314,7 @@ namespace InventoryManagementSystem.Controllers
 
             otpData.IsVerified = false;
 
-            otpData.ExpiryTime =
-            DateTime.Now.AddMinutes(10);
+            otpData.ExpiryDate = DateTime.Now.AddMinutes(10);
 
             otpData.CreatedDate = DateTime.Now;
 
@@ -267,6 +333,7 @@ namespace InventoryManagementSystem.Controllers
             try
             {
                 string email = TempData["Email"].ToString();
+                string mobileNo = TempData["MobileNo"].ToString();
 
                 var user = db.Users.FirstOrDefault(x => x.Email == email);
 
@@ -284,7 +351,7 @@ namespace InventoryManagementSystem.Controllers
                 }
 
                 var otpData = db.OTPCodes.Where(x => x.UserId == user.UserId && x.OTP == otp &&
-                    x.IsVerified == false).OrderByDescending(x => x.OTPId).FirstOrDefault();
+                    x.IsVerified == false && x.ExpiryDate > DateTime.Now).OrderByDescending(x => x.OTPId).FirstOrDefault();
 
                 if (otpData == null)
                 {
@@ -297,7 +364,7 @@ namespace InventoryManagementSystem.Controllers
 
                 }
 
-                if (otpData.ExpiryTime < DateTime.Now)
+                if (otpData.ExpiryDate < DateTime.Now)
                 {
 
                     return Json(new
@@ -308,8 +375,13 @@ namespace InventoryManagementSystem.Controllers
 
                 }
 
+
+                user.IsActive = true;
+                user.EmailVerified = true;
+
                 otpData.IsVerified = true;
 
+                otpData.IsActive = false;
                 db.SaveChanges();
 
                 string Newpassword = GeneratePassword();
@@ -361,6 +433,29 @@ namespace InventoryManagementSystem.Controllers
             Session.Abandon();
 
             return RedirectToAction("Login");
+        }
+
+        private string GenerateUserName()
+        {
+            string prefix = "IMS";
+
+            int nextNumber = 1;
+
+            var lastUser = db.Users.OrderByDescending(x => x.CreatedDate).FirstOrDefault();
+
+            if (lastUser != null && !string.IsNullOrEmpty(lastUser.UserName))
+            {
+                string lastNumber = lastUser.UserName.Replace(prefix, "");
+
+                int number;
+
+                if (int.TryParse(lastNumber, out number))
+                {
+                    nextNumber = number + 1;
+                }
+            }
+
+            return prefix + nextNumber.ToString("D6");
         }
 
     }

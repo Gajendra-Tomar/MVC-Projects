@@ -18,6 +18,9 @@ namespace InventoryManagementSystem.Models
 
         public string Password { get; set; }
 
+        [NotMapped]
+        public string ConfirmPassword { get; set; }
+
         public string FullName { get; set; }
 
         public string RoleName { get; set; }
@@ -27,10 +30,14 @@ namespace InventoryManagementSystem.Models
         public Guid? CreatedBy { get; set; }
 
         public DateTime CreatedDate { get; set; }
+        public DateTime LastPasswordChangedDate { get; set; }
+        public DateTime LastLoginDate { get; set; }
 
         //public string PasswordResetToken { get; set; }
 
         //public DateTime? TokenExpiry { get; set; }
+        public bool IsLockedOut { get; set; }
+        public bool EmailVerified { get; set; }
         public bool IsActive { get; set; }
 
     }

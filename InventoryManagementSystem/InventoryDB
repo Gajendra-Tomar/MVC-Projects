@@ -50,6 +50,7 @@ CREATE TABLE Users
     LastLockoutDate datetime ,
     LastPasswordChangedDate datetime ,
     IsLockedOut BIT DEFAULT 0 not null,
+    EmailVerified BIT DEFAULT 0 NOT NULL,
     IsActive BIT DEFAULT 1
 );
 
@@ -191,25 +192,25 @@ CREATE TABLE SalesDetails
 
 CREATE TABLE OTPCode
 (
-    OTPId INT IDENTITY(1,1) PRIMARY KEY,
+    OTPId UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
 
-    UserId uniqueidentifier NOT NULL,
+    UserId UNIQUEIDENTIFIER NOT NULL,
 
-    Email NVARCHAR(100) NULL,
+    Email VARCHAR(100) NULL,
 
-    MobileNo NVARCHAR(15) NULL,
+    MobileNo VARCHAR(20) NULL,
 
-    OTP NVARCHAR(10) NOT NULL,
+    OTP VARCHAR(10) NOT NULL,
 
-    OTPType NVARCHAR(50),
-    
+    OTPType VARCHAR(30) NOT NULL,
+
+    ExpiryDate DATETIME NOT NULL,
+
     IsVerified BIT DEFAULT 0,
-
-    ExpiryTime DATETIME NOT NULL,
 
     CreatedDate DATETIME DEFAULT GETDATE(),
 
-
+    IsActive BIT DEFAULT 1
 )
 
 
