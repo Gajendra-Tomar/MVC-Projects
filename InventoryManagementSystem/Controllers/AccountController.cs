@@ -46,6 +46,13 @@ namespace InventoryManagementSystem.Controllers
                     {
                         FormsAuthentication.SetAuthCookie(user.UserName, false);
 
+                        var ticket = new FormsAuthenticationTicket(1, user.UserName, DateTime.Now, DateTime.Now, false, user.UserId.ToString());
+
+                        string encryptedTicket = FormsAuthentication.Encrypt(ticket);
+
+
+                        Response.Cookies.Add(new HttpCookie(FormsAuthentication.FormsCookieName, encryptedTicket));
+
                         Session["UserId"] = user.UserId;
                         Session["UserName"] = user.UserName;
                         Session["Role"] = user.RoleName;

@@ -8,6 +8,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
+using System.Web.Security;
 
 namespace InventoryManagementSystem.Controllers
 {
@@ -21,6 +22,11 @@ namespace InventoryManagementSystem.Controllers
         [Route("")]
         public ActionResult Index()
         {
+            var ticket = FormsAuthentication.Decrypt(HttpContext.Request.Cookies[FormsAuthentication.FormsCookieName].Value);
+
+
+            int userId = Convert.ToInt32(ticket.UserData);
+
             if (HttpContext.User.Identity.Name == null)
             {
                 return RedirectToAction("Login", "Account");
