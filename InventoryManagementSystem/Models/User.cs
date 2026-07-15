@@ -12,7 +12,7 @@ namespace InventoryManagementSystem.Models
     {
 
         [Key]
-        public int UserId { get; set; }
+        public Guid UserId { get; set; }
 
         public string UserName { get; set; }
 
@@ -24,13 +24,13 @@ namespace InventoryManagementSystem.Models
 
         public string Email { get; set; }
         public string MobileNo { get; set; }
-        public int? CreatedBy { get; set; }
+        public Guid? CreatedBy { get; set; }
 
         public DateTime CreatedDate { get; set; }
 
-        public string PasswordResetToken { get; set; }
+        //public string PasswordResetToken { get; set; }
 
-        public DateTime? TokenExpiry { get; set; }
+        //public DateTime? TokenExpiry { get; set; }
         public bool IsActive { get; set; }
 
     }
@@ -43,7 +43,7 @@ namespace InventoryManagementSystem.Models
         public int UserPasswordId { get; set; }
 
 
-        public int UserId { get; set; }
+        public Guid UserId { get; set; }
 
 
         public string PasswordHash { get; set; }

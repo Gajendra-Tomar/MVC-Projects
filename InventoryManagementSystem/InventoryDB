@@ -34,35 +34,46 @@ CREATE TABLE Products
     REFERENCES Categories(CategoryId)
 );
 
-ALTER TABLE Products
-ADD CurrentStock DECIMAL(18,2) NOT NULL DEFAULT(0)
 
 CREATE TABLE Users
 (
-    UserId INT IDENTITY(1,1) PRIMARY KEY,
-    UserName NVARCHAR(100),
-    Password NVARCHAR(500),
-    FullName NVARCHAR(200),
-    RoleName NVARCHAR(50),
+    UserId uniqueidentifier PRIMARY KEY Default NewID() Not null,
+    UserName NVARCHAR(100) not null,
+    Password NVARCHAR(500) not null,
+    FullName NVARCHAR(200) not null,
+    RoleName NVARCHAR(50) not null,
+    Email varchar(100) not null,
+    MobileNo varchar(50) not null,
+    CreatedDate datetime not null,
+    CreatedBy uniqueidentifier NULL,
+    LastLoginDate datetime ,
+    LastLockoutDate datetime ,
+    LastPasswordChangedDate datetime ,
+    IsLockedOut BIT DEFAULT 0 not null,
     IsActive BIT DEFAULT 1
 );
-
-
 
 INSERT INTO Users
 (
     UserName,
     Password,
     FullName,
-    RoleName
+    RoleName,
+    Email,
+    MobileNo,
+    CreatedDate
 )
 VALUES
 (
     'admin',
     'admin123',
     'System Admin',
-    'Admin'
+    'Admin',
+    'admin123@gmail.com',
+    '9023579856',
+    GETDATE()
 );
+
 
 
 ===============================================26-06-2026=============================
@@ -177,19 +188,12 @@ CREATE TABLE SalesDetails
 
 // Below Query of Alter 11-July-2026=======================
 
-ALTER TABLE Users
-ADD 
-Email varchar(100),
-MobileNo varchar(15),
-CreatedDate datetime,
-CreatedBy int NULL;
-
 
 CREATE TABLE OTPCode
 (
     OTPId INT IDENTITY(1,1) PRIMARY KEY,
 
-    UserId INT NOT NULL,
+    UserId uniqueidentifier NOT NULL,
 
     Email NVARCHAR(100) NULL,
 
@@ -213,7 +217,7 @@ CREATE TABLE UserPassword
 (
     UserPasswordId INT IDENTITY(1,1) PRIMARY KEY,
 
-    UserId INT NOT NULL,
+    UserId uniqueidentifier NOT NULL,
 
     PasswordHash NVARCHAR(500) NOT NULL,
     Password NVARCHAR(500) NOT NULL,

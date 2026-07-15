@@ -13,7 +13,7 @@ namespace InventoryManagementSystem.Models
         public int OTPId { get; set; }
 
 
-        public int UserId { get; set; }
+        public Guid UserId { get; set; }
 
 
         public string Email { get; set; }

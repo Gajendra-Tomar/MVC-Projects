@@ -1,5 +1,6 @@
 ﻿using InventoryManagementSystem.DAL;
 using InventoryManagementSystem.Models;
+using System;
 using System.Linq;
 using System.Web.Mvc;
 
@@ -53,7 +54,7 @@ namespace InventoryManagementSystem.Controllers
 
 
 
-        public ActionResult Edit(int id)
+        public ActionResult Edit(Guid id)
         {
 
             var user = db.Users.Find(id);
