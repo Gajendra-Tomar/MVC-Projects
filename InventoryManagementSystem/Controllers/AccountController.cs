@@ -289,11 +289,6 @@ namespace InventoryManagementSystem.Controllers
 
         }
 
-        private string GeneratePassword()
-        {
-            return Guid.NewGuid().ToString().Substring(0, 8);
-        }
-
         private string GenerateOTP(User model, string OTPType)
         {
             Random random = new Random();
@@ -384,20 +379,16 @@ namespace InventoryManagementSystem.Controllers
                 otpData.IsActive = false;
                 db.SaveChanges();
 
-                string Newpassword = GeneratePassword();
-                UserPassword pass = new UserPassword();
-
-                pass.UserId = user.UserId;
-
-                pass.PasswordHash = PasswordHelper.HashPassword(Newpassword);
-                pass.Password = Newpassword;
-                pass.PasswordChangeDate = DateTime.Now;
-
-                pass.IsActive = false;
-
-                db.UserPasswords.Add(pass);
-
-                db.SaveChanges();
+                //string Newpassword = PasswordHelper.GeneratePassword(12);
+                
+                //UserPassword pass = new UserPassword();
+                //pass.UserId = user.UserId;
+                //pass.PasswordHash = PasswordHelper.HashPassword(Newpassword);
+                //pass.Password = Newpassword;
+                //pass.PasswordChangeDate = DateTime.Now;
+                //pass.IsActive = false;
+                //db.UserPasswords.Add(pass);
+                //db.SaveChanges();
 
                 // ye Method Abhi Modify krna he
 
@@ -457,6 +448,85 @@ namespace InventoryManagementSystem.Controllers
 
             return prefix + nextNumber.ToString("D6");
         }
+
+
+        [HttpGet]
+        public ActionResult ResetPassword()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public JsonResult ResetPassword(string Email, String NewPassword, String Confirmpassword)
+        {
+            try
+            {
+                string email = Session["ResetEmail"]?.ToString();
+
+                if (string.IsNullOrEmpty(email))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Session expired."
+                    });
+                }
+
+                var user = db.Users.FirstOrDefault(x => x.Email == email && x.IsActive);
+
+                if (user == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "User not found."
+                    });
+                }
+
+                // Generate New Password
+                //string newPassword = PasswordHelper.GeneratePassword(12);
+
+                // Hash Password
+                string hashPassword = PasswordHelper.HashPassword(NewPassword);
+
+                // Update User Password
+                user.Password = hashPassword;
+                user.LastPasswordChangedDate = DateTime.Now;
+
+                db.SaveChanges();
+
+                // Password History
+                PasswordHistory(user, NewPassword);
+
+                // Send Email
+                EmailHelper.SendEmail(
+                    user.Email,
+                    "Inventory Management System - New Password",
+                    "Hello " + user.FullName +
+                    "<br/><br/>Your password has been reset successfully." +
+                    "<br/><br/>Username : <b>" + user.UserName + "</b>" +
+                    "<br/>Password : <b>" + NewPassword + "</b>"
+                );
+
+                Session.Remove("ResetEmail");
+
+                return Json(new
+                {
+                    success = true,
+                    message = "New password sent to your registered email."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
+
 
     }
 }

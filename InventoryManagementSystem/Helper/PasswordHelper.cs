@@ -36,6 +36,26 @@ namespace InventoryManagementSystem.Helpers
         }
 
 
+        public static string GeneratePassword(int length = 10)
+        {
+            const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#$";
+
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                var bytes = new byte[length];
+                rng.GetBytes(bytes);
+
+                char[] password = new char[length];
+
+                for (int i = 0; i < length; i++)
+                {
+                    password[i] = chars[bytes[i] % chars.Length];
+                }
+
+                return new string(password);
+            }
+        }
+
         public static bool VerifyPassword(string password, string hashPassword)
         {
 
@@ -45,6 +65,8 @@ namespace InventoryManagementSystem.Helpers
             return hash == hashPassword;
 
         }
+
+
 
     }
 }

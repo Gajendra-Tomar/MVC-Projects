@@ -11,7 +11,7 @@ namespace InventoryManagementSystem.Helpers
 
             MailMessage mail = new MailMessage();
 
-            mail.From = new MailAddress("yourgmail@gmail.com");
+            mail.From = new MailAddress("onlineinventorymanagementsyste@gmail.com");
 
             mail.To.Add(toEmail);
 
@@ -33,8 +33,9 @@ namespace InventoryManagementSystem.Helpers
 
 
             smtp.Credentials = new NetworkCredential(
-                "yourgmail@gmail.com",
-                "gmail-app-password"
+                "onlineinventorymanagementsyste@gmail.com",
+                "vqrf wriw xdcz ohrw"
+               
             );
 
 
