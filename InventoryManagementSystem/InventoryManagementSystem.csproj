@@ -259,6 +259,7 @@
     <Content Include="Scripts\InventoryManagementJS\report.js" />
     <Content Include="Scripts\InventoryManagementJS\sales-list.js" />
     <Content Include="Scripts\InventoryManagementJS\sales.js" />
+    <Content Include="Scripts\InventoryManagementJS\users.js" />
     <Content Include="Scripts\jquery-3.4.1.js" />
     <Content Include="Scripts\jquery-3.4.1.min.js" />
     <Content Include="Scripts\jquery-3.4.1.slim.js" />
