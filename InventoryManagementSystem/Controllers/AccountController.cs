@@ -54,7 +54,6 @@ namespace InventoryManagementSystem.Controllers
                         Response.Cookies.Add(new HttpCookie(FormsAuthentication.FormsCookieName, encryptedTicket));
 
                         user.LastLoginDate = DateTime.Now;
-                        db.Users.Add(user);
                         db.SaveChanges();
 
                         Session["UserId"] = user.UserId;
@@ -208,7 +207,7 @@ namespace InventoryManagementSystem.Controllers
 
             try
             {
-                var existUser = db.Users.FirstOrDefault(x => x.UserName == model.Email);
+                var existUser = db.Users.FirstOrDefault(x => x.Email == model.Email);
                 if (existUser != null)
                 {
                     PasswordHistory pass = new PasswordHistory();
@@ -268,6 +267,7 @@ namespace InventoryManagementSystem.Controllers
                 EmailHelper.SendEmail(email, "Password Reset OTP", "Your OTP is : " + otp);
 
                 TempData["Email"] = email;
+                Session["ResetEmail"] = email;
 
                 return Json(new
                 {
@@ -328,7 +328,7 @@ namespace InventoryManagementSystem.Controllers
             try
             {
                 string email = TempData["Email"].ToString();
-                string mobileNo = TempData["MobileNo"].ToString();
+                //string mobileNo = TempData["MobileNo"].ToString();
 
                 var user = db.Users.FirstOrDefault(x => x.Email == email);
 
@@ -457,7 +457,7 @@ namespace InventoryManagementSystem.Controllers
         }
 
         [HttpPost]
-        public JsonResult ResetPassword(string Email, String NewPassword, String Confirmpassword)
+        public JsonResult ResetPassword(String password, String confirmPassword)
         {
             try
             {
@@ -483,11 +483,29 @@ namespace InventoryManagementSystem.Controllers
                     });
                 }
 
+                if (password != confirmPassword)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Password and Confirm Password do not match."
+                    });
+                }
+
+                if (password.Length < 8)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Password must be at least 8 characters."
+                    });
+                }
+
                 // Generate New Password
                 //string newPassword = PasswordHelper.GeneratePassword(12);
 
                 // Hash Password
-                string hashPassword = PasswordHelper.HashPassword(NewPassword);
+                string hashPassword = PasswordHelper.HashPassword(password);
 
                 // Update User Password
                 user.Password = hashPassword;
@@ -496,7 +514,7 @@ namespace InventoryManagementSystem.Controllers
                 db.SaveChanges();
 
                 // Password History
-                PasswordHistory(user, NewPassword);
+                PasswordHistory(user, password);
 
                 // Send Email
                 EmailHelper.SendEmail(
@@ -505,7 +523,7 @@ namespace InventoryManagementSystem.Controllers
                     "Hello " + user.FullName +
                     "<br/><br/>Your password has been reset successfully." +
                     "<br/><br/>Username : <b>" + user.UserName + "</b>" +
-                    "<br/>Password : <b>" + NewPassword + "</b>"
+                    "<br/>Password : <b>" + password + "</b>"
                 );
 
                 Session.Remove("ResetEmail");
@@ -513,7 +531,8 @@ namespace InventoryManagementSystem.Controllers
                 return Json(new
                 {
                     success = true,
-                    message = "New password sent to your registered email."
+                    message = "Your password has been reset successfully, " +
+                    "<br/> and sent to your registered email."
                 });
             }
             catch (Exception ex)
