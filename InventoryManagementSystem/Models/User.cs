@@ -30,8 +30,9 @@ namespace InventoryManagementSystem.Models
         public Guid? CreatedBy { get; set; }
 
         public DateTime CreatedDate { get; set; }
-        public DateTime LastPasswordChangedDate { get; set; }
-        public DateTime LastLoginDate { get; set; }
+        public DateTime? LastPasswordChangedDate { get; set; }
+        public DateTime? LastLoginDate { get; set; }
+        public DateTime? LastLockoutDate { get; set; }
 
         //public string PasswordResetToken { get; set; }
 
@@ -42,26 +43,5 @@ namespace InventoryManagementSystem.Models
 
     }
 
-    [Table("UserPassword")]
-    public class UserPassword
-    {
-
-        [Key]
-        public int UserPasswordId { get; set; }
-
-
-        public Guid UserId { get; set; }
-
-
-        public string PasswordHash { get; set; }
-        public string Password { get; set; }
-
-
-        public DateTime PasswordChangeDate { get; set; }
-
-
-        public bool IsActive { get; set; }
-
-    }
-
+    
 }

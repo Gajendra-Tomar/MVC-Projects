@@ -214,22 +214,18 @@ CREATE TABLE OTPCode
 )
 
 
-CREATE TABLE UserPassword
+CREATE TABLE PasswordHistory
 (
-    UserPasswordId INT IDENTITY(1,1) PRIMARY KEY,
+    ID INT IDENTITY(1,1) PRIMARY KEY,
 
     UserId uniqueidentifier NOT NULL,
 
     PasswordHash NVARCHAR(500) NOT NULL,
     Password NVARCHAR(500) NOT NULL,
 
-    PasswordChangeDate DATETIME DEFAULT GETDATE(),
+    LastPasswordChangeDate DATETIME DEFAULT GETDATE(),
 
     IsActive BIT DEFAULT 1,
-
-    CONSTRAINT FK_UserPassword_User
-    FOREIGN KEY(UserId)
-    REFERENCES Users(UserId)
-
 )
+
 

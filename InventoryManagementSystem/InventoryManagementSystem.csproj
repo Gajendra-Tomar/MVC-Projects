@@ -183,6 +183,7 @@
     <Compile Include="Models\Customer.cs" />
     <Compile Include="Models\LoginViewModel.cs" />
     <Compile Include="Models\OTPCode.cs" />
+    <Compile Include="Models\PasswordHistory.cs" />
     <Compile Include="Models\Product.cs" />
     <Compile Include="Models\Purchase.cs" />
     <Compile Include="Models\PurchaseDetails.cs" />

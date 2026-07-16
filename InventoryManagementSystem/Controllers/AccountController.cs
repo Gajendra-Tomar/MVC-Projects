@@ -211,16 +211,16 @@ namespace InventoryManagementSystem.Controllers
                 var existUser = db.Users.FirstOrDefault(x => x.UserName == model.Email);
                 if (existUser != null)
                 {
-                    UserPassword pass = new UserPassword();
+                    PasswordHistory pass = new PasswordHistory();
 
                     pass.UserId = existUser.UserId;
                     pass.PasswordHash = PasswordHelper.HashPassword(originalPassword);
                     pass.Password = originalPassword;
-                    pass.PasswordChangeDate = DateTime.Now;
+                    pass.LastPasswordChangeDate = DateTime.Now;
 
                     pass.IsActive = true;
 
-                    db.UserPasswords.Add(pass);
+                    db.PasswordHistorys.Add(pass);
 
                     db.SaveChanges();
 
