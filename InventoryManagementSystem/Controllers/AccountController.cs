@@ -46,12 +46,15 @@ namespace InventoryManagementSystem.Controllers
                     {
                         FormsAuthentication.SetAuthCookie(user.UserName, false);
 
-                        var ticket = new FormsAuthenticationTicket(1, user.UserName, DateTime.Now, DateTime.Now, false, user.UserId.ToString());
+                        var ticket = new FormsAuthenticationTicket(1, user.UserName, DateTime.Now, DateTime.Now.AddHours(8), false, user.UserId.ToString());
 
                         string encryptedTicket = FormsAuthentication.Encrypt(ticket);
 
+                        HttpCookie authCookie = new HttpCookie(FormsAuthentication.FormsCookieName, encryptedTicket);
 
-                        Response.Cookies.Add(new HttpCookie(FormsAuthentication.FormsCookieName, encryptedTicket));
+                        authCookie.HttpOnly = true;
+
+                        Response.Cookies.Add(authCookie);
 
                         user.LastLoginDate = DateTime.Now;
                         db.SaveChanges();
