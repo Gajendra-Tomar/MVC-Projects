@@ -21,23 +21,21 @@ namespace InventoryManagementSystem.Helpers
 
             mail.IsBodyHtml = true;
 
-
             SmtpClient smtp = new SmtpClient();
-
 
             smtp.Host = "smtp.gmail.com";
 
             smtp.Port = 587;
 
             smtp.EnableSsl = true;
-
+            smtp.DeliveryMethod = SmtpDeliveryMethod.Network;
+            smtp.UseDefaultCredentials = false;
 
             smtp.Credentials = new NetworkCredential(
                 "onlineinventorymanagementsyste@gmail.com",
-                "vqrf wriw xdcz ohrw"
+                "vqrfwriwxdczohrw"
                
             );
-
 
             smtp.Send(mail);
 
