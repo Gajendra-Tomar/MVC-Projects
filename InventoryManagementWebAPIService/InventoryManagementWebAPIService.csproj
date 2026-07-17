@@ -160,6 +160,7 @@
     <Compile Include="Controllers\ReportDataController.cs" />
     <Compile Include="Controllers\SalesDataController.cs" />
     <Compile Include="Controllers\SupplierDataController.cs" />
+    <Compile Include="Controllers\UserDataController.cs" />
     <Compile Include="Controllers\ValuesController.cs" />
     <Compile Include="DAL\InventoryDBContext.cs" />
     <Compile Include="Global.asax.cs">
