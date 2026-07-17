@@ -229,3 +229,27 @@ CREATE TABLE PasswordHistory
 )
 
 
+CREATE TABLE Roles
+(
+    RoleId UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+
+    RoleName NVARCHAR(100) NOT NULL,
+
+    Description NVARCHAR(500) NULL,
+
+    IsActive BIT NOT NULL DEFAULT 1,
+
+    CreatedDate DATETIME NOT NULL DEFAULT GETDATE()
+);
+
+INSERT INTO Roles(RoleName,Description)
+VALUES
+('Super Admin','Full System Access'),
+('Admin','Company Administrator'),
+('Manager','Department Manager'),
+('Purchase Manager','Manage Purchases'),
+('Sales Manager','Manage Sales'),
+('Store Manager','Manage Inventory'),
+('Accountant','Accounts and Reports'),
+('Employee','Limited Access');
+
