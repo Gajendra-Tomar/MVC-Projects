@@ -1,18 +1,24 @@
 ﻿using InventoryManagementSystem.DAL;
 using InventoryManagementSystem.Models;
+using Newtonsoft.Json;
 using System;
+using System.Configuration;
 using System.Linq;
+using System.Net.Http;
+using System.Text;
+using System.Threading.Tasks;
 using System.Web.Mvc;
 
 namespace InventoryManagementSystem.Controllers
 {
+    [RoutePrefix("User")]
     [SessionAuthorize]
     public class UserController : Controller
     {
-
+        private readonly string apiUrl = ConfigurationManager.AppSettings["InventoryWebAPI"];
         InventoryDBContext db = new InventoryDBContext();
 
-
+        [Route("")]
         public ActionResult Index()
         {
             var data = db.Users.ToList();
@@ -22,49 +28,82 @@ namespace InventoryManagementSystem.Controllers
 
 
 
-        public ActionResult Create()
+        [HttpPost]
+        public async Task<JsonResult> SaveUser(User model)
         {
-            return View();
+            try
+            {
+                using (HttpClient client = new HttpClient())
+                {
+                    var json = JsonConvert.SerializeObject(model);
+                    var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                    HttpResponseMessage response;
+
+                    if (model.UserId == null)
+                    {
+                        response = await client.PostAsync(apiUrl + "API/UserData/AddUser", content);
+                    }
+                    else
+                    {
+                        response = await client.PutAsync(apiUrl + "API/UserData/UpdateUser", content);
+                    }
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var result = await response.Content.ReadAsStringAsync();
+
+                        return Json(new
+                        {
+                            success = true,
+                            message = "Customer Saved Successfully."
+                        });
+                    }
+                    else
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            message = "API Error."
+                        });
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
         }
 
 
 
-        [HttpPost]
-        public ActionResult Create(User model)
+        public async Task<JsonResult> Edit(Guid id)
         {
 
-            if (ModelState.IsValid)
+            try
             {
+                var user = db.Users.Find(id);
 
-                model.IsActive = true;
-
-                db.Users.Add(model);
-
-                db.SaveChanges();
-
-
-                return RedirectToAction("Index");
-
+                return Json(new
+                {
+                    success = true,
+                    data = user
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch(Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                }, JsonRequestBehavior.AllowGet);
             }
 
-            return View(model);
-
         }
-
-
-
-
-        public ActionResult Edit(Guid id)
-        {
-
-            var user = db.Users.Find(id);
-
-            return View(user);
-
-        }
-
-
-
 
         [HttpPost]
         public ActionResult Edit(User model)

@@ -20,12 +20,12 @@
             </h4>
 
 
-            <a href="@Url.Action("Create","User")"
+            @*<a href="@Url.Action("Create","User")"
                class="btn btn-light">
 
                 Add User
 
-            </a>
+            </a>*@
 
 
         </div>
@@ -34,6 +34,14 @@
 
         <div class="card-body">
 
+            <button class="btn btn-success mb-3"
+                    onclick="ClearUser()"
+                    data-bs-toggle="modal"
+                    data-bs-target="#UserModal">
+
+                Add User
+
+            </button>
 
             <table class="table table-bordered table-striped">
 
@@ -101,26 +109,18 @@
 
 
                             <td>
+                                @*<a href="@Url.Action("Edit","User", new { id=item.UserId })" class="btn btn-primary btn-sm"> Edit </a>*@
+
+                                @*<a href="javascript:void(0)" onclick="DeleteUser(@item.UserId)" class="btn btn-danger btn-sm"> Delete </a>*@
 
 
-                                <a href="@Url.Action("Edit","User",
-                                new { id=item.UserId })"
-                                   class="btn btn-primary btn-sm">
-
+                                <button class="btn btn-warning btn-sm" onclick="EditUser('@item.UserId')">
                                     Edit
+                                </button>
 
-                                </a>
-
-
-
-                                <a href="javascript:void(0)"
-                                   onclick="DeleteUser(@item.UserId)"
-                                   class="btn btn-danger btn-sm">
-
+                                <button class="btn btn-danger btn-sm" onclick="DeleteUser('@item.UserId')">
                                     Delete
-
-                                </a>
-
+                                </button>
 
                             </td>
 
@@ -136,6 +136,83 @@
             </table>
 
 
+            <div class="modal fade" id="UserModal">
+
+                <div class="modal-dialog">
+
+                    <div class="modal-content">
+
+                        <div class="modal-header bg-primary text-white">
+
+                            <h3 class="text-center mb-4">
+
+                                Create User
+
+                            </h3>
+
+                        </div>
+
+                        <div class="modal-body">
+
+                            <input type="hidden" id="UserId" />
+
+                            <div class="mb-2">
+
+                                <label>User Name</label>
+
+                                <input type="text" id="UserName" class="form-control" />
+
+                            </div>
+
+                            <div class="mb-2">
+
+                                <label>Mobile Number</label>
+
+                                <input type="text" id="MobileNo" class="form-control" />
+
+                            </div>
+
+                            <div class="mb-2">
+
+                                <label>Email</label>
+
+                                <input type="email" id="Email" class="form-control" />
+
+                            </div>
+
+                            @*<div class="mb-2">
+
+                            <label>Address</label>
+
+                            <textarea id="Address" class="form-control"> </textarea>
+
+                        </div>*@
+
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button class="btn btn-secondary" data-bs-dismiss="modal">
+
+                                Close
+
+                            </button>
+
+                            <button class="btn btn-primary" onclick="SaveUser()">
+
+                                Save
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
         </div>
 
 
@@ -148,34 +225,34 @@
 
 <script>
 
-function DeleteUser(id)
-{
+    function DeleteUser(id) {
 
-    if(confirm("Are you sure want to delete this user?"))
-    {
+        if (confirm("Are you sure want to delete this user?")) {
 
-        $.ajax({
+            $.ajax({
 
-            url:'/User/Delete',
+                url: '/User/Delete',
 
-            type:'POST',
+                type: 'POST',
 
-            data:{id:id},
+                data: { id: id },
 
-            success:function(response)
-            {
+                success: function (response) {
 
-                if(response.success)
-                {
-                    location.reload();
+                    if (response.success) {
+                        location.reload();
+                    }
+
                 }
 
-            }
+            });
 
-        });
+        }
 
     }
 
-}
-
 </script>
+
+
+<script src="~/Scripts/InventoryManagementJS/users.js"></script>
+

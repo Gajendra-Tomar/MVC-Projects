@@ -26,8 +26,7 @@
 
             </button>
 
-            <table class="table table-bordered table-striped"
-                   id="tblCustomer">
+            <table class="table table-bordered table-striped" id="tblCustomer">
 
                 <thead>
 
@@ -67,18 +66,12 @@
 
                             <td>
 
-                                <button class="btn btn-warning btn-sm"
-                                        onclick="EditCustomer(@item.CustomerId)">
-
+                                <button class="btn btn-warning btn-sm" onclick="EditCustomer(@item.CustomerId)">
                                     Edit
-
                                 </button>
 
-                                <button class="btn btn-danger btn-sm"
-                                        onclick="DeleteCustomer(@item.CustomerId)">
-
+                                <button class="btn btn-danger btn-sm" onclick="DeleteCustomer(@item.CustomerId)">
                                     Delete
-
                                 </button>
 
                             </td>
@@ -90,8 +83,7 @@
 
             </table>
 
-            <div class="modal fade"
-                 id="customerModal">
+            <div class="modal fade" id="customerModal">
 
                 <div class="modal-dialog">
 
@@ -105,16 +97,13 @@
 
                         <div class="modal-body">
 
-                            <input type="hidden"
-                                   id="CustomerId" />
+                            <input type="hidden" id="CustomerId" />
 
                             <div class="mb-2">
 
                                 <label>Customer Name</label>
 
-                                <input type="text"
-                                       id="CustomerName"
-                                       class="form-control" />
+                                <input type="text" id="CustomerName" class="form-control" />
 
                             </div>
 
@@ -122,9 +111,7 @@
 
                                 <label>Mobile Number</label>
 
-                                <input type="text"
-                                       id="MobileNo"
-                                       class="form-control" />
+                                <input type="text" id="MobileNo" class="form-control" />
 
                             </div>
 
@@ -132,9 +119,7 @@
 
                                 <label>Email</label>
 
-                                <input type="email"
-                                       id="Email"
-                                       class="form-control" />
+                                <input type="email" id="Email" class="form-control" />
 
                             </div>
 
@@ -142,29 +127,19 @@
 
                                 <label>Address</label>
 
-<textarea id="Address"
-          class="form-control">
-
-</textarea>
+                                 <textarea id="Address" class="form-control"> </textarea>
 
                             </div>
 
                         </div>
 
                         <div class="modal-footer">
-
-                            <button class="btn btn-secondary"
-                                    data-bs-dismiss="modal">
-
+                            <button class="btn btn-secondary" data-bs-dismiss="modal">
                                 Close
-
                             </button>
 
-                            <button class="btn btn-primary"
-                                    onclick="SaveCustomer()">
-
+                            <button class="btn btn-primary" onclick="SaveCustomer()">
                                 Save
-
                             </button>
 
                         </div>
