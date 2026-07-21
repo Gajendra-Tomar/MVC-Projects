@@ -1,0 +1,67 @@
+﻿@model InventoryManagementSystem.Models.Role
+
+@{
+    ViewBag.Title = "Edit Role";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card shadow">
+
+    <div class="card-header bg-warning">
+
+        <h4>Edit Role</h4>
+
+    </div>
+
+    <div class="card-body">
+
+        @using (Html.BeginForm())
+        {
+            @Html.HiddenFor(x => x.RoleId)
+
+            <div class="mb-3">
+
+                <label>Role Name</label>
+
+                @Html.TextBoxFor(x => x.RoleName,
+                    new { @class = "form-control" })
+
+            </div>
+
+            <div class="mb-3">
+
+                <label>Description</label>
+
+                @Html.TextAreaFor(x => x.Description,
+                    new { @class = "form-control" })
+
+            </div>
+
+            <div class="form-check mb-3">
+
+                @Html.CheckBoxFor(x => x.IsActive,
+                    new { @class = "form-check-input" })
+
+                <label class="form-check-label">
+                    Active
+                </label>
+
+            </div>
+
+            <button class="btn btn-primary">
+
+                Update
+
+            </button>
+
+            <a href="@Url.Action("Index")"
+               class="btn btn-secondary">
+
+                Cancel
+
+            </a>
+        }
+
+    </div>
+
+</div>

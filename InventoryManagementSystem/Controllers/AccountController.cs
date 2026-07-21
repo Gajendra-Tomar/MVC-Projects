@@ -32,13 +32,22 @@ namespace InventoryManagementSystem.Controllers
             {
                 string hashPassword = PasswordHelper.HashPassword(model.Password);
 
-                var user = db.Users.FirstOrDefault(x =>
-                    x.UserName == model.UserName &&
-                    x.Password == hashPassword &&
-                    x.IsActive);
+                var user = db.Users.FirstOrDefault(x => x.UserName == model.UserName && x.Password == hashPassword && x.IsActive);
 
                 if (user != null)
                 {
+                    if (user.IsLockedOut)
+                    {
+                        ViewBag.Error = "Your account has been locked.";
+
+                        return View(model);
+                    }
+                    else if (!user.EmailVerified)
+                    {
+                        ViewBag.Error = "Please verify your email.";
+
+                        return View(model);
+                    }
 
                     bool passwordValid = PasswordHelper.VerifyPassword(model.Password, user.Password);
 
@@ -61,7 +70,7 @@ namespace InventoryManagementSystem.Controllers
 
                         Session["UserId"] = user.UserId;
                         Session["UserName"] = user.UserName;
-                        Session["Role"] = user.RoleName;
+                        Session["RoleID"] = user.RoleId;
                         Session["FullName"] = user.FullName;
 
 
@@ -142,7 +151,7 @@ namespace InventoryManagementSystem.Controllers
                     model.Password = PasswordHelper.HashPassword(model.Password);
                     model.UserId = Guid.NewGuid();
                     model.UserName = "IMS" + model.UserId.ToString("N").Substring(0, 8).ToUpper();
-                    model.RoleName = "User";
+                    model.RoleId = model.RoleId;  //  1; //  "User";
                     model.CreatedBy = null;
                     model.LastPasswordChangedDate = DateTime.Now;
                     //model.IsLockedOut = false;

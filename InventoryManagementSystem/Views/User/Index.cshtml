@@ -21,12 +21,12 @@
 
 
             @*<a href="@Url.Action("Create","User")"
-               class="btn btn-light">
+           class="btn btn-light">
 
-                Add User
+            Add User
 
-            </a>*@
-
+        </a>*@
+           
 
         </div>
 
@@ -34,14 +34,21 @@
 
         <div class="card-body">
 
-            <button class="btn btn-success mb-3"
+            <button class="btn btn-primary"
+                    onclick="OpenAddUser()">
+
+                Add User
+
+            </button>
+
+            @*<button class="btn btn-success mb-3"
                     onclick="ClearUser()"
                     data-bs-toggle="modal"
                     data-bs-target="#UserModal">
 
                 Add User
 
-            </button>
+            </button>*@
 
             <table class="table table-bordered table-striped">
 
@@ -85,7 +92,7 @@
 
 
                             <td>
-                                @item.RoleName
+                                @item.RoleId
                             </td>
 
 
@@ -136,80 +143,59 @@
             </table>
 
 
-            <div class="modal fade" id="UserModal">
-
-                <div class="modal-dialog">
-
+            <div class="modal fade" id="userModal">
+                <div class="modal-dialog modal-lg">
                     <div class="modal-content">
 
                         <div class="modal-header bg-primary text-white">
-
-                            <h3 class="text-center mb-4">
-
-                                Create User
-
-                            </h3>
-
+                            <h5 id="modalTitle">Add User</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                         </div>
 
                         <div class="modal-body">
 
                             <input type="hidden" id="UserId" />
 
-                            <div class="mb-2">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Full Name</label>
+                                    <input type="text" id="FullName" class="form-control" />
+                                </div>
 
-                                <label>User Name</label>
+                                <div class="col-md-6 mb-3">
+                                    <label>Email</label>
+                                    <input type="email" id="Email" class="form-control" />
+                                </div>
 
-                                <input type="text" id="UserName" class="form-control" />
+                                <div class="col-md-6 mb-3">
+                                    <label>Mobile</label>
+                                    <input type="text" id="MobileNo" class="form-control" />
+                                </div>
 
+                                <div class="col-md-6 mb-3">
+                                    <label>Role</label>
+                                    <select id="RoleId" class="form-select">
+                                        <option value="">Select Role</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <div class="form-check">
+                                        <input type="checkbox" id="IsActive" class="form-check-input" checked />
+                                        <label class="form-check-label">Active</label>
+                                    </div>
+                                </div>
                             </div>
-
-                            <div class="mb-2">
-
-                                <label>Mobile Number</label>
-
-                                <input type="text" id="MobileNo" class="form-control" />
-
-                            </div>
-
-                            <div class="mb-2">
-
-                                <label>Email</label>
-
-                                <input type="email" id="Email" class="form-control" />
-
-                            </div>
-
-                            @*<div class="mb-2">
-
-                            <label>Address</label>
-
-                            <textarea id="Address" class="form-control"> </textarea>
-
-                        </div>*@
 
                         </div>
 
                         <div class="modal-footer">
-
-                            <button class="btn btn-secondary" data-bs-dismiss="modal">
-
-                                Close
-
-                            </button>
-
-                            <button class="btn btn-primary" onclick="SaveUser()">
-
-                                Save
-
-                            </button>
-
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-success" onclick="SaveUser()">Save</button>
                         </div>
 
                     </div>
-
                 </div>
-
             </div>
 
 
@@ -221,37 +207,6 @@
 
 </div>
 
-
-
-<script>
-
-    function DeleteUser(id) {
-
-        if (confirm("Are you sure want to delete this user?")) {
-
-            $.ajax({
-
-                url: '/User/Delete',
-
-                type: 'POST',
-
-                data: { id: id },
-
-                success: function (response) {
-
-                    if (response.success) {
-                        location.reload();
-                    }
-
-                }
-
-            });
-
-        }
-
-    }
-
-</script>
 
 
 <script src="~/Scripts/InventoryManagementJS/users.js"></script>

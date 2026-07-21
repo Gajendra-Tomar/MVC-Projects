@@ -18,12 +18,26 @@ namespace InventoryManagementWebAPIService.Controllers
         public IHttpActionResult AddUser(User model)
         {
             if (string.IsNullOrWhiteSpace(model.UserName))
+            {
                 return BadRequest("Customer Name is required.");
+            }
+            else if (db.Users.Any(x => x.Email == model.Email))
+            {
+                return BadRequest("Email already exists.");
+            }
+            else if (db.Users.Any(x => x.MobileNo == model.MobileNo))
+            {
+                return BadRequest("Mobile already exists.");
+            }
+            else if (db.Users.Any(x => x.UserName == model.UserName))
+            {
+                return BadRequest("Username already exists.");
+            }
 
             model.CreatedDate = DateTime.Now;
             model.IsActive = true;
 
-            db.Customers.Add(model);
+            db.Users.Add(model);
             db.SaveChanges();
 
             return Ok("User Added Successfully");
@@ -37,16 +51,29 @@ namespace InventoryManagementWebAPIService.Controllers
             var user = db.Users.Find(model.UserId);
 
             if (user == null)
+            {
                 return NotFound();
+            }
+            else if (db.Users.Any(x => x.Email == model.Email && x.UserId != model.UserId))
+            {
+                return BadRequest("Email already exists.");
+            }
 
             user.UserName = model.UserName;
             user.MobileNo = model.MobileNo;
             user.Email = model.Email;
+
+            //user.UserName = model.UserName;
+            user.FullName = model.FullName;
+            user.RoleId = model.RoleId;
+            user.IsActive = model.IsActive;
 
             db.SaveChanges();
 
             return Ok("User Updated Successfully");
         }
 
+
     }
 }
+

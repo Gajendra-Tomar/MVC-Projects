@@ -1,0 +1,92 @@
+﻿@model IEnumerable<InventoryManagementSystem.Models.Role>
+
+@{
+    ViewBag.Title = "Roles";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card shadow">
+
+    <div class="card-header bg-primary text-white">
+
+        <div class="d-flex justify-content-between">
+
+            <h4>Roles</h4>
+
+            <a href="@Url.Action("Add")"
+               class="btn btn-light">
+
+                Add Role
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="card-body">
+
+        <table class="table table-bordered">
+
+            <thead>
+
+                <tr>
+
+                    <th>Role</th>
+
+                    <th>Description</th>
+
+                    <th>Status</th>
+
+                    <th>Action</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>@item.RoleName</td>
+
+                        <td>@item.Description</td>
+
+                        <td>
+
+                            @(item.IsActive ? "Active" : "Inactive")
+
+                        </td>
+
+                        <td>
+
+                            <a href="@Url.Action("Edit",
+                            new { id=item.RoleId })"
+                               class="btn btn-warning btn-sm">
+
+                                Edit
+
+                            </a>
+
+                            <button class="btn btn-danger btn-sm"
+                                    onclick="DeleteRole('@item.RoleId')">
+
+                                Delete
+
+                            </button>
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script src="~/Scripts/InventoryManagementJS/role.js"></script>

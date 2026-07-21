@@ -41,7 +41,7 @@ CREATE TABLE Users
     UserName NVARCHAR(100) not null,
     Password NVARCHAR(500) not null,
     FullName NVARCHAR(200) not null,
-    RoleName NVARCHAR(50) not null,
+    RoleId Int not null,
     Email varchar(100) not null,
     MobileNo varchar(50) not null,
     CreatedDate datetime not null,
@@ -59,7 +59,7 @@ INSERT INTO Users
     UserName,
     Password,
     FullName,
-    RoleName,
+    RoleId,
     Email,
     MobileNo,
     CreatedDate
@@ -69,7 +69,7 @@ VALUES
     'admin',
     'admin123',
     'System Admin',
-    'Admin',
+     1 , -- 'Admin',
     'admin123@gmail.com',
     '9023579856',
     GETDATE()
@@ -231,7 +231,7 @@ CREATE TABLE PasswordHistory
 
 CREATE TABLE Roles
 (
-    RoleId UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    RoleId INT IDENTITY(1,1) PRIMARY KEY,
 
     RoleName NVARCHAR(100) NOT NULL,
 
@@ -239,17 +239,21 @@ CREATE TABLE Roles
 
     IsActive BIT NOT NULL DEFAULT 1,
 
-    CreatedDate DATETIME NOT NULL DEFAULT GETDATE()
+    CreatedDate DATETIME NOT NULL DEFAULT GETDATE(),
+
+    CreatedBy UNIQUEIDENTIFIER NULL
 );
 
 INSERT INTO Roles(RoleName,Description)
 VALUES
-('Super Admin','Full System Access'),
-('Admin','Company Administrator'),
-('Manager','Department Manager'),
-('Purchase Manager','Manage Purchases'),
-('Sales Manager','Manage Sales'),
-('Store Manager','Manage Inventory'),
-('Accountant','Accounts and Reports'),
-('Employee','Limited Access');
+('Super Admin','Full System Access',1, GetDate()),
+('Admin','Company Administrator',1, GetDate()),
+('Manager','Department Manager',1, GetDate()),
+('Purchase Manager','Manage Purchases',1, GetDate()),
+('Sales Manager','Manage Sales',1, GetDate()),
+('Store Manager','Manage Inventory',1, GetDate()),
+('Accountant','Accounts and Reports',1, GetDate()),
+('Employee','Limited Access',1, GetDate());
+
+
 

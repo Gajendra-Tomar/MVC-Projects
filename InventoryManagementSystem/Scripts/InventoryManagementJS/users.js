@@ -1,89 +1,97 @@
-﻿function EditUser(id) {
-    $.ajax({
+﻿$(function () {
 
-        url: '/User/Edit',
+    $("#tblUsers").DataTable();
 
-        type: 'GET',
+    LoadRoles();
 
-        data: { id: id },
+});
 
-        success: function (response) {
-            if (response.success) {
-                $("#UserId").val(response.data.UserId);
 
-                $("#UserName").val(response.data.FullName);
+function EditUser(id) {
 
-                $("#MobileNo").val(response.data.MobileNo);
+    LoadRoles();
 
-                $("#Email").val(response.data.Email);
+    $.get("/User/Edit", { id: id }, function (response) {
 
-                // $("#Address").val(response.data.Address);
+        if (response.success) {
 
-                $("#UserModal").modal('show');
-            }
+            var data = response.data;
+
+            $("#modalTitle").text("Edit User");
+
+            $("#UserId").val(data.UserId);
+            $("#FullName").val(data.FullName);
+            $("#Email").val(data.Email);
+            $("#MobileNo").val(data.MobileNo);
+
+            setTimeout(function () {
+                $("#RoleId").val(data.RoleId);
+            }, 200);
+
+            $("#IsActive").prop("checked", data.IsActive);
+
+            $("#userModal").modal("show");
         }
-
     });
-
 }
 
 
-function SaveUser() {
-    if (!ValidateUser())
-        return;
+//function SaveUser() {
+//    if (!ValidateUser())
+//        return;
 
-    var obj =
-    {
-        CustomerId: $("#UserId").val(),
+//    var obj =
+//    {
+//        CustomerId: $("#UserId").val(),
 
-        CustomerName: $("#UserName").val(),
+//        CustomerName: $("#UserName").val(),
 
-        MobileNo: $("#MobileNo").val(),
+//        MobileNo: $("#MobileNo").val(),
 
-        Email: $("#Email").val()
+//        Email: $("#Email").val()
 
-        // Address: $("#Address").val()
-    };
+//        // Address: $("#Address").val()
+//    };
 
-    $.ajax({
+//    $.ajax({
 
-        url: '/User/SaveUser',
+//        url: '/User/SaveUser',
 
-        type: 'POST',
+//        type: 'POST',
 
-        data: obj,
+//        data: obj,
 
-        success: function (response) {
-            if (response.success) {
-                Swal.fire(
-                    "Success",
-                    response.message,
-                    "success");
+//        success: function (response) {
+//            if (response.success) {
+//                Swal.fire(
+//                    "Success",
+//                    response.message,
+//                    "success");
 
-                setTimeout(function () {
+//                setTimeout(function () {
 
-                    location.reload();
+//                    location.reload();
 
-                }, 800);
-            }
-            else {
-                Swal.fire(
-                    "Error",
-                    response.message,
-                    "error");
-            }
-        },
+//                }, 800);
+//            }
+//            else {
+//                Swal.fire(
+//                    "Error",
+//                    response.message,
+//                    "error");
+//            }
+//        },
 
-        error: function () {
-            Swal.fire(
-                "Error",
-                "Something went wrong.",
-                "error");
-        }
+//        error: function () {
+//            Swal.fire(
+//                "Error",
+//                "Something went wrong.",
+//                "error");
+//        }
 
-    });
+//    });
 
-}
+//}
 
 
 function ClearUser() {
@@ -181,3 +189,115 @@ function ValidateUser() {
 //     });
 
 // }
+
+
+
+function LoadRoles() {
+
+    $.get("/Role/GetRoles", function (response) {
+
+        $("#RoleId").empty();
+
+        $("#RoleId").append('<option value="">Select Role</option>');
+
+        $.each(response, function (i, item) {
+
+            $("#RoleId").append(
+                '<option value="' + item.RoleId + '">' + item.RoleName + '</option>'
+            );
+
+        });
+    });
+}
+
+
+function OpenAddUser() {
+
+    $("#modalTitle").text("Add User");
+
+    $("#UserId").val("");
+    $("#FullName").val("");
+    $("#Email").val("");
+    $("#MobileNo").val("");
+    $("#RoleId").val("");
+    $("#IsActive").prop("checked", true);
+
+    LoadRoles();
+
+    $("#userModal").modal("show");
+}
+
+
+
+function SaveUser() {
+
+    var model = {
+        UserId: $("#UserId").val(),
+        FullName: $("#FullName").val(),
+        Email: $("#Email").val(),
+        MobileNo: $("#MobileNo").val(),
+        RoleId: $("#RoleId").val(),
+        IsActive: $("#IsActive").is(":checked")
+    };
+
+    if (model.FullName == "") {
+        Swal.fire("Required", "Please enter Full Name", "warning");
+        return;
+    };
+
+    if (model.Email == "") {
+        Swal.fire("Required", "Please enter Email", "warning");
+        return;
+    };
+
+    if (model.RoleId == "") {
+        Swal.fire("Required", "Please select Role", "warning");
+        return;
+    };
+
+    $.ajax({
+        url: "/User/SaveUser",
+        type: "POST",
+        data: model,
+        success: function (response) {
+
+            if (response.success) {
+                Swal.fire("Success", response.message, "success")
+                    .then(function () {
+                        location.reload();
+                    });
+            }
+            else {
+                Swal.fire("Error", response.message, "error");
+            }
+        }
+    });
+}
+
+
+function DeleteUser(id) {
+
+    if (confirm("Are you sure want to delete this user?")) {
+
+        $.ajax({
+
+            url: '/User/Delete',
+
+            type: 'POST',
+
+            data: { id: id },
+
+            success: function (response) {
+
+                if (response.success) {
+                    location.reload();
+                }
+
+            }
+
+        });
+
+    }
+
+}
+

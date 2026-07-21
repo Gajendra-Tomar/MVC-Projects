@@ -170,6 +170,7 @@
     <Compile Include="Controllers\ProductController.cs" />
     <Compile Include="Controllers\PurchaseController.cs" />
     <Compile Include="Controllers\ReportController.cs" />
+    <Compile Include="Controllers\RoleController.cs" />
     <Compile Include="Controllers\SalesController.cs" />
     <Compile Include="Controllers\SupplierController.cs" />
     <Compile Include="Controllers\UserController.cs" />
@@ -187,6 +188,7 @@
     <Compile Include="Models\Product.cs" />
     <Compile Include="Models\Purchase.cs" />
     <Compile Include="Models\PurchaseDetails.cs" />
+    <Compile Include="Models\Role.cs" />
     <Compile Include="Models\Sales.cs" />
     <Compile Include="Models\SalesDetail.cs" />
     <Compile Include="Models\Supplier.cs" />
@@ -257,6 +259,7 @@
     <Content Include="App_Browsers\qt.browser" />
     <None Include="Scripts\jquery-3.4.1.intellisense.js" />
     <Content Include="Scripts\InventoryManagementJS\report.js" />
+    <Content Include="Scripts\InventoryManagementJS\role.js" />
     <Content Include="Scripts\InventoryManagementJS\sales-list.js" />
     <Content Include="Scripts\InventoryManagementJS\sales.js" />
     <Content Include="Scripts\InventoryManagementJS\users.js" />
@@ -306,6 +309,9 @@
     <Content Include="Views\Account\Register.cshtml" />
     <Content Include="Views\User\Index.cshtml" />
     <Content Include="Views\Account\ResetPassword.cshtml" />
+    <Content Include="Views\Role\Index.cshtml" />
+    <Content Include="Views\Role\Add.cshtml" />
+    <Content Include="Views\Role\Edit.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

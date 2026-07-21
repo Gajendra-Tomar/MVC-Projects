@@ -8,6 +8,8 @@ using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 using System.Web.Mvc;
+using System.Data.Entity;
+using System.Web.Security;
 
 namespace InventoryManagementSystem.Controllers
 {
@@ -21,7 +23,17 @@ namespace InventoryManagementSystem.Controllers
         [Route("")]
         public ActionResult Index()
         {
-            var data = db.Users.ToList();
+            var ticket = FormsAuthentication.Decrypt(HttpContext.Request.Cookies[FormsAuthentication.FormsCookieName].Value);
+
+
+            string userId = Convert.ToString(ticket.UserData);
+
+            if (HttpContext.User.Identity.Name == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            var data = db.Users.Include("Role").OrderByDescending(x => x.CreatedDate).ToList();
 
             return View(data);
         }
@@ -39,14 +51,14 @@ namespace InventoryManagementSystem.Controllers
                     var content = new StringContent(json, Encoding.UTF8, "application/json");
 
                     HttpResponseMessage response;
-
-                    if (model.UserId == null)
+                    client.BaseAddress = new Uri(apiUrl);
+                    if (model.UserId == Guid.Empty)
                     {
-                        response = await client.PostAsync(apiUrl + "API/UserData/AddUser", content);
+                        response = await client.PostAsync("API/UserData/AddUser", content);
                     }
                     else
                     {
-                        response = await client.PutAsync(apiUrl + "API/UserData/UpdateUser", content);
+                        response = await client.PutAsync("API/UserData/UpdateUser", content);
                     }
 
                     if (response.IsSuccessStatusCode)
@@ -56,7 +68,9 @@ namespace InventoryManagementSystem.Controllers
                         return Json(new
                         {
                             success = true,
-                            message = "Customer Saved Successfully."
+                            message = model.UserId == Guid.Empty
+                            ? "User Created Successfully."
+                            : "User Updated Successfully."
                         });
                     }
                     else
@@ -80,13 +94,19 @@ namespace InventoryManagementSystem.Controllers
         }
 
 
-
-        public async Task<JsonResult> Edit(Guid id)
+        public JsonResult Edit(Guid id)
         {
-
             try
             {
-                var user = db.Users.Find(id);
+                var user = db.Users.Include("Role").FirstOrDefault(x => x.UserId == id);
+                if (user == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "User not found."
+                    }, JsonRequestBehavior.AllowGet);
+                }
 
                 return Json(new
                 {
@@ -105,32 +125,45 @@ namespace InventoryManagementSystem.Controllers
 
         }
 
-        [HttpPost]
-        public ActionResult Edit(User model)
-        {
-            var user = db.Users.Find(model.UserId);
+        //[HttpPost]
+        //public ActionResult Edit(User model)
+        //{
+        //    var user = db.Users.Find(model.UserId);
 
-            user.UserName = model.UserName;
-            user.FullName = model.FullName;
-            user.RoleName = model.RoleName;
-            user.IsActive = model.IsActive;
+        //    user.UserName = model.UserName;
+        //    user.FullName = model.FullName;
+        //    user.RoleId = model.RoleId;
+        //    user.IsActive = model.IsActive;
 
-            db.SaveChanges();
+        //    db.SaveChanges();
 
-            return RedirectToAction("Index");
+        //    return RedirectToAction("Index");
 
-        }
+        //}
 
 
-        public ActionResult Delete(int id)
+        public JsonResult Delete(Guid id)
         {
             var user = db.Users.Find(id);
+
+            if (user == null)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "User Not Found"
+                });
+            }
 
             user.IsActive = false;
 
             db.SaveChanges();
 
-            return Json(new { success = true });
+            return Json(new
+            {
+                success = true,
+                message = "User Deleted Successfully."
+            });
 
         }
 

@@ -29,5 +29,9 @@ namespace InventoryManagementSystem.DAL
         public DbSet<OTPCode> OTPCodes { get; set; }
         public DbSet<PasswordHistory> PasswordHistorys { get; set; }
 
+        public DbSet<Role> Roles { get; set; }
+
+
+
     }
 }
