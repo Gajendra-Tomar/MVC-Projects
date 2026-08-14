@@ -1,0 +1,22 @@
+﻿@model IEnumerable<InventoryManagementSystem.Models.Menu>
+
+<ul class="navbar-nav">
+
+    @foreach (var item in Model)
+    {
+        <li class="nav-item">
+
+            <a href="/@item.ControllerName/@item.ActionName"
+               class="nav-link menu-link">
+
+                <img src="~/Content/Images/@item.MenuIcon"
+                     class="sidebar-icon" />
+
+                <span>@item.MenuName</span>
+
+            </a>
+
+        </li>
+    }
+
+</ul>

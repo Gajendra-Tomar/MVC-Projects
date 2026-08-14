@@ -10,12 +10,14 @@ using System.Threading.Tasks;
 using System.Web.Mvc;
 using System.Data.Entity;
 using System.Web.Security;
+using InventoryManagementSystem.Filters;
 
 namespace InventoryManagementSystem.Controllers
 {
     [RoutePrefix("User")]
     [SessionAuthorize]
-    public class UserController : Controller
+    [PermissionAuthorize]
+    public class UserController : BaseController
     {
         private readonly string apiUrl = ConfigurationManager.AppSettings["InventoryWebAPI"];
         InventoryDBContext db = new InventoryDBContext();
@@ -33,7 +35,7 @@ namespace InventoryManagementSystem.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            var data = db.Users.Include("Role").OrderByDescending(x => x.CreatedDate).ToList();
+            var data = db.Users.Where(x => x.CompanyId == CurrentCompanyId).Include("Role").OrderByDescending(x => x.CreatedDate).ToList();
 
             return View(data);
         }
@@ -47,17 +49,22 @@ namespace InventoryManagementSystem.Controllers
             {
                 using (HttpClient client = new HttpClient())
                 {
-                    var json = JsonConvert.SerializeObject(model);
-                    var content = new StringContent(json, Encoding.UTF8, "application/json");
-
+                    model.CompanyId = CurrentCompanyId;
+                    
                     HttpResponseMessage response;
                     client.BaseAddress = new Uri(apiUrl);
                     if (model.UserId == Guid.Empty)
                     {
+                        model.CreatedBy = CurrentUserId;
+                        var json = JsonConvert.SerializeObject(model);
+                        var content = new StringContent(json, Encoding.UTF8, "application/json");
                         response = await client.PostAsync("API/UserData/AddUser", content);
                     }
                     else
                     {
+                        model.ModifiedBy = CurrentUserId;
+                        var json = JsonConvert.SerializeObject(model);
+                        var content = new StringContent(json, Encoding.UTF8, "application/json");
                         response = await client.PutAsync("API/UserData/UpdateUser", content);
                     }
 
@@ -98,7 +105,7 @@ namespace InventoryManagementSystem.Controllers
         {
             try
             {
-                var user = db.Users.Include("Role").FirstOrDefault(x => x.UserId == id);
+                var user = db.Users.Include("Role").FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.UserId == id);
                 if (user == null)
                 {
                     return Json(new
@@ -144,7 +151,7 @@ namespace InventoryManagementSystem.Controllers
 
         public JsonResult Delete(Guid id)
         {
-            var user = db.Users.Find(id);
+            var user = db.Users.FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.UserId == id);
 
             if (user == null)
             {
@@ -155,6 +162,8 @@ namespace InventoryManagementSystem.Controllers
                 });
             }
 
+            user.ModifiedBy = CurrentUserId;
+            user.ModifiedDate = DateTime.Now;
             user.IsActive = false;
 
             db.SaveChanges();

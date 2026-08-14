@@ -12,7 +12,7 @@ using System.Web.Mvc;
 namespace InventoryManagementSystem.Controllers
 {
     [SessionAuthorize]
-    public class SalesController : Controller
+    public class SalesController : BaseController
     {
         private readonly string apiUrl =  ConfigurationManager.AppSettings["InventoryWebAPI"];
 
@@ -39,7 +39,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                HttpResponseMessage response = await client.GetAsync("API/CustomerData/GetCustomers");
+                HttpResponseMessage response = await client.GetAsync("API/CustomerData/GetCustomers?companyId" + CurrentCompanyId);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -62,7 +62,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                HttpResponseMessage response = await client.GetAsync("API/ProductData/GetProducts");
+                HttpResponseMessage response = await client.GetAsync("API/ProductData/GetProducts?companyId" + CurrentCompanyId);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -86,22 +86,22 @@ namespace InventoryManagementSystem.Controllers
                 using (HttpClient client = new HttpClient())
                 {
                     client.BaseAddress = new Uri(apiUrl);
-
-                    var json = JsonConvert.SerializeObject(model);
-
-                    var content = new StringContent(
-                        json,
-                        Encoding.UTF8,
-                        "application/json");
-
+                    model.CompanyId = CurrentCompanyId;
+                    
                     HttpResponseMessage response;
 
                     if (model.SalesId == 0)
                     {
+                        model.CreatedBy = CurrentUserId;
+                        var json = JsonConvert.SerializeObject(model);
+                        var content = new StringContent(json, Encoding.UTF8, "application/json");
                         response = await client.PostAsync("API/SalesAPI/SaveSales", content);
                     }
                     else
                     {
+                        model.ModifiedBy = CurrentUserId;
+                        var json = JsonConvert.SerializeObject(model);
+                        var content = new StringContent(json, Encoding.UTF8, "application/json");
                         response = await client.PutAsync("API/SalesAPI/UpdateSales", content);
                     }
 
@@ -145,7 +145,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response = await client.GetAsync("API/SalesAPI/GetSalesById?id=" + id);
+                    HttpResponseMessage response = await client.GetAsync("API/SalesAPI/GetSalesById?companyId" + CurrentCompanyId + "&id=" + id);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -178,7 +178,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response = await client.DeleteAsync("API/SalesAPI/DeleteSales?id=" + id);
+                    HttpResponseMessage response = await client.DeleteAsync("API/SalesAPI/DeleteSales?companyId" + CurrentCompanyId + "&id=" + id + "&userId=" + CurrentUserId);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -217,7 +217,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response = await client.GetAsync("API/SalesAPI/GetSalesList");
+                    HttpResponseMessage response = await client.GetAsync("API/SalesAPI/GetSalesList?companyId" + CurrentCompanyId);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -253,7 +253,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                HttpResponseMessage response = await client.GetAsync("API/SalesAPI/GetInvoice?id=" + id);
+                HttpResponseMessage response = await client.GetAsync("API/SalesAPI/GetInvoice?companyId" + CurrentCompanyId + "&id=" + id);
 
                 if (response.IsSuccessStatusCode)
                 {

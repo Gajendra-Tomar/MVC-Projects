@@ -32,6 +32,15 @@ namespace InventoryManagementSystem.DAL
         public DbSet<Role> Roles { get; set; }
 
 
+        public DbSet<Menu> Menus { get; set; }
+
+        public DbSet<RoleMenuPermission> RoleMenuPermissions { get; set; }
+
+        public DbSet<Company> Companies { get; set; }
+
+        public DbSet<AuditLog> AuditLogs { get; set; }
+
+        public DbSet<ErrorLog> ErrorLogs { get; set; }
 
     }
 }

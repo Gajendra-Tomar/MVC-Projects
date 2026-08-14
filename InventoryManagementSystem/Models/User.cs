@@ -41,6 +41,14 @@ namespace InventoryManagementSystem.Models
         public bool EmailVerified { get; set; }
         public bool IsActive { get; set; }
 
+
+        public Guid CompanyId { get; set; }
+
+        [ForeignKey("CompanyId")]
+        public virtual Company Company { get; set; }
+        public Guid ModifiedBy { get; set; }
+        public DateTime ModifiedDate { get; set; }
+
     }
 
     

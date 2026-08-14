@@ -18,11 +18,13 @@ namespace InventoryManagementWebAPIService.Controllers
 
         [HttpGet]
         [Route("GetCustomers")]
-        public IHttpActionResult GetCustomers()
+        public IHttpActionResult GetCustomers(Guid companyId)
         {
-            var list = db.Customers
-                         .OrderByDescending(x => x.CustomerId)
-                         .ToList();
+            //var list = db.Customers
+            //             .OrderByDescending(x => x.CustomerId)
+            //             .ToList();
+
+            var list = db.Customers.Where(x => x.CompanyId == companyId && x.IsActive).ToList();
 
             return Ok(list);
         }
@@ -52,12 +54,15 @@ namespace InventoryManagementWebAPIService.Controllers
             var customer = db.Customers.Find(model.CustomerId);
 
             if (customer == null)
+            {
                 return NotFound();
+            }
 
             customer.CustomerName = model.CustomerName;
             customer.MobileNo = model.MobileNo;
             customer.Email = model.Email;
             customer.Address = model.Address;
+            customer.ModifiedBy = model.ModifiedBy;
 
             db.SaveChanges();
 
@@ -66,14 +71,23 @@ namespace InventoryManagementWebAPIService.Controllers
 
         [HttpDelete]
         [Route("DeleteCustomer/{id}")]
-        public IHttpActionResult DeleteCustomer(int id)
+        public IHttpActionResult DeleteCustomer(int id, Guid companyId, Guid userId)
         {
-            var customer = db.Customers.Find(id);
+            //var customer = db.Customers.Find(id);
+
+            var customer = db.Customers.FirstOrDefault(x =>
+                x.CustomerId == id &&
+                x.CompanyId == companyId &&
+                x.IsActive);
 
             if (customer == null)
+            {
                 return NotFound();
+            }
 
-            db.Customers.Remove(customer);
+            customer.IsActive = false;
+            customer.ModifiedBy = userId;
+            customer.ModifiedDate = DateTime.Now;
             db.SaveChanges();
 
             return Ok("Customer Deleted Successfully");
@@ -81,10 +95,10 @@ namespace InventoryManagementWebAPIService.Controllers
 
         [HttpGet]
         [Route("GetCustomerById/{id}")]
-        public IHttpActionResult GetCustomerById(int id)
+        public IHttpActionResult GetCustomerById(int id, Guid companyId, Guid userId)
         {
             var customer = db.Customers
-                             .Where(x => x.CustomerId == id)
+                             .Where(x => x.CustomerId == id && x.CompanyId == companyId)
                              .Select(x => new
                              {
                                  x.CustomerId,
@@ -96,11 +110,14 @@ namespace InventoryManagementWebAPIService.Controllers
                              .FirstOrDefault();
 
             if (customer == null)
+            {
                 return NotFound();
-
+            }
+                
             return Ok(customer);
         }
 
 
     }
 }
+

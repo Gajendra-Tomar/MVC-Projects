@@ -7,13 +7,13 @@ using System.Web.Mvc;
 namespace InventoryManagementSystem.Controllers
 {
     [Authorize]
-    public class RoleController : Controller
+    public class RoleController : BaseController
     {
         InventoryDBContext db = new InventoryDBContext();
 
         public ActionResult Index()
         {
-            var data = db.Roles.Where(x => x.IsActive).OrderBy(x => x.RoleName).ToList();
+            var data = db.Roles.Where(x => x.CompanyId == CurrentCompanyId && x.IsActive).OrderBy(x => x.RoleName).ToList();
 
             return View(data);
         }
@@ -28,8 +28,7 @@ namespace InventoryManagementSystem.Controllers
         {
             if (ModelState.IsValid)
             {
-                bool exists = db.Roles.Any(x =>
-                    x.RoleName == model.RoleName);
+                bool exists = db.Roles.Any(x => x.CompanyId == CurrentCompanyId && x.RoleName == model.RoleName);
 
                 if (exists)
                 {
@@ -40,7 +39,8 @@ namespace InventoryManagementSystem.Controllers
                 //model.RoleId = Guid.NewGuid();
 
                 model.CreatedDate = DateTime.Now;
-
+                model.CreatedBy = CurrentUserId;
+                model.CompanyId = CurrentCompanyId;
                 model.IsActive = true;
 
                 db.Roles.Add(model);
@@ -55,7 +55,7 @@ namespace InventoryManagementSystem.Controllers
 
         public ActionResult Edit(int id)
         {
-            var role = db.Roles.FirstOrDefault(x => x.RoleId == id);
+            var role = db.Roles.FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.RoleId == id);
 
             if (role == null)
             {
@@ -71,14 +71,14 @@ namespace InventoryManagementSystem.Controllers
         {
             if (ModelState.IsValid)
             {
-                var role = db.Roles.FirstOrDefault(x => x.RoleId == model.RoleId);
+                var role = db.Roles.FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.RoleId == model.RoleId);
 
                 if (role == null)
                 {
                     return HttpNotFound();
                 }
 
-                bool exists = db.Roles.Any(x =>
+                bool exists = db.Roles.Any(x => x.CompanyId == CurrentCompanyId &&
                     x.RoleName == model.RoleName &&
                     x.RoleId != model.RoleId);
 
@@ -90,6 +90,8 @@ namespace InventoryManagementSystem.Controllers
 
                 role.RoleName = model.RoleName;
                 role.Description = model.Description;
+                role.ModifiedBy = CurrentUserId;
+                role.ModifiedDate = DateTime.Now;
                 role.IsActive = model.IsActive;
 
                 db.SaveChanges();
@@ -106,7 +108,7 @@ namespace InventoryManagementSystem.Controllers
         [HttpPost]
         public JsonResult Delete(int id)
         {
-            var role = db.Roles.FirstOrDefault(x => x.RoleId == id);
+            var role = db.Roles.FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.RoleId == id && x.IsActive);
 
             if (role == null)
             {
@@ -133,7 +135,7 @@ namespace InventoryManagementSystem.Controllers
         public JsonResult GetRoles()
         {
             var roles = db.Roles
-                          .Where(x => x.IsActive)
+                          .Where(x => x.CompanyId == CurrentCompanyId && x.IsActive)
                           .Select(x => new
                           {
                               x.RoleId,

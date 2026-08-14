@@ -2,14 +2,16 @@
 using System.Linq;
 using System.Web.Mvc;
 using InventoryManagementSystem.DAL;
+using InventoryManagementSystem.Helper;
 using InventoryManagementSystem.Models;
 using InventoryManagementSystem.Models.ViewModels;
+using Newtonsoft.Json;
 
 namespace InventoryManagementSystem.Controllers
 {
     [RoutePrefix("Product")]
     [SessionAuthorize]
-    public class ProductController : Controller
+    public class ProductController : BaseController
     {
         InventoryDBContext db = new InventoryDBContext();
 
@@ -20,10 +22,14 @@ namespace InventoryManagementSystem.Controllers
             {
                 return RedirectToAction("Login", "Account");
             }
-
+            
             var data = (from p in db.Products
                         join c in db.Categories
-                        on p.CategoryId equals c.CategoryId
+                            on p.CategoryId equals c.CategoryId
+                        where p.CompanyId == CurrentCompanyId
+                              && c.CompanyId == CurrentCompanyId
+                              && p.IsActive
+                              && c.IsActive
                         select new ProductVM
                         {
                             ProductId = p.ProductId,
@@ -41,33 +47,85 @@ namespace InventoryManagementSystem.Controllers
         [HttpPost]
         public JsonResult Save(Product model)
         {
+            bool exists = db.Products.Any(x => x.CompanyId == CurrentCompanyId && x.ProductName == model.ProductName && x.ProductId != model.ProductId && x.IsActive);
+
+            if (exists)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Product already exists."
+                });
+            }
+
             if (model.ProductId == 0)
             {
+                model.CompanyId = CurrentCompanyId;
+
+                model.CreatedBy = CurrentUserId;
+
+                model.CreatedDate = DateTime.Now;
+
                 model.CurrentStock = 0;
 
                 model.IsActive = true;
 
-                model.CreatedDate = DateTime.Now;
-
                 db.Products.Add(model);
+                db.SaveChanges();
+
+                AuditHelper.SaveLog(db, CurrentCompanyId, CurrentUserId, CurrentUserName, "Product", "Add", model.ProductId.ToString(), null,
+                JsonConvert.SerializeObject(model), Request);
+            }
+            else
+            {
+                var product = db.Products.FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.ProductId == model.ProductId);
+
+                if (product == null)
+                {
+                    return Json(false);
+                }
+
+                product.ProductName = model.ProductName;
+
+                product.ProductCode = model.ProductCode;
+
+                product.CategoryId = model.CategoryId;
+
+                product.PurchasePrice = model.PurchasePrice;
+
+                product.SalePrice = model.SalePrice;
+
+                product.ModifiedBy = CurrentUserId;
+
+                product.ModifiedDate = DateTime.Now;
+                product.IsActive = true;
+                db.SaveChanges();
+
+                var oldData = JsonConvert.SerializeObject(product);
+
+                // update fields
+
+                AuditHelper.SaveLog(db, CurrentCompanyId, CurrentUserId, CurrentUserName, "Product", "Update", product.ProductId.ToString(), oldData,
+                JsonConvert.SerializeObject(product), Request);
+
             }
 
-            db.SaveChanges();
-
+           
             return Json(true);
         }
 
         public JsonResult GetCategories()
         {
-            var data = db.Categories
+            Guid companyId = CurrentCompanyId;
+
+            var data = db.Categories.Where(x => x.CompanyId == companyId && x.IsActive)
                          .Select(x => new
                          {
                              x.CategoryId,
                              x.CategoryName
                          }).ToList();
 
-            return Json(data,
-                JsonRequestBehavior.AllowGet);
+            return Json(data, JsonRequestBehavior.AllowGet);
 
         }
 

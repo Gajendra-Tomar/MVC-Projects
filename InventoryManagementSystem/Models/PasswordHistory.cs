@@ -15,16 +15,19 @@ namespace InventoryManagementSystem.Models
             [Key]
             public int ID { get; set; }
 
-
             public Guid UserId { get; set; }
-
 
             public string PasswordHash { get; set; }
             public string Password { get; set; }
-
+            public string PasswordType { get; set; }
 
             public DateTime LastPasswordChangeDate { get; set; }
 
+            public Guid CompanyId { get; set; }
+
+            public Guid? CreatedBy { get; set; }
+
+            public DateTime CreatedDate { get; set; }
 
             public bool IsActive { get; set; }
 

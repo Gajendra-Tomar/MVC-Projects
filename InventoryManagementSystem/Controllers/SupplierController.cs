@@ -11,7 +11,7 @@ using System.Web.Mvc;
 namespace InventoryManagementSystem.Controllers
 {
     [SessionAuthorize]
-    public class SupplierController : Controller
+    public class SupplierController : BaseController
     {
         private readonly string apiUrl = ConfigurationManager.AppSettings["InventoryWebAPI"];
 
@@ -24,7 +24,7 @@ namespace InventoryManagementSystem.Controllers
 
             using (HttpClient client = new HttpClient())
             {
-                HttpResponseMessage response = await client.GetAsync(apiUrl + "API/SupplierData/GetSuppliers");
+                HttpResponseMessage response = await client.GetAsync(apiUrl + "API/SupplierData/GetSuppliers?companyId" + CurrentCompanyId);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -45,17 +45,22 @@ namespace InventoryManagementSystem.Controllers
             {
                 using (HttpClient client = new HttpClient())
                 {
-                    var json = JsonConvert.SerializeObject(model);
-                    var content = new StringContent(json, Encoding.UTF8, "application/json");
-
+                    model.CompanyId = CurrentCompanyId;
+                    
                     HttpResponseMessage response;
 
                     if (model.SupplierId == 0)
                     {
+                        model.CreatedBy = CurrentUserId;
+                        var json = JsonConvert.SerializeObject(model);
+                        var content = new StringContent(json, Encoding.UTF8, "application/json");
                         response = await client.PostAsync(apiUrl + "API/SupplierData/AddSupplier", content);
                     }
                     else
                     {
+                        model.ModifiedBy = CurrentUserId;
+                        var json = JsonConvert.SerializeObject(model);
+                        var content = new StringContent(json, Encoding.UTF8, "application/json");
                         response = await client.PutAsync(apiUrl + "API/SupplierData/UpdateSupplier", content);
                     }
 
@@ -92,7 +97,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 using (HttpClient client = new HttpClient())
                 {
-                    HttpResponseMessage response = await client.DeleteAsync(apiUrl + "API/SupplierData/DeleteSupplier/" + id);
+                    HttpResponseMessage response = await client.DeleteAsync(apiUrl + "API/SupplierData/DeleteSupplier?companyId" + CurrentCompanyId + "&id=" + id + "&userId=" + CurrentUserId);
 
                     if (response.IsSuccessStatusCode)
                     {

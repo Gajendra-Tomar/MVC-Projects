@@ -31,6 +31,13 @@ namespace InventoryManagementSystem.Models
 
             public DateTime CreatedDate { get; set; }
 
+            public Guid CompanyId { get; set; }
+
+            //public string CompanyCode { get; set; }
+
+            public Guid? CreatedBy { get; set; }
+            public Guid? ModifiedBy { get; set; }
+            public DateTime ModifiedDate { get; set; }
 
     }
 }

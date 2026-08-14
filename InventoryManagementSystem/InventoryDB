@@ -11,8 +11,13 @@ CREATE TABLE Categories
     CategoryId INT IDENTITY(1,1) PRIMARY KEY,
     CategoryName NVARCHAR(100) NOT NULL,
     Description NVARCHAR(500),
-    IsActive BIT DEFAULT 1,
-    CreatedDate DATETIME DEFAULT GETDATE()
+    CompanyId UNIQUEIDENTIFIER NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1)
+
 );
 
 
@@ -26,8 +31,12 @@ CREATE TABLE Products
     PurchasePrice DECIMAL(18,2),
     SalePrice DECIMAL(18,2),
     CurrentStock INT DEFAULT 0,
-    IsActive BIT DEFAULT 1,
-    CreatedDate DATETIME DEFAULT GETDATE(),
+    CompanyId UNIQUEIDENTIFIER NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1)
 
     CONSTRAINT FK_Product_Category
     FOREIGN KEY(CategoryId)
@@ -44,14 +53,17 @@ CREATE TABLE Users
     RoleId Int not null,
     Email varchar(100) not null,
     MobileNo varchar(50) not null,
-    CreatedDate datetime not null,
-    CreatedBy uniqueidentifier NULL,
     LastLoginDate datetime ,
     LastLockoutDate datetime ,
     LastPasswordChangedDate datetime ,
     IsLockedOut BIT DEFAULT 0 not null,
     EmailVerified BIT DEFAULT 0 NOT NULL,
-    IsActive BIT DEFAULT 1
+    CompanyId UNIQUEIDENTIFIER NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1)
 );
 
 INSERT INTO Users
@@ -85,8 +97,12 @@ CREATE TABLE Suppliers
     ContactNo NVARCHAR(15),
     Email NVARCHAR(100),
     Address NVARCHAR(300),
-    IsActive BIT NOT NULL DEFAULT(1),
-    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE())
+    CompanyId UNIQUEIDENTIFIER NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1)
 );
 
 
@@ -98,8 +114,12 @@ CREATE TABLE Customers
     MobileNo NVARCHAR(15),
     Email NVARCHAR(100),
     Address NVARCHAR(300),
-    IsActive BIT NOT NULL DEFAULT(1),
-    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE())
+    CompanyId UNIQUEIDENTIFIER NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1)
 );
 
 
@@ -117,9 +137,12 @@ CREATE TABLE Purchases
 
     Remarks NVARCHAR(500),
 
-    IsActive BIT DEFAULT(1),
-
-    CreatedDate DATETIME DEFAULT(GETDATE())
+    CompanyId UNIQUEIDENTIFIER NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1)
 )
 
 
@@ -137,7 +160,12 @@ CREATE TABLE PurchaseDetails
 
     Amount DECIMAL(18,2) NOT NULL,
 
-    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE())
+    CompanyId UNIQUEIDENTIFIER NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1)
 )
 
 
@@ -156,9 +184,12 @@ CREATE TABLE Sales
 
     Remarks NVARCHAR(500) NULL,
 
-    IsActive BIT NOT NULL DEFAULT(1),
-
-    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE())
+    CompanyId UNIQUEIDENTIFIER NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1)
 );
 
 
@@ -176,6 +207,13 @@ CREATE TABLE SalesDetails
     Rate DECIMAL(18,2) NOT NULL,
 
     Amount DECIMAL(18,2) NOT NULL,
+
+    CompanyId UNIQUEIDENTIFIER NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1)
 
     CONSTRAINT FK_SalesDetails_Sales
         FOREIGN KEY (SalesId)
@@ -208,9 +246,10 @@ CREATE TABLE OTPCode
 
     IsVerified BIT DEFAULT 0,
 
-    CreatedDate DATETIME DEFAULT GETDATE(),
-
-    IsActive BIT DEFAULT 1
+    CompanyId UNIQUEIDENTIFIER NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1)
 )
 
 
@@ -225,7 +264,10 @@ CREATE TABLE PasswordHistory
 
     LastPasswordChangeDate DATETIME DEFAULT GETDATE(),
 
-    IsActive BIT DEFAULT 1,
+    CompanyId UNIQUEIDENTIFIER NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1)
 )
 
 
@@ -237,11 +279,12 @@ CREATE TABLE Roles
 
     Description NVARCHAR(500) NULL,
 
-    IsActive BIT NOT NULL DEFAULT 1,
-
-    CreatedDate DATETIME NOT NULL DEFAULT GETDATE(),
-
-    CreatedBy UNIQUEIDENTIFIER NULL
+    CompanyId UNIQUEIDENTIFIER NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1)
 );
 
 INSERT INTO Roles(RoleName,Description)
@@ -256,4 +299,223 @@ VALUES
 ('Employee','Limited Access',1, GetDate());
 
 
+
+CREATE TABLE Menus
+(
+    MenuId UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+
+    MenuName NVARCHAR(100) NOT NULL,
+
+    ControllerName NVARCHAR(100) NOT NULL,
+
+    ActionName NVARCHAR(100) NOT NULL,
+
+    ParentMenuId UNIQUEIDENTIFIER NULL,
+
+    MenuIcon NVARCHAR(100) NULL,
+
+    DisplayOrder INT NOT NULL,
+
+    CompanyId UNIQUEIDENTIFIER NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1)
+)
+
+
+CREATE TABLE RoleMenuPermission
+(
+    RoleMenuPermissionId UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+
+    RoleId UNIQUEIDENTIFIER NOT NULL,
+
+    MenuId UNIQUEIDENTIFIER NOT NULL,
+
+    IsAllowed BIT NOT NULL DEFAULT 1,
+
+    CompanyId UNIQUEIDENTIFIER NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1)
+
+    CONSTRAINT FK_RoleMenu_Role
+    FOREIGN KEY(RoleId)
+    REFERENCES Roles(RoleId),
+
+    CONSTRAINT FK_RoleMenu_Menu
+    FOREIGN KEY(MenuId)
+    REFERENCES Menus(MenuId)
+)
+
+
+
+INSERT INTO Menus
+(MenuName,ControllerName,ActionName,DisplayOrder,MenuIcon)
+VALUES
+('Dashboard','Dashboard','Index',1,'dashboard.png'),
+
+('Category','Category','Index',2,'category.png'),
+
+('Product','Product','Index',3,'product.png'),
+
+('Supplier','Supplier','Index',4,'supplier.png'),
+
+('Customer','Customer','Index',5,'customer.png'),
+
+('Purchase','Purchase','Index',6,'purchase.png'),
+
+('Sales','Sales','Index',7,'sales.png'),
+
+('Sales List','Sales','List',8,'SalesList.png'),
+
+('Reports','Report','Index',9,'report.png'),
+
+('Users','User','Index',10,'user.png'),
+
+('Roles','Role','Index',11,'role.png');
+
+
+
+INSERT INTO RoleMenuPermission
+(
+RoleId,
+MenuId
+)
+SELECT
+R.RoleId,
+M.MenuId
+FROM Roles R
+CROSS JOIN Menus M
+WHERE R.RoleName='Admin'
+
+
+
+INSERT INTO RoleMenuPermission
+(
+RoleId,
+MenuId
+)
+SELECT
+R.RoleId,
+M.MenuId
+FROM Roles R
+INNER JOIN Menus M
+ON M.MenuName IN
+(
+'Dashboard',
+'Sales'
+)
+WHERE R.RoleName='Employee'
+
+
+
+CREATE TABLE Company
+(
+    CompanyId UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+
+    CompanyCode NVARCHAR(20) NOT NULL UNIQUE,
+
+    CompanyName NVARCHAR(200) NOT NULL,
+
+    CompanyEmail NVARCHAR(100),
+
+    CompanyMobile NVARCHAR(20),
+
+    GSTNo NVARCHAR(30),
+
+    PANNo NVARCHAR(20),
+
+    Address NVARCHAR(MAX),
+
+    City NVARCHAR(100),
+
+    State NVARCHAR(100),
+
+    Country NVARCHAR(100),
+
+    PinCode NVARCHAR(10),
+
+    LogoPath NVARCHAR(300),
+
+    FinancialYear NVARCHAR(20),
+
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+
+    CreatedBy UNIQUEIDENTIFIER NULL,
+
+    IsActive BIT NOT NULL DEFAULT(1)
+);
+
+
+
+ALTER TABLE Users
+ADD CompanyId UNIQUEIDENTIFIER NOT NULL;
+
+ALTER TABLE Users
+ADD CONSTRAINT FK_User_Company
+FOREIGN KEY(CompanyId)
+REFERENCES Company(CompanyId);
+
+
+CREATE TABLE AuditLog
+(
+    AuditId UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+
+    CompanyId UNIQUEIDENTIFIER NOT NULL,
+
+    UserId UNIQUEIDENTIFIER NOT NULL,
+
+    UserName NVARCHAR(100),
+
+    ModuleName NVARCHAR(100),
+
+    ActionName NVARCHAR(100),
+
+    RecordId NVARCHAR(100),
+
+    OldValue NVARCHAR(MAX),
+
+    NewValue NVARCHAR(MAX),
+
+    IPAddress NVARCHAR(100),
+
+    BrowserName NVARCHAR(300),
+
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE())
+)
+
+CREATE TABLE ErrorLog
+(
+    ErrorId UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+
+    CompanyId UNIQUEIDENTIFIER NULL,
+
+    UserId UNIQUEIDENTIFIER NULL,
+
+    UserName NVARCHAR(100) NULL,
+
+    ControllerName NVARCHAR(100) NULL,
+
+    ActionName NVARCHAR(100) NULL,
+
+    HttpMethod NVARCHAR(20) NULL,
+
+    Url NVARCHAR(500) NULL,
+
+    ErrorMessage NVARCHAR(MAX) NULL,
+
+    StackTrace NVARCHAR(MAX) NULL,
+
+    InnerException NVARCHAR(MAX) NULL,
+
+    IPAddress NVARCHAR(100) NULL,
+
+    BrowserName NVARCHAR(300) NULL,
+
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE())
+);
 

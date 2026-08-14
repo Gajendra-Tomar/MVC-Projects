@@ -90,126 +90,134 @@
 
         <div class="row">
 
-            <div class="col-md-3 bg-dark text-white vh-100 sidebar">
+            @*<div class="col-md-3 bg-dark text-white vh-100 sidebar">
 
-                <h4 class="mt-3 text-center">
-                    <img src="~/Content/Images/InventoryManagement.png" width="35" height="35" /> Inventory
-                </h4>
+            <h4 class="mt-3 text-center">
+                <img src="~/Content/Images/InventoryManagement.png" width="35" height="35" /> Inventory
+            </h4>
 
-                <small class="d-block text-center">
-                    Management System
-                </small>
+            <small class="d-block text-center">
+                Management System
+            </small>
 
-                <hr />
+            <hr />
 
-                <ul class="nav flex-column">
+            <ul class="nav flex-column">
 
-                    <li class="nav-item">
-                        <a href="/Dashboard"
-                           class="nav-link text-white menu-link">
-                            <img src="~/Content/Images/dashboard.png" class="sidebar-icon" />
-                            Dashboard
-                        </a>
-                    </li>
+                <li class="nav-item">
+                    <a href="/Dashboard"
+                       class="nav-link text-white menu-link">
+                        <img src="~/Content/Images/dashboard.png" class="sidebar-icon" />
+                        Dashboard
+                    </a>
+                </li>
 
-                    <li class="nav-item">
-                        <a href="/Category"
-                           class="nav-link text-white menu-link">
-                            <img src="~/Content/Images/category.png" class="sidebar-icon" />
-                            Categories
-                        </a>
-                    </li>
+                <li class="nav-item">
+                    <a href="/Category"
+                       class="nav-link text-white menu-link">
+                        <img src="~/Content/Images/category.png" class="sidebar-icon" />
+                        Categories
+                    </a>
+                </li>
 
-                    <li class="nav-item">
-                        <a href="/Product"
-                           class="nav-link text-white menu-link">
-                            <img src="~/Content/Images/product.png" class="sidebar-icon" />
-                            Product
-                        </a>
-                    </li>
+                <li class="nav-item">
+                    <a href="/Product"
+                       class="nav-link text-white menu-link">
+                        <img src="~/Content/Images/product.png" class="sidebar-icon" />
+                        Product
+                    </a>
+                </li>
 
-                    <li class="nav-item">
-                        <a href="/Customer"
-                           class="nav-link text-white menu-link">
-                            <img src="~/Content/Images/customer.png" class="sidebar-icon" />
-                            Customers
-                        </a>
-                    </li>
+                <li class="nav-item">
+                    <a href="/Customer"
+                       class="nav-link text-white menu-link">
+                        <img src="~/Content/Images/customer.png" class="sidebar-icon" />
+                        Customers
+                    </a>
+                </li>
 
-                    <li class="nav-item">
+                <li class="nav-item">
 
-                        <a href="/Supplier"
-                           class="nav-link text-white menu-link">
+                    <a href="/Supplier"
+                       class="nav-link text-white menu-link">
 
-                            <img src="~/Content/Images/supplier.png" class="sidebar-icon" />
-                            Suppliers
+                        <img src="~/Content/Images/supplier.png" class="sidebar-icon" />
+                        Suppliers
 
-                        </a>
+                    </a>
 
-                    </li>
+                </li>
 
-                    <li class="nav-item">
-                        <a href="/Purchase"
-                           class="nav-link text-white menu-link">
-                            <img src="~/Content/Images/purchase.png" class="sidebar-icon" />
-                            Purchase
-                        </a>
-                    </li>
+                <li class="nav-item">
+                    <a href="/Purchase"
+                       class="nav-link text-white menu-link">
+                        <img src="~/Content/Images/purchase.png" class="sidebar-icon" />
+                        Purchase
+                    </a>
+                </li>
 
-                    <li class="nav-item">
-                        <a href="/Sales"
-                           class="nav-link text-white menu-link">
-                            <img src="~/Content/Images/sales.png" class="sidebar-icon" />
-                            Sales
-                        </a>
-                    </li>
+                <li class="nav-item">
+                    <a href="/Sales"
+                       class="nav-link text-white menu-link">
+                        <img src="~/Content/Images/sales.png" class="sidebar-icon" />
+                        Sales
+                    </a>
+                </li>
 
-                    <li class="nav-item">
-                        <a href="/User"
-                           class="nav-link text-white menu-link">
-                            <img src="~/Content/Images/user.png" class="sidebar-icon" />
-                            Users
-                        </a>
-                    </li>
+                <li class="nav-item">
+                    <a href="/User"
+                       class="nav-link text-white menu-link">
+                        <img src="~/Content/Images/user.png" class="sidebar-icon" />
+                        Users
+                    </a>
+                </li>
 
-                    <li class="nav-item">
+                <li class="nav-item">
 
-                        <a href="@Url.Action("SalesList","Sales")"
-                           class="nav-link text-white menu-link">
-                            <img src="~/Content/Images/SalesList.png" class="sidebar-icon" />
-                            Sales List
-                        </a>
+                    <a href="@Url.Action("SalesList","Sales")"
+                       class="nav-link text-white menu-link">
+                        <img src="~/Content/Images/SalesList.png" class="sidebar-icon" />
+                        Sales List
+                    </a>
 
-                    </li>
+                </li>
 
-                    <li class="nav-item">
+                <li class="nav-item">
 
-                        <a href="/Report"
-                           class="nav-link text-white menu-link">
-                            <img src="~/Content/Images/report.png" class="sidebar-icon" />
-                            Reports
-                        </a>
+                    <a href="/Report"
+                       class="nav-link text-white menu-link">
+                        <img src="~/Content/Images/report.png" class="sidebar-icon" />
+                        Reports
+                    </a>
 
-                    </li>
+                </li>
 
-                    <li class="nav-item">
+                <li class="nav-item">
 
-                        <a href="@Url.Action("Index","Role")"
-                           class="nav-link text-white">
-                            <img src="~/Content/Images/role.png" class="sidebar-icon" />
-                            Roles
-                        </a>
-                    </li>
+                    <a href="@Url.Action("Index","Role")"
+                       class="nav-link text-white">
+                        <img src="~/Content/Images/role.png" class="sidebar-icon" />
+                        Roles
+                    </a>
+                </li>
 
-                    <li class="nav-item">
-                        <a href="/Account/Logout"
-                           class="nav-link text-danger fw-bold">
-                            <img src="~/Content/Images/logout.png" class="sidebar-icon" />
-                            Logout
-                        </a>
-                    </li>
+                <li class="nav-item">
+                    <a href="/Account/Logout"
+                       class="nav-link text-danger fw-bold">
+                        <img src="~/Content/Images/logout.png" class="sidebar-icon" />
+                        Logout
+                    </a>
+                </li>
 
-                </ul>
+            </ul>
+
+        </div>*@
+
+
+
+            <div class="sidebar">
+
+                @Html.Action("Sidebar", "Menu")
 
             </div>
 

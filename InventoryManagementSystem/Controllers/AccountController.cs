@@ -10,7 +10,7 @@ using System.Web.Security;
 
 namespace InventoryManagementSystem.Controllers
 {
-    public class AccountController : Controller
+    public class AccountController : BaseController
     {
         InventoryDBContext db = new InventoryDBContext();
         // GET: Account
@@ -68,11 +68,14 @@ namespace InventoryManagementSystem.Controllers
                         user.LastLoginDate = DateTime.Now;
                         db.SaveChanges();
 
+                        Session["CompanyId"] = user.CompanyId;
+                        Session["CompanyName"] = user.Company.CompanyName;
+
                         Session["UserId"] = user.UserId;
                         Session["UserName"] = user.UserName;
                         Session["RoleID"] = user.RoleId;
                         Session["FullName"] = user.FullName;
-
+                        Session["RoleId"] = user.RoleId;
 
                         return RedirectToAction(
                             "Index",
@@ -159,6 +162,8 @@ namespace InventoryManagementSystem.Controllers
                     //model.UserName = GenerateUserName();
                     model.CreatedDate = DateTime.Now;
 
+                    model.CompanyId = CurrentCompanyId;
+
                     db.Users.Add(model);
 
                     db.SaveChanges();
@@ -168,7 +173,7 @@ namespace InventoryManagementSystem.Controllers
                     string OTPType = "Register";
                     string otp = GenerateOTP(model, OTPType);
 
-                    PasswordHistory(model, originalPassword);
+                    PasswordHistory(model, originalPassword, "Registered User");
 
                     EmailHelper.SendEmail(model.Email,
                     "Inventory System Registration",
@@ -213,13 +218,13 @@ namespace InventoryManagementSystem.Controllers
 
         }
 
-        public string PasswordHistory(User model, string originalPassword)
+        public string PasswordHistory(User model, string originalPassword, string passwordType)
         {
             // Below Entry in PasswordHistory Table
 
             try
             {
-                var existUser = db.Users.FirstOrDefault(x => x.Email == model.Email);
+                var existUser = db.Users.FirstOrDefault(x => x.Email == model.Email && x.CompanyId == CurrentCompanyId);
                 if (existUser != null)
                 {
                     PasswordHistory pass = new PasswordHistory();
@@ -228,6 +233,10 @@ namespace InventoryManagementSystem.Controllers
                     pass.PasswordHash = PasswordHelper.HashPassword(originalPassword);
                     pass.Password = originalPassword;
                     pass.LastPasswordChangeDate = DateTime.Now;
+                    pass.PasswordType = passwordType;
+                    pass.CompanyId = CurrentCompanyId;
+                    pass.CreatedBy = existUser.UserId;
+                    pass.CreatedDate = DateTime.Now;
 
                     pass.IsActive = true;
 
@@ -324,6 +333,8 @@ namespace InventoryManagementSystem.Controllers
             otpData.ExpiryDate = DateTime.Now.AddMinutes(10);
 
             otpData.CreatedDate = DateTime.Now;
+            otpData.CreatedBy = model.UserId;
+            otpData.CompanyId = CurrentCompanyId;
 
             db.OTPCodes.Add(otpData);
 
@@ -526,7 +537,7 @@ namespace InventoryManagementSystem.Controllers
                 db.SaveChanges();
 
                 // Password History
-                PasswordHistory(user, password);
+                PasswordHistory(user, password, "Reset Password");
 
                 // Send Email
                 EmailHelper.SendEmail(
