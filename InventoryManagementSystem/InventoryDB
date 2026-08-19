@@ -5,419 +5,11 @@ USE InventoryDB;
 GO
 
 
-
-CREATE TABLE Categories
-(
-    CategoryId INT IDENTITY(1,1) PRIMARY KEY,
-    CategoryName NVARCHAR(100) NOT NULL,
-    Description NVARCHAR(500),
-    CompanyId UNIQUEIDENTIFIER NULL,
-    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
-    CreatedBy UNIQUEIDENTIFIER NULL,
-    ModifiedDate DATETIME,
-    ModifiedBy UNIQUEIDENTIFIER NULL,
-    IsActive BIT NOT NULL DEFAULT(1)
-
-);
-
-
-
-CREATE TABLE Products
-(
-    ProductId INT IDENTITY(1,1) PRIMARY KEY,
-    CategoryId INT NOT NULL,
-    ProductName NVARCHAR(200) NOT NULL,
-    ProductCode NVARCHAR(50),
-    PurchasePrice DECIMAL(18,2),
-    SalePrice DECIMAL(18,2),
-    CurrentStock INT DEFAULT 0,
-    CompanyId UNIQUEIDENTIFIER NULL,
-    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
-    CreatedBy UNIQUEIDENTIFIER NULL,
-    ModifiedDate DATETIME,
-    ModifiedBy UNIQUEIDENTIFIER NULL,
-    IsActive BIT NOT NULL DEFAULT(1)
-
-    CONSTRAINT FK_Product_Category
-    FOREIGN KEY(CategoryId)
-    REFERENCES Categories(CategoryId)
-);
-
-
-CREATE TABLE Users
-(
-    UserId uniqueidentifier PRIMARY KEY Default NewID() Not null,
-    UserName NVARCHAR(100) not null,
-    Password NVARCHAR(500) not null,
-    FullName NVARCHAR(200) not null,
-    RoleId Int not null,
-    Email varchar(100) not null,
-    MobileNo varchar(50) not null,
-    LastLoginDate datetime ,
-    LastLockoutDate datetime ,
-    LastPasswordChangedDate datetime ,
-    IsLockedOut BIT DEFAULT 0 not null,
-    EmailVerified BIT DEFAULT 0 NOT NULL,
-    CompanyId UNIQUEIDENTIFIER NULL,
-    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
-    CreatedBy UNIQUEIDENTIFIER NULL,
-    ModifiedDate DATETIME,
-    ModifiedBy UNIQUEIDENTIFIER NULL,
-    IsActive BIT NOT NULL DEFAULT(1)
-);
-
-INSERT INTO Users
-(
-    UserName,
-    Password,
-    FullName,
-    RoleId,
-    Email,
-    MobileNo,
-    CreatedDate
-)
-VALUES
-(
-    'admin',
-    'admin123',
-    'System Admin',
-     1 , -- 'Admin',
-    'admin123@gmail.com',
-    '9023579856',
-    GETDATE()
-);
-
-
-
-===============================================26-06-2026=============================
-CREATE TABLE Suppliers
-(
-    SupplierId INT IDENTITY(1,1) PRIMARY KEY,
-    SupplierName NVARCHAR(150) NOT NULL,
-    ContactNo NVARCHAR(15),
-    Email NVARCHAR(100),
-    Address NVARCHAR(300),
-    CompanyId UNIQUEIDENTIFIER NULL,
-    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
-    CreatedBy UNIQUEIDENTIFIER NULL,
-    ModifiedDate DATETIME,
-    ModifiedBy UNIQUEIDENTIFIER NULL,
-    IsActive BIT NOT NULL DEFAULT(1)
-);
-
-
-
-CREATE TABLE Customers
-(
-    CustomerId INT IDENTITY(1,1) PRIMARY KEY,
-    CustomerName NVARCHAR(150) NOT NULL,
-    MobileNo NVARCHAR(15),
-    Email NVARCHAR(100),
-    Address NVARCHAR(300),
-    CompanyId UNIQUEIDENTIFIER NULL,
-    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
-    CreatedBy UNIQUEIDENTIFIER NULL,
-    ModifiedDate DATETIME,
-    ModifiedBy UNIQUEIDENTIFIER NULL,
-    IsActive BIT NOT NULL DEFAULT(1)
-);
-
-
-CREATE TABLE Purchases
-(
-    PurchaseId INT IDENTITY(1,1) PRIMARY KEY,
-
-    SupplierId INT NOT NULL,
-
-    InvoiceNo NVARCHAR(50),
-
-    PurchaseDate DATETIME NOT NULL,
-
-    GrandTotal DECIMAL(18,2),
-
-    Remarks NVARCHAR(500),
-
-    CompanyId UNIQUEIDENTIFIER NULL,
-    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
-    CreatedBy UNIQUEIDENTIFIER NULL,
-    ModifiedDate DATETIME,
-    ModifiedBy UNIQUEIDENTIFIER NULL,
-    IsActive BIT NOT NULL DEFAULT(1)
-)
-
-
-CREATE TABLE PurchaseDetails
-(
-    PurchaseDetailId INT IDENTITY(1,1) PRIMARY KEY,
-
-    PurchaseId INT NOT NULL,
-
-    ProductId INT NOT NULL,
-
-    Qty DECIMAL(18,2) NOT NULL,
-
-    Rate DECIMAL(18,2) NOT NULL,
-
-    Amount DECIMAL(18,2) NOT NULL,
-
-    CompanyId UNIQUEIDENTIFIER NULL,
-    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
-    CreatedBy UNIQUEIDENTIFIER NULL,
-    ModifiedDate DATETIME,
-    ModifiedBy UNIQUEIDENTIFIER NULL,
-    IsActive BIT NOT NULL DEFAULT(1)
-)
-
-
-
-CREATE TABLE Sales
-(
-    SalesId INT IDENTITY(1,1) PRIMARY KEY,
-
-    CustomerId INT NOT NULL,
-
-    InvoiceNo NVARCHAR(50) NOT NULL,
-
-    SalesDate DATETIME NOT NULL,
-
-    GrandTotal DECIMAL(18,2) NOT NULL,
-
-    Remarks NVARCHAR(500) NULL,
-
-    CompanyId UNIQUEIDENTIFIER NULL,
-    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
-    CreatedBy UNIQUEIDENTIFIER NULL,
-    ModifiedDate DATETIME,
-    ModifiedBy UNIQUEIDENTIFIER NULL,
-    IsActive BIT NOT NULL DEFAULT(1)
-);
-
-
-
-CREATE TABLE SalesDetails
-(
-    SalesDetailId INT IDENTITY(1,1) PRIMARY KEY,
-
-    SalesId INT NOT NULL,
-
-    ProductId INT NOT NULL,
-
-    Qty INT NOT NULL,
-
-    Rate DECIMAL(18,2) NOT NULL,
-
-    Amount DECIMAL(18,2) NOT NULL,
-
-    CompanyId UNIQUEIDENTIFIER NULL,
-    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
-    CreatedBy UNIQUEIDENTIFIER NULL,
-    ModifiedDate DATETIME,
-    ModifiedBy UNIQUEIDENTIFIER NULL,
-    IsActive BIT NOT NULL DEFAULT(1)
-
-    CONSTRAINT FK_SalesDetails_Sales
-        FOREIGN KEY (SalesId)
-        REFERENCES Sales(SalesId),
-
-    CONSTRAINT FK_SalesDetails_Product
-        FOREIGN KEY (ProductId)
-        REFERENCES Products(ProductId)
-);
-
-
-// Below Query of Alter 11-July-2026=======================
-
-
-CREATE TABLE OTPCode
-(
-    OTPId INT IDENTITY(1,1) PRIMARY KEY,
-
-    UserId UNIQUEIDENTIFIER NOT NULL,
-
-    Email VARCHAR(100) NULL,
-
-    MobileNo VARCHAR(20) NULL,
-
-    OTP VARCHAR(10) NOT NULL,
-
-    OTPType VARCHAR(30) NOT NULL,
-
-    ExpiryDate DATETIME NOT NULL,
-
-    IsVerified BIT DEFAULT 0,
-
-    CompanyId UNIQUEIDENTIFIER NULL,
-    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
-    CreatedBy UNIQUEIDENTIFIER NULL,
-    IsActive BIT NOT NULL DEFAULT(1)
-)
-
-
-CREATE TABLE PasswordHistory
-(
-    ID INT IDENTITY(1,1) PRIMARY KEY,
-
-    UserId uniqueidentifier NOT NULL,
-
-    PasswordHash NVARCHAR(500) NOT NULL,
-    Password NVARCHAR(500) NOT NULL,
-
-    LastPasswordChangeDate DATETIME DEFAULT GETDATE(),
-
-    CompanyId UNIQUEIDENTIFIER NULL,
-    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
-    CreatedBy UNIQUEIDENTIFIER NULL,
-    IsActive BIT NOT NULL DEFAULT(1)
-)
-
-
-CREATE TABLE Roles
-(
-    RoleId INT IDENTITY(1,1) PRIMARY KEY,
-
-    RoleName NVARCHAR(100) NOT NULL,
-
-    Description NVARCHAR(500) NULL,
-
-    CompanyId UNIQUEIDENTIFIER NULL,
-    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
-    CreatedBy UNIQUEIDENTIFIER NULL,
-    ModifiedDate DATETIME,
-    ModifiedBy UNIQUEIDENTIFIER NULL,
-    IsActive BIT NOT NULL DEFAULT(1)
-);
-
-INSERT INTO Roles(RoleName,Description)
-VALUES
-('Super Admin','Full System Access',1, GetDate()),
-('Admin','Company Administrator',1, GetDate()),
-('Manager','Department Manager',1, GetDate()),
-('Purchase Manager','Manage Purchases',1, GetDate()),
-('Sales Manager','Manage Sales',1, GetDate()),
-('Store Manager','Manage Inventory',1, GetDate()),
-('Accountant','Accounts and Reports',1, GetDate()),
-('Employee','Limited Access',1, GetDate());
-
-
-
-CREATE TABLE Menus
-(
-    MenuId UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
-
-    MenuName NVARCHAR(100) NOT NULL,
-
-    ControllerName NVARCHAR(100) NOT NULL,
-
-    ActionName NVARCHAR(100) NOT NULL,
-
-    ParentMenuId UNIQUEIDENTIFIER NULL,
-
-    MenuIcon NVARCHAR(100) NULL,
-
-    DisplayOrder INT NOT NULL,
-
-    CompanyId UNIQUEIDENTIFIER NULL,
-    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
-    CreatedBy UNIQUEIDENTIFIER NULL,
-    ModifiedDate DATETIME,
-    ModifiedBy UNIQUEIDENTIFIER NULL,
-    IsActive BIT NOT NULL DEFAULT(1)
-)
-
-
-CREATE TABLE RoleMenuPermission
-(
-    RoleMenuPermissionId UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
-
-    RoleId UNIQUEIDENTIFIER NOT NULL,
-
-    MenuId UNIQUEIDENTIFIER NOT NULL,
-
-    IsAllowed BIT NOT NULL DEFAULT 1,
-
-    CompanyId UNIQUEIDENTIFIER NULL,
-    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
-    CreatedBy UNIQUEIDENTIFIER NULL,
-    ModifiedDate DATETIME,
-    ModifiedBy UNIQUEIDENTIFIER NULL,
-    IsActive BIT NOT NULL DEFAULT(1)
-
-    CONSTRAINT FK_RoleMenu_Role
-    FOREIGN KEY(RoleId)
-    REFERENCES Roles(RoleId),
-
-    CONSTRAINT FK_RoleMenu_Menu
-    FOREIGN KEY(MenuId)
-    REFERENCES Menus(MenuId)
-)
-
-
-
-INSERT INTO Menus
-(MenuName,ControllerName,ActionName,DisplayOrder,MenuIcon)
-VALUES
-('Dashboard','Dashboard','Index',1,'dashboard.png'),
-
-('Category','Category','Index',2,'category.png'),
-
-('Product','Product','Index',3,'product.png'),
-
-('Supplier','Supplier','Index',4,'supplier.png'),
-
-('Customer','Customer','Index',5,'customer.png'),
-
-('Purchase','Purchase','Index',6,'purchase.png'),
-
-('Sales','Sales','Index',7,'sales.png'),
-
-('Sales List','Sales','List',8,'SalesList.png'),
-
-('Reports','Report','Index',9,'report.png'),
-
-('Users','User','Index',10,'user.png'),
-
-('Roles','Role','Index',11,'role.png');
-
-
-
-INSERT INTO RoleMenuPermission
-(
-RoleId,
-MenuId
-)
-SELECT
-R.RoleId,
-M.MenuId
-FROM Roles R
-CROSS JOIN Menus M
-WHERE R.RoleName='Admin'
-
-
-
-INSERT INTO RoleMenuPermission
-(
-RoleId,
-MenuId
-)
-SELECT
-R.RoleId,
-M.MenuId
-FROM Roles R
-INNER JOIN Menus M
-ON M.MenuName IN
-(
-'Dashboard',
-'Sales'
-)
-WHERE R.RoleName='Employee'
-
-
-
 CREATE TABLE Company
 (
-    CompanyId UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    CompanyId UNIQUEIDENTIFIER PRIMARY KEY Default NewID() Not null,
 
-    CompanyCode NVARCHAR(20) NOT NULL UNIQUE,
+    CompanyCode NVARCHAR(100) NOT NULL UNIQUE,
 
     CompanyName NVARCHAR(200) NOT NULL,
 
@@ -450,24 +42,665 @@ CREATE TABLE Company
     IsActive BIT NOT NULL DEFAULT(1)
 );
 
+INSERT INTO Company
+(
+    CompanyCode,
+    CompanyName,
+    CompanyEmail,
+    CompanyMobile,
+    CreatedDate,
+    IsActive
+)
+VALUES
+(
+    'COMP001',
+    'Inventory Management Company',
+    'admin@inventory.com',
+    '9999999999',
+    GETDATE(),
+    1
+);
+
+CREATE TABLE RolesMaster
+(
+    RoleId INT IDENTITY(1,1) PRIMARY KEY,
+    RoleName NVARCHAR(100) NOT NULL,
+    Description NVARCHAR(500) NULL,
+    IsSystemRole BIT NOT NULL DEFAULT(0),
+    IsActive BIT NOT NULL DEFAULT(1),
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME NULL,
+    ModifiedBy UNIQUEIDENTIFIER NULL
+);
 
 
-ALTER TABLE Users
-ADD CompanyId UNIQUEIDENTIFIER NOT NULL;
+INSERT INTO RolesMaster(RoleName, Description, IsSystemRole, IsActive, CreatedDate)
+VALUES
+('Super Admin','Full System Access',1,1,GetDate()),
+('Admin','Company Administrator',1,1,GetDate()),
+('Manager','Department Manager',0,1,GetDate()),
+('Purchase Manager','Manage Purchases',0,1,GetDate()),
+('Sales Manager','Manage Sales',0,1,GetDate()),
+('Store Manager','Manage Inventory',0,1,GetDate()),
+('Accountant','Accounts and Reports',0,1,GetDate()),
+('Employee','Limited Access',0,1,GetDate());
 
-ALTER TABLE Users
-ADD CONSTRAINT FK_User_Company
-FOREIGN KEY(CompanyId)
-REFERENCES Company(CompanyId);
+
+
+CREATE TABLE CompanyRolesMapping
+(
+    CompanyRoleId INT IDENTITY(1,1) PRIMARY KEY,
+    CompanyId UNIQUEIDENTIFIER NOT NULL,
+    RoleId INT NOT NULL,
+
+    IsActive BIT NOT NULL DEFAULT(1),
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME NULL,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    
+    CONSTRAINT FK_CompanyRoles_Company
+        FOREIGN KEY (CompanyId)
+        REFERENCES Company(CompanyId),
+
+    CONSTRAINT FK_CompanyRoles_Role
+        FOREIGN KEY (RoleId)
+        REFERENCES RolesMaster(RoleId)
+
+);
+
+CREATE UNIQUE INDEX UX_CompanyRolesMapping
+ON CompanyRolesMapping(CompanyId, RoleId)
+WHERE IsActive = 1;
+
+INSERT INTO CompanyRolesMapping
+(
+    CompanyId,
+    RoleId,
+    IsActive,
+    CreatedDate
+)
+SELECT
+    C.CompanyId,
+    R.RoleId,
+    1,
+    GETDATE()
+FROM Company C
+CROSS JOIN RolesMaster R
+WHERE C.CompanyCode = 'COMP001'
+  AND R.RoleName = 'Admin'
+  AND NOT EXISTS
+  (
+      SELECT 1
+      FROM CompanyRolesMapping CRM
+      WHERE CRM.CompanyId = C.CompanyId
+        AND CRM.RoleId = R.RoleId
+        AND CRM.IsActive = 1
+  );
+
+
+ INSERT INTO CompanyRolesMapping
+(
+    CompanyId,
+    RoleId,
+    IsActive,
+    CreatedDate
+)
+SELECT
+    C.CompanyId,
+    R.RoleId,
+    1,
+    GETDATE()
+FROM Company C
+CROSS JOIN RolesMaster R
+WHERE C.CompanyCode = 'COMP001'
+  AND R.RoleName = 'Employee'
+  AND NOT EXISTS
+  (
+      SELECT 1
+      FROM CompanyRolesMapping CRM
+      WHERE CRM.CompanyId = C.CompanyId
+        AND CRM.RoleId = R.RoleId
+        AND CRM.IsActive = 1
+  );
+
+
+  
+CREATE TABLE MenusMaster
+(
+    MenuId INT IDENTITY(1,1) PRIMARY KEY,
+    MenuName NVARCHAR(100) NOT NULL,
+    ControllerName NVARCHAR(100) NOT NULL,
+    ActionName NVARCHAR(100) NOT NULL,
+    ParentMenuId INT NULL,
+    MenuIcon NVARCHAR(100) NULL,
+    DisplayOrder INT NOT NULL DEFAULT(0),
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME NULL,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1),
+
+    CONSTRAINT FK_Menu_Parent
+        FOREIGN KEY (ParentMenuId)
+        REFERENCES MenusMaster(MenuId)
+);
+
+
+INSERT INTO MenusMaster
+(MenuName,ControllerName,ActionName,DisplayOrder,MenuIcon, CreatedDate)
+VALUES
+('Dashboard','Dashboard','Index',1,'dashboard.png', GETDATE()),
+
+('Category','Category','Index',2,'category.png', GETDATE()),
+
+('Product','Product','Index',3,'product.png', GETDATE()),
+
+('Supplier','Supplier','Index',4,'supplier.png', GETDATE()),
+
+('Customer','Customer','Index',5,'customer.png', GETDATE()),
+
+('Purchase','Purchase','Index',6,'purchase.png', GETDATE()),
+
+('Sales','Sales','Index',7,'sales.png', GETDATE()),
+
+('Sales List','Sales','List',8,'SalesList.png', GETDATE()),
+
+('Reports','Report','Index',9,'report.png', GETDATE()),
+
+('Users','User','Index',10,'user.png', GETDATE()),
+
+('Roles','Role','Index',11,'role.png', GETDATE());
+
+
+
+CREATE TABLE RoleMenuPermission
+(
+    RoleMenuPermissionId INT IDENTITY(1,1) PRIMARY KEY,
+    CompanyRoleId INT NOT NULL,
+    MenuId INT NOT NULL,
+    CanView BIT NOT NULL DEFAULT(1),
+    CanAdd BIT NOT NULL DEFAULT(0),
+    CanEdit BIT NOT NULL DEFAULT(0),
+    CanDelete BIT NOT NULL DEFAULT(0),
+    
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME NULL,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1),
+
+    CONSTRAINT FK_RoleMenu_CompanyRole
+        FOREIGN KEY (CompanyRoleId)
+        REFERENCES CompanyRolesMapping(CompanyRoleId),
+
+    CONSTRAINT FK_RoleMenu_Menu
+        FOREIGN KEY (MenuId)
+        REFERENCES MenusMaster(MenuId)
+
+);
+
+
+CREATE UNIQUE INDEX UX_RoleMenuPermission
+ON RoleMenuPermission(CompanyRoleId, MenuId)
+WHERE IsActive = 1;
+
+
+INSERT INTO RoleMenuPermission
+(
+    CompanyRoleId,
+    MenuId,
+    CanView,
+    CanAdd,
+    CanEdit,
+    CanDelete,
+    CreatedDate,
+    IsActive
+)
+SELECT
+    CRM.CompanyRoleId,
+    M.MenuId,
+    1, -- CanView
+    1, -- CanAdd
+    1, -- CanEdit
+    1, -- CanDelete
+    GETDATE(),
+    1
+FROM CompanyRolesMapping CRM
+INNER JOIN RolesMaster R
+    ON CRM.RoleId = R.RoleId
+CROSS JOIN MenusMaster M
+WHERE CRM.CompanyId =
+(
+    SELECT CompanyId
+    FROM Company
+    WHERE CompanyCode = 'COMP001'
+)
+AND R.RoleName = 'Admin'
+AND CRM.IsActive = 1
+AND M.IsActive = 1
+AND NOT EXISTS
+(
+    SELECT 1
+    FROM RoleMenuPermission RMP
+    WHERE RMP.CompanyRoleId = CRM.CompanyRoleId
+      AND RMP.MenuId = M.MenuId
+      AND RMP.IsActive = 1
+);
+
+
+
+INSERT INTO RoleMenuPermission
+(
+    CompanyRoleId,
+    MenuId,
+    CanView,
+    CanAdd,
+    CanEdit,
+    CanDelete,
+    CreatedDate,
+    IsActive
+)
+SELECT
+    CRM.CompanyRoleId,
+    M.MenuId,
+    1,
+    CASE WHEN M.MenuName = 'Sales' THEN 1 ELSE 0 END,
+    CASE WHEN M.MenuName = 'Sales' THEN 1 ELSE 0 END,
+    0,
+    GETDATE(),
+    1
+FROM CompanyRolesMapping CRM
+INNER JOIN RolesMaster R
+    ON CRM.RoleId = R.RoleId
+CROSS JOIN MenusMaster M
+WHERE CRM.CompanyId =
+(
+    SELECT CompanyId
+    FROM Company
+    WHERE CompanyCode = 'COMP001'
+)
+AND R.RoleName = 'Employee'
+AND M.MenuName IN ('Dashboard', 'Sales')
+AND CRM.IsActive = 1
+AND M.IsActive = 1
+AND NOT EXISTS
+(
+    SELECT 1
+    FROM RoleMenuPermission RMP
+    WHERE RMP.CompanyRoleId = CRM.CompanyRoleId
+      AND RMP.MenuId = M.MenuId
+      AND RMP.IsActive = 1
+);
+
+
+CREATE TABLE Categories
+(
+    CategoryId INT IDENTITY(1,1) PRIMARY KEY,
+    CategoryName NVARCHAR(100) NOT NULL,
+    Description NVARCHAR(500),
+    CompanyId UNIQUEIDENTIFIER NOT NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1),
+
+    CONSTRAINT FK_Categories_Company
+    FOREIGN KEY (CompanyId)
+    REFERENCES Company(CompanyId)
+
+);
+
+CREATE UNIQUE INDEX UX_Categories_Company_CategoryName
+ON Categories(CompanyId, CategoryName)
+WHERE IsActive = 1;
+
+
+CREATE TABLE Products
+(
+    ProductId INT IDENTITY(1,1) PRIMARY KEY,
+    CategoryId INT NOT NULL,
+    ProductName NVARCHAR(200) NOT NULL,
+    ProductCode NVARCHAR(50),
+    PurchasePrice DECIMAL(18,2),
+    SalePrice DECIMAL(18,2),
+    CurrentStock INT DEFAULT 0,
+    CompanyId UNIQUEIDENTIFIER NOT NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1),
+
+    CONSTRAINT FK_Product_Category
+    FOREIGN KEY(CategoryId)
+    REFERENCES Categories(CategoryId),
+
+    CONSTRAINT FK_Products_Company
+    FOREIGN KEY (CompanyId)
+    REFERENCES Company(CompanyId)
+
+);
+
+
+CREATE UNIQUE INDEX UX_Products_Company_ProductCode
+ON Products(CompanyId, ProductCode)
+WHERE IsActive = 1
+AND ProductCode IS NOT NULL;
+
+
+===============================================26-06-2026=============================
+CREATE TABLE Suppliers
+(
+    SupplierId INT IDENTITY(1,1) PRIMARY KEY,
+    SupplierName NVARCHAR(150) NOT NULL,
+    ContactNo NVARCHAR(15),
+    Email NVARCHAR(100),
+    Address NVARCHAR(300),
+    CompanyId UNIQUEIDENTIFIER NOT NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1),
+
+    CONSTRAINT FK_Suppliers_Company
+    FOREIGN KEY (CompanyId)
+    REFERENCES Company(CompanyId)
+);
+
+
+
+CREATE TABLE Customers
+(
+    CustomerId INT IDENTITY(1,1) PRIMARY KEY,
+    CustomerName NVARCHAR(150) NOT NULL,
+    MobileNo NVARCHAR(15),
+    Email NVARCHAR(100),
+    Address NVARCHAR(300),
+    CompanyId UNIQUEIDENTIFIER NOT NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1),
+
+    CONSTRAINT FK_Customers_Company
+    FOREIGN KEY (CompanyId)
+    REFERENCES Company(CompanyId)
+
+);
+
+
+CREATE TABLE Purchases
+(
+    PurchaseId INT IDENTITY(1,1) PRIMARY KEY,
+
+    SupplierId INT NOT NULL,
+
+    InvoiceNo NVARCHAR(50),
+
+    PurchaseDate DATETIME NOT NULL,
+
+    GrandTotal DECIMAL(18,2),
+
+    Remarks NVARCHAR(500),
+
+    CompanyId UNIQUEIDENTIFIER NOT NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1),
+
+    CONSTRAINT FK_Purchases_Supplier
+        FOREIGN KEY (SupplierId)
+        REFERENCES Suppliers(SupplierId),
+
+    CONSTRAINT FK_Purchases_Company
+        FOREIGN KEY (CompanyId)
+        REFERENCES Company(CompanyId)
+
+)
+
+
+CREATE TABLE PurchaseDetails
+(
+    PurchaseDetailId INT IDENTITY(1,1) PRIMARY KEY,
+
+    PurchaseId INT NOT NULL,
+
+    ProductId INT NOT NULL,
+
+    Qty DECIMAL(18,2) NOT NULL,
+
+    Rate DECIMAL(18,2) NOT NULL,
+
+    Amount DECIMAL(18,2) NOT NULL,
+
+    CompanyId UNIQUEIDENTIFIER NOT NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1),
+
+    CONSTRAINT FK_PurchaseDetails_Purchase
+        FOREIGN KEY (PurchaseId)
+        REFERENCES Purchases(PurchaseId),
+
+    CONSTRAINT FK_PurchaseDetails_Product
+        FOREIGN KEY (ProductId)
+        REFERENCES Products(ProductId),
+
+    CONSTRAINT FK_PurchaseDetails_Company
+        FOREIGN KEY (CompanyId)
+        REFERENCES Company(CompanyId)
+
+)
+
+
+
+CREATE TABLE Sales
+(
+    SalesId INT IDENTITY(1,1) PRIMARY KEY,
+
+    CustomerId INT NOT NULL,
+
+    InvoiceNo NVARCHAR(50) NOT NULL,
+
+    SalesDate DATETIME NOT NULL,
+
+    GrandTotal DECIMAL(18,2) NOT NULL,
+
+    Remarks NVARCHAR(500) NULL,
+
+    CompanyId UNIQUEIDENTIFIER NOT NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1),
+
+    CONSTRAINT FK_Sales_Customer
+        FOREIGN KEY (CustomerId)
+        REFERENCES Customers(CustomerId),
+
+    CONSTRAINT FK_Sales_Company
+        FOREIGN KEY (CompanyId)
+        REFERENCES Company(CompanyId)
+
+);
+
+
+
+CREATE TABLE SalesDetails
+(
+    SalesDetailId INT IDENTITY(1,1) PRIMARY KEY,
+
+    SalesId INT NOT NULL,
+
+    ProductId INT NOT NULL,
+
+    Qty INT NOT NULL,
+
+    Rate DECIMAL(18,2) NOT NULL,
+
+    Amount DECIMAL(18,2) NOT NULL,
+
+    CompanyId UNIQUEIDENTIFIER NOT NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1),
+
+    CONSTRAINT FK_SalesDetails_Sales
+        FOREIGN KEY (SalesId)
+        REFERENCES Sales(SalesId),
+
+    CONSTRAINT FK_SalesDetails_Product
+        FOREIGN KEY (ProductId)
+        REFERENCES Products(ProductId),
+
+    CONSTRAINT FK_SalesDetails_Company
+        FOREIGN KEY (CompanyId)
+        REFERENCES Company(CompanyId)
+
+);
+
+
+// Below Query of Alter 11-July-2026=======================
+
+
+
+
+CREATE TABLE Users
+(
+    UserId uniqueidentifier PRIMARY KEY Default NewID() Not null,
+    UserName NVARCHAR(100) not null,
+    Password NVARCHAR(500) not null,
+    FullName NVARCHAR(200) not null,
+    CompanyRoleId INT NOT NUll,
+    Email varchar(100) not null,
+    MobileNo varchar(50) not null,
+    LastLoginDate datetime ,
+    LastLockoutDate datetime ,
+    LastPasswordChangedDate datetime ,
+    IsLockedOut BIT DEFAULT 0 not null,
+    EmailVerified BIT DEFAULT 0 NOT NULL,
+    CompanyId UNIQUEIDENTIFIER NOT NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    ModifiedDate DATETIME,
+    ModifiedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1),
+
+    CONSTRAINT FK_User_Company
+        FOREIGN KEY(CompanyId)
+        REFERENCES Company(CompanyId),
+
+    CONSTRAINT FK_User_CompanyRole
+        FOREIGN KEY(CompanyRoleId)
+        REFERENCES CompanyRolesMapping(CompanyRoleId)
+
+);
+
+CREATE UNIQUE INDEX UX_Users_Company_UserName
+ON Users(CompanyId, UserName)
+WHERE IsActive = 1;
+
+CREATE UNIQUE INDEX UX_Users_Company_Email
+ON Users(CompanyId, Email)
+WHERE IsActive = 1;
+
+-------------ye Below User Insert Query shi nhi he, User UI se insert hoga------------
+INSERT INTO Users
+(
+    UserName,
+    Password,
+    FullName,
+    CompanyRoleId,
+    Email,
+    MobileNo,
+    CompanyId,
+    CreatedDate
+)
+VALUES
+(
+    'admin',
+    'admin123',
+    'System Admin',
+     1 , -- 'Admin',
+    'admin123@gmail.com',
+    '9023579856',
+    'CompanyId  dalni he yha'
+    GETDATE()
+);
+----------------------------END-------------------------
+
+
+
+CREATE TABLE OTPCode
+(
+    OTPId INT IDENTITY(1,1) PRIMARY KEY,
+
+    UserId UNIQUEIDENTIFIER NOT NULL,
+
+    --Email VARCHAR(100) NULL,
+
+    --MobileNo VARCHAR(20) NULL,
+
+    OTP VARCHAR(10) NOT NULL,
+
+    OTPType VARCHAR(30) NOT NULL,
+
+    ExpiryDate DATETIME NOT NULL,
+
+    IsVerified BIT DEFAULT 0,
+
+    CompanyId UNIQUEIDENTIFIER NOT NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1)
+)
+
+
+CREATE TABLE PasswordHistory
+(
+    ID INT IDENTITY(1,1) PRIMARY KEY,
+
+    UserId UNIQUEIDENTIFIER NOT NULL,
+
+    PasswordHash NVARCHAR(500) NOT NULL,
+    Password NVARCHAR(500) NOT NULL,
+
+    LastPasswordChangeDate DATETIME NOT NULL DEFAULT GETDATE(),
+
+    CompanyId UNIQUEIDENTIFIER NOT NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT(1),
+
+    CONSTRAINT FK_PasswordHistory_User
+        FOREIGN KEY(UserId)
+        REFERENCES Users(UserId),
+
+    CONSTRAINT FK_PasswordHistory_Company
+        FOREIGN KEY(CompanyId)
+        REFERENCES Company(CompanyId)
+)
 
 
 CREATE TABLE AuditLog
 (
-    AuditId UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    AuditId INT IDENTITY(1,1) PRIMARY KEY,
 
-    CompanyId UNIQUEIDENTIFIER NOT NULL,
+    CompanyId UNIQUEIDENTIFIER NULL,
 
-    UserId UNIQUEIDENTIFIER NOT NULL,
+    UserId UNIQUEIDENTIFIER NULL,
 
     UserName NVARCHAR(100),
 
@@ -490,7 +723,7 @@ CREATE TABLE AuditLog
 
 CREATE TABLE ErrorLog
 (
-    ErrorId UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    ErrorId INT IDENTITY(1,1) PRIMARY KEY,
 
     CompanyId UNIQUEIDENTIFIER NULL,
 
