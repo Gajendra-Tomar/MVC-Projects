@@ -1,4 +1,4 @@
-﻿@model IEnumerable<InventoryManagementSystem.Models.Role>
+﻿@model IEnumerable<InventoryManagementSystem.Models.RoleMaster>
 
 @{
     ViewBag.Title = "Roles";
@@ -62,16 +62,12 @@
 
                         <td>
 
-                            <a href="@Url.Action("Edit",
-                            new { id=item.RoleId })"
-                               class="btn btn-warning btn-sm">
-
+                            <a href="@Url.Action("Edit", "Role", new { id = item.CompanyRoleId })">
                                 Edit
-
                             </a>
 
                             <button class="btn btn-danger btn-sm"
-                                    onclick="DeleteRole('@item.RoleId')">
+                                    onclick="DeleteRole('@item.CompanyRoleId')">
 
                                 Delete
 

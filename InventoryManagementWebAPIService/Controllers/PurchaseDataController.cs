@@ -131,7 +131,7 @@ namespace InventoryManagementWebAPIService.Controllers
 
                                 PurchaseDate = p.PurchaseDate,
 
-                                GrandTotal = p.GrandTotal
+                                GrandTotal = p.GrandTotal ?? 0m
                             }).OrderByDescending(x => x.PurchaseId).ToList();
 
                 return Ok(data);
@@ -159,7 +159,7 @@ namespace InventoryManagementWebAPIService.Controllers
                 model.SupplierId = purchase.SupplierId;
                 model.InvoiceNo = purchase.InvoiceNo;
                 model.PurchaseDate = purchase.PurchaseDate;
-                model.GrandTotal = purchase.GrandTotal;
+                model.GrandTotal = purchase.GrandTotal ?? 0m;
                 model.Remarks = purchase.Remarks;
 
                 model.PurchaseDetails = db.PurchaseDetails

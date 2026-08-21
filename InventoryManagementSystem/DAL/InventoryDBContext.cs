@@ -29,10 +29,11 @@ namespace InventoryManagementSystem.DAL
         public DbSet<OTPCode> OTPCodes { get; set; }
         public DbSet<PasswordHistory> PasswordHistorys { get; set; }
 
-        public DbSet<Role> Roles { get; set; }
+        public DbSet<RolesMaster> RolesMasters { get; set; }
+        public DbSet<CompanyRolesMapping> CompanyRolesMappings { get; set; }
 
 
-        public DbSet<Menu> Menus { get; set; }
+        public DbSet<MenusMaster> MenusMasters { get; set; }
 
         public DbSet<RoleMenuPermission> RoleMenuPermissions { get; set; }
 

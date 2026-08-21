@@ -67,7 +67,8 @@ namespace InventoryManagementWebAPIService.Controllers
 
             //user.UserName = model.UserName;
             user.FullName = model.FullName;
-            user.RoleId = model.RoleId;
+            //user.RoleId = model.RoleId;
+            user.CompanyRoleId = model.CompanyRoleId;
             user.ModifiedBy = model.ModifiedBy;
             user.ModifiedDate = DateTime.Now;
             user.CompanyId = model.CompanyId;

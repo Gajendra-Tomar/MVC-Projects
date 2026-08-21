@@ -11,9 +11,9 @@ namespace InventoryManagementSystem.Controllers
     {
         public PartialViewResult Sidebar()
         {
-            Guid roleId = (Guid)Session["RoleId"];
+            int CompanyRoleID = (int)Session["CompanyRoleID"];
 
-            var menus = MenuHelper.GetMenus(roleId);
+            var menus = MenuHelper.GetMenus(CompanyRoleID);
 
             return PartialView("_Sidebar", menus);
         }

@@ -18,11 +18,11 @@ namespace InventoryManagementSystem.Models.ViewModels
 
         public string ProductCode { get; set; }
 
-        public decimal PurchasePrice { get; set; }
+        public decimal? PurchasePrice { get; set; }
 
-        public decimal SalePrice { get; set; }
+        public decimal? SalePrice { get; set; }
 
-        public int CurrentStock { get; set; }
+        public int? CurrentStock { get; set; }
 
     }
 }

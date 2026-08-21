@@ -1,5 +1,6 @@
 ﻿using InventoryManagementSystem.DAL;
 using InventoryManagementSystem.Models;
+using InventoryManagementSystem.Models.ViewModels;
 using System;
 using System.Linq;
 using System.Web.Mvc;
@@ -9,119 +10,297 @@ namespace InventoryManagementSystem.Controllers
     [Authorize]
     public class RoleController : BaseController
     {
-        InventoryDBContext db = new InventoryDBContext();
+        private InventoryDBContext db = new InventoryDBContext();
 
+
+        // =========================
+        // ROLE LIST
+        // =========================
+        
         public ActionResult Index()
         {
-            var data = db.Roles.Where(x => x.CompanyId == CurrentCompanyId && x.IsActive).OrderBy(x => x.RoleName).ToList();
+            var data =
+                (from crm in db.CompanyRolesMappings
+                 join r in db.RolesMasters
+                     on crm.RoleId equals r.RoleId
+                 where crm.CompanyId == CurrentCompanyId
+                       && crm.IsActive
+                       && r.IsActive
+                 orderby r.RoleName
+                 select new RoleListVM
+                 {
+                     CompanyRoleId = crm.CompanyRoleId,
+                     RoleId = r.RoleId,
+                     RoleName = r.RoleName,
+                     Description = r.Description,
+                     IsSystemRole = r.IsSystemRole,
+                     IsActive = r.IsActive
+                 })
+                .ToList();
 
             return View(data);
         }
 
+        // =========================
+        // ADD ROLE - GET
+        // =========================
         public ActionResult Add()
         {
-            return View(new Role());
+            return View(new RolesMaster());
         }
 
+
+        // =========================
+        // ADD ROLE - POST
+        // =========================
         [HttpPost]
-        public ActionResult Add(Role model)
+        [ValidateAntiForgeryToken]
+        public ActionResult Add(RolesMaster model)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                bool exists = db.Roles.Any(x => x.CompanyId == CurrentCompanyId && x.RoleName == model.RoleName);
-
-                if (exists)
-                {
-                    ViewBag.Error = "Role already exists.";
-                    return View(model);
-                }
-
-                //model.RoleId = Guid.NewGuid();
-
-                model.CreatedDate = DateTime.Now;
-                model.CreatedBy = CurrentUserId;
-                model.CompanyId = CurrentCompanyId;
-                model.IsActive = true;
-
-                db.Roles.Add(model);
-
-                db.SaveChanges();
-
-                return RedirectToAction("Index");
+                return View(model);
             }
 
-            return View(model);
+
+            // Check role already assigned to current company
+            bool exists =
+                (from crm in db.CompanyRolesMappings
+                 join r in db.RolesMasters
+                     on crm.RoleId equals r.RoleId
+                 where crm.CompanyId == CurrentCompanyId
+                       && crm.IsActive
+                       && r.IsActive
+                       && r.RoleName == model.RoleName
+                 select r).Any();
+
+
+            if (exists)
+            {
+                ViewBag.Error = "Role already exists.";
+                return View(model);
+            }
+
+
+            // Create Role in RolesMaster
+            var role = new RolesMaster
+            {
+                RoleName = model.RoleName,
+                Description = model.Description,
+                IsSystemRole = false,
+                IsActive = true,
+                CreatedDate = DateTime.Now,
+                CreatedBy = CurrentUserId
+            };
+
+            db.RolesMasters.Add(role);
+
+            db.SaveChanges();
+
+
+            // Map Role with Current Company
+            var mapping = new CompanyRolesMapping
+            {
+                CompanyId = CurrentCompanyId,
+                RoleId = role.RoleId,
+                IsActive = true,
+                CreatedDate = DateTime.Now,
+                CreatedBy = CurrentUserId
+            };
+
+            db.CompanyRolesMappings.Add(mapping);
+
+            db.SaveChanges();
+
+
+            TempData["Success"] = "Role Added Successfully.";
+
+            return RedirectToAction("Index");
         }
 
+
+        // =========================
+        // EDIT ROLE - GET
+        // =========================
         public ActionResult Edit(int id)
         {
-            var role = db.Roles.FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.RoleId == id);
+            var role =
+                (from crm in db.CompanyRolesMappings
+                 join r in db.RolesMasters
+                     on crm.RoleId equals r.RoleId
+                 where crm.CompanyRoleId == id
+                       && crm.CompanyId == CurrentCompanyId
+                       && crm.IsActive
+                       && r.IsActive
+                 select r)
+                .FirstOrDefault();
+
 
             if (role == null)
             {
                 return HttpNotFound();
             }
 
+
+            // System role edit nahi karna
+            if (role.IsSystemRole)
+            {
+                TempData["Error"] = "System role cannot be modified.";
+                return RedirectToAction("Index");
+            }
+
+
             return View(role);
         }
 
 
+        // =========================
+        // EDIT ROLE - POST
+        // =========================
         [HttpPost]
-        public ActionResult Edit(Role model)
+        [ValidateAntiForgeryToken]
+        public ActionResult Edit(RolesMaster model)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                var role = db.Roles.FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.RoleId == model.RoleId);
+                return View(model);
+            }
 
-                if (role == null)
-                {
-                    return HttpNotFound();
-                }
 
-                bool exists = db.Roles.Any(x => x.CompanyId == CurrentCompanyId &&
-                    x.RoleName == model.RoleName &&
-                    x.RoleId != model.RoleId);
+            // Find role mapping for current company
+            var mapping =
+                db.CompanyRolesMappings
+                  .FirstOrDefault(x =>
+                      x.CompanyRoleId == model.RoleId &&
+                      x.CompanyId == CurrentCompanyId &&
+                      x.IsActive);
 
-                if (exists)
-                {
-                    ViewBag.Error = "Role already exists.";
-                    return View(model);
-                }
 
-                role.RoleName = model.RoleName;
-                role.Description = model.Description;
-                role.ModifiedBy = CurrentUserId;
-                role.ModifiedDate = DateTime.Now;
-                role.IsActive = model.IsActive;
+            /*
+             * IMPORTANT:
+             *
+             * Above condition depends on what ID
+             * your Edit URL is passing.
+             *
+             * If Edit URL passes RoleId instead of CompanyRoleId,
+             * use RoleId condition below.
+             */
 
-                db.SaveChanges();
 
-                TempData["Success"] = "Role Updated Successfully.";
+            var role =
+                db.RolesMasters
+                  .FirstOrDefault(x =>
+                      x.RoleId == model.RoleId &&
+                      x.IsActive);
 
+
+            if (role == null)
+            {
+                return HttpNotFound();
+            }
+
+
+            if (role.IsSystemRole)
+            {
+                TempData["Error"] = "System role cannot be modified.";
                 return RedirectToAction("Index");
             }
 
-            return View(model);
+
+            // Check duplicate role for current company
+            bool exists =
+                (from crm in db.CompanyRolesMappings
+                 join r in db.RolesMasters
+                     on crm.RoleId equals r.RoleId
+                 where crm.CompanyId == CurrentCompanyId
+                       && crm.IsActive
+                       && r.IsActive
+                       && r.RoleName == model.RoleName
+                       && r.RoleId != model.RoleId
+                 select r).Any();
+
+
+            if (exists)
+            {
+                ViewBag.Error = "Role already exists.";
+                return View(model);
+            }
+
+
+            role.RoleName = model.RoleName;
+            role.Description = model.Description;
+            role.ModifiedBy = CurrentUserId;
+            role.ModifiedDate = DateTime.Now;
+
+            db.SaveChanges();
+
+
+            TempData["Success"] = "Role Updated Successfully.";
+
+            return RedirectToAction("Index");
         }
 
 
+        // =========================
+        // DELETE / DISABLE ROLE
+        // =========================
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public JsonResult Delete(int id)
         {
-            var role = db.Roles.FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.RoleId == id && x.IsActive);
+            var mapping =
+                db.CompanyRolesMappings
+                  .FirstOrDefault(x =>
+                      x.CompanyRoleId == id &&
+                      x.CompanyId == CurrentCompanyId &&
+                      x.IsActive);
+
+
+            if (mapping == null)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Role Not Found."
+                });
+            }
+
+
+            var role =
+                db.RolesMasters
+                  .FirstOrDefault(x =>
+                      x.RoleId == mapping.RoleId &&
+                      x.IsActive);
+
 
             if (role == null)
             {
                 return Json(new
                 {
                     success = false,
-                    message = "Role Not Found"
+                    message = "Role Not Found."
                 });
             }
 
-            role.IsActive = false;
+
+            // System role delete nahi hoga
+            if (role.IsSystemRole)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "System role cannot be deleted."
+                });
+            }
+
+
+            // Only remove role from current company
+            mapping.IsActive = false;
+            mapping.ModifiedBy = CurrentUserId;
+            mapping.ModifiedDate = DateTime.Now;
 
             db.SaveChanges();
+
 
             return Json(new
             {
@@ -131,20 +310,43 @@ namespace InventoryManagementSystem.Controllers
         }
 
 
+        // =========================
+        // GET ROLES
+        // =========================
         [HttpGet]
         public JsonResult GetRoles()
         {
-            var roles = db.Roles
-                          .Where(x => x.CompanyId == CurrentCompanyId && x.IsActive)
-                          .Select(x => new
-                          {
-                              x.RoleId,
-                              x.RoleName
-                          }).ToList();
+            var roles =
+                (from crm in db.CompanyRolesMappings
+                 join r in db.RolesMasters
+                     on crm.RoleId equals r.RoleId
+                 where crm.CompanyId == CurrentCompanyId
+                       && crm.IsActive
+                       && r.IsActive
+                 orderby r.RoleName
+                 select new
+                 {
+                     CompanyRoleId = crm.CompanyRoleId,
+                     RoleId = r.RoleId,
+                     RoleName = r.RoleName
+                 })
+                .ToList();
 
-            return Json(roles, JsonRequestBehavior.AllowGet);
+            return Json(
+                roles,
+                JsonRequestBehavior.AllowGet
+            );
         }
 
 
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                db.Dispose();
+            }
+
+            base.Dispose(disposing);
+        }
     }
 }

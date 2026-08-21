@@ -30,8 +30,8 @@ namespace InventoryManagementSystem.Controllers
         {
             get
             {
-                return Session["RoleId"] != null
-                    ? (Guid)Session["RoleId"]
+                return Session["CompanyRoleID"] != null
+                    ? (Guid)Session["CompanyRoleID"]
                     : Guid.Empty;
             }
         }

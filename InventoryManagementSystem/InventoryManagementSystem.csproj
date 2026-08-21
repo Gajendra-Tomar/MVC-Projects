@@ -190,16 +190,17 @@
     <Compile Include="Models\AuditLog.cs" />
     <Compile Include="Models\Category.cs" />
     <Compile Include="Models\Company.cs" />
+    <Compile Include="Models\CompanyRolesMapping.cs" />
     <Compile Include="Models\Customer.cs" />
     <Compile Include="Models\ErrorLog.cs" />
     <Compile Include="Models\LoginViewModel.cs" />
-    <Compile Include="Models\Menu.cs" />
+    <Compile Include="Models\MenusMaster.cs" />
     <Compile Include="Models\OTPCode.cs" />
     <Compile Include="Models\PasswordHistory.cs" />
     <Compile Include="Models\Product.cs" />
     <Compile Include="Models\Purchase.cs" />
     <Compile Include="Models\PurchaseDetails.cs" />
-    <Compile Include="Models\Role.cs" />
+    <Compile Include="Models\RolesMaster.cs" />
     <Compile Include="Models\RoleMenuPermission.cs" />
     <Compile Include="Models\Sales.cs" />
     <Compile Include="Models\SalesDetail.cs" />
@@ -209,6 +210,7 @@
     <Compile Include="Models\ViewModels\DashboardVM.cs" />
     <Compile Include="Models\ViewModels\InvoiceVM.cs" />
     <Compile Include="Models\ViewModels\LowStockVM.cs" />
+    <Compile Include="Models\ViewModels\MenuPermissionVM.cs" />
     <Compile Include="Models\ViewModels\MonthlyChartVM.cs" />
     <Compile Include="Models\ViewModels\MonthlyPurchaseVM.cs" />
     <Compile Include="Models\ViewModels\MonthlySalesVM.cs" />
@@ -217,6 +219,7 @@
     <Compile Include="Models\ViewModels\PurchaseVM.cs" />
     <Compile Include="Models\ViewModels\RecentPurchaseVM.cs" />
     <Compile Include="Models\ViewModels\RecentSalesVM.cs" />
+    <Compile Include="Models\ViewModels\RoleListVM.cs" />
     <Compile Include="Models\ViewModels\SalesListVM.cs" />
     <Compile Include="Models\ViewModels\SalesReportVM.cs" />
     <Compile Include="Models\ViewModels\SalesVM.cs" />

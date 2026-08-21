@@ -8,22 +8,56 @@ namespace InventoryManagementSystem.Models
     public class RoleMenuPermission
     {
         [Key]
-        public Guid RoleMenuPermissionId { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int RoleMenuPermissionId { get; set; }
 
-        public Guid RoleId { get; set; }
+        [Required]
+        public int CompanyRoleId { get; set; }
 
-        public Guid MenuId { get; set; }
+        [Required]
+        public int MenuId { get; set; }
 
-        public bool IsAllowed { get; set; }
+        [Required]
+        public bool CanView { get; set; }
 
+        [Required]
+        public bool CanAdd { get; set; }
+
+        [Required]
+        public bool CanEdit { get; set; }
+
+        [Required]
+        public bool CanDelete { get; set; }
+
+        [Required]
         public DateTime CreatedDate { get; set; }
 
         public Guid? CreatedBy { get; set; }
 
-        [ForeignKey("RoleId")]
-        public virtual Role Role { get; set; }
+        public DateTime? ModifiedDate { get; set; }
 
+        public Guid? ModifiedBy { get; set; }
+
+        [Required]
+        public bool IsActive { get; set; }
+
+
+        // Company Role Mapping
+        [ForeignKey("CompanyRoleId")]
+        public virtual CompanyRolesMapping CompanyRole { get; set; }
+
+        // Menu
         [ForeignKey("MenuId")]
-        public virtual Menu Menu { get; set; }
+        public virtual MenusMaster Menu { get; set; }
+
+        public RoleMenuPermission()
+        {
+            CanView = true;
+            CanAdd = false;
+            CanEdit = false;
+            CanDelete = false;
+            IsActive = true;
+            CreatedDate = DateTime.Now;
+        }
     }
 }

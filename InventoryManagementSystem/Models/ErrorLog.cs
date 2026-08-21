@@ -8,7 +8,8 @@ namespace InventoryManagementSystem.Models
     public class ErrorLog
     {
         [Key]
-        public Guid ErrorId { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ErrorId { get; set; }
 
         public Guid? CompanyId { get; set; }
 
@@ -41,6 +42,13 @@ namespace InventoryManagementSystem.Models
         [StringLength(300)]
         public string BrowserName { get; set; }
 
+        [Required]
         public DateTime CreatedDate { get; set; }
+
+
+        public ErrorLog()
+        {
+            CreatedDate = DateTime.Now;
+        }
     }
 }

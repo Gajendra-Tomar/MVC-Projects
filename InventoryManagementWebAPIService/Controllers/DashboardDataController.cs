@@ -47,8 +47,9 @@ namespace InventoryManagementWebAPIService.Controllers
 
 
                 // Stock Value
-                model.StockValue = db.Products.Any(x => x.CompanyId == companyId) ? db.Products.Where(x => x.CompanyId == companyId).Sum(x => x.CurrentStock * x.PurchasePrice) : 0;
-
+                //model.StockValue = db.Products.Any(x => x.CompanyId == companyId) ? db.Products.Where(x => x.CompanyId == companyId).Sum(x => x.CurrentStock * x.PurchasePrice) : 0;
+               
+                model.StockValue = db.Products.Where(x => x.CompanyId == companyId).Sum(x => (decimal?)(x.CurrentStock ?? 0) * (x.PurchasePrice ?? 0m)) ?? 0m;
 
                 // Low Stock
                 model.LowStockCount = db.Products.Count(x => x.CompanyId == companyId && x.CurrentStock <= 5);
@@ -79,7 +80,7 @@ namespace InventoryManagementWebAPIService.Controllers
                          InvoiceNo = p.InvoiceNo,
                          PurchaseDate = p.PurchaseDate,
                          SupplierName = s.SupplierName,
-                         GrandTotal = p.GrandTotal
+                         GrandTotal = p.GrandTotal ?? 0m
 
                      }).Take(5).ToList();
 
@@ -93,9 +94,9 @@ namespace InventoryManagementWebAPIService.Controllers
                          ProductId = p.ProductId,
                          ProductName = p.ProductName,
                          CategoryName = c.CategoryName,
-                         CurrentStock = p.CurrentStock,
-                         PurchasePrice = p.PurchasePrice,
-                         SalePrice = p.SalePrice
+                         CurrentStock = p.CurrentStock ?? 0,
+                         PurchasePrice = p.PurchasePrice ?? 0m,
+                         SalePrice = p.SalePrice ?? 0m
 
                      }).ToList();
 
@@ -147,7 +148,7 @@ namespace InventoryManagementWebAPIService.Controllers
                             PurchaseId = p.PurchaseId,
                             InvoiceNo = p.InvoiceNo,
                             SupplierName = s.SupplierName,
-                            GrandTotal = p.GrandTotal,
+                            GrandTotal = p.GrandTotal ?? 0m,
                             PurchaseDate = p.PurchaseDate
                         }).Take(10).ToList();
 
@@ -172,9 +173,9 @@ namespace InventoryManagementWebAPIService.Controllers
                                 ProductId = p.ProductId,
                                 ProductName = p.ProductName,
                                 CategoryName = c.CategoryName,
-                                CurrentStock = p.CurrentStock,
-                                PurchasePrice = p.PurchasePrice,
-                                SalePrice = p.SalePrice
+                                CurrentStock = p.CurrentStock ?? 0,
+                                PurchasePrice = p.PurchasePrice ?? 0m,
+                                SalePrice = p.SalePrice ?? 0m
                             }).ToList();
 
                 return Ok(data);
@@ -212,17 +213,19 @@ namespace InventoryManagementWebAPIService.Controllers
         public IHttpActionResult GetMonthlyPurchase(Guid companyId)
         {
             var data = db.Purchases.Where(x => x.CompanyId == companyId && x.IsActive)
-                         .GroupBy(x => new
-                         {
-                             x.PurchaseDate.Year,
-                             x.PurchaseDate.Month
-                         })
-                         .Select(x => new MonthlyPurchaseVM
-                         {
-                             MonthName = x.Key.Month + "-" + x.Key.Year,
-
-                             TotalPurchase = x.Sum(y => y.GrandTotal)
-                         }).OrderBy(x => x.MonthName).ToList();
+                .GroupBy(x => new
+                {
+                    x.PurchaseDate.Year,
+                    x.PurchaseDate.Month
+                })
+                .OrderBy(x => x.Key.Year)
+                .ThenBy(x => x.Key.Month)
+                .Select(x => new MonthlyPurchaseVM
+                {
+                    MonthName = x.Key.Month + "-" + x.Key.Year,
+                    TotalPurchase = x.Sum(y => y.GrandTotal ?? 0m)
+                })
+                .ToList();
 
             return Ok(data);
         }

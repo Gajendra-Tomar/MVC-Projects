@@ -10,25 +10,23 @@ namespace InventoryManagementSystem.Filters
     {
         protected override bool AuthorizeCore(HttpContextBase httpContext)
         {
-            if (httpContext.Session["RoleId"] == null)
+            if (httpContext.Session["CompanyRoleID"] == null)
                 return false;
 
-            Guid roleId = (Guid)httpContext.Session["RoleId"];
+            int CompanyRoleID = (int)httpContext.Session["CompanyRoleID"];
 
-            string controller =
-                httpContext.Request.RequestContext.RouteData.Values["controller"].ToString();
+            string controller = httpContext.Request.RequestContext.RouteData.Values["controller"].ToString();
 
-            string action =
-                httpContext.Request.RequestContext.RouteData.Values["action"].ToString();
+            string action = httpContext.Request.RequestContext.RouteData.Values["action"].ToString();
 
             using (InventoryDBContext db = new InventoryDBContext())
             {
                 bool hasPermission =
                     (from rp in db.RoleMenuPermissions
-                     join m in db.Menus
+                     join m in db.MenusMasters
                      on rp.MenuId equals m.MenuId
-                     where rp.RoleId == roleId
-                     && rp.IsAllowed
+                     where rp.CompanyRoleId == CompanyRoleID
+                     && rp.IsActive
                      && m.ControllerName == controller
                      && m.ActionName == action
                      select rp).Any();
@@ -39,8 +37,7 @@ namespace InventoryManagementSystem.Filters
 
         protected override void HandleUnauthorizedRequest(AuthorizationContext filterContext)
         {
-            filterContext.Result =
-                new RedirectToRouteResult(
+            filterContext.Result = new RedirectToRouteResult(
                     new System.Web.Routing.RouteValueDictionary
                     {
                         { "controller","Home"},

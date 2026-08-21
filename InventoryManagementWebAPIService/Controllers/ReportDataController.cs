@@ -29,8 +29,8 @@ namespace InventoryManagementWebAPIService.Controllers
                             ProductName = p.ProductName,
                             CategoryName = c.CategoryName,
                             CurrentStock = (int) p.CurrentStock,
-                            PurchasePrice = p.PurchasePrice,
-                            SalePrice = p.SalePrice
+                            PurchasePrice = p.PurchasePrice ?? 0m,
+                            SalePrice = p.SalePrice ?? 0m
                         }).ToList();
 
             return Ok(data);
@@ -51,7 +51,7 @@ namespace InventoryManagementWebAPIService.Controllers
                             InvoiceNo = p.InvoiceNo,
                             SupplierName = s.SupplierName,
                             PurchaseDate = p.PurchaseDate,
-                            GrandTotal = p.GrandTotal
+                            GrandTotal = p.GrandTotal ?? 0m
                         };
 
             if (fromDate != null)

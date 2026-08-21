@@ -10,7 +10,7 @@ using System.Web.Security;
 
 namespace InventoryManagementSystem.Controllers
 {
-    public class AccountController : BaseController
+    public class AccountController : Controller // BaseController
     {
         InventoryDBContext db = new InventoryDBContext();
         // GET: Account
@@ -73,9 +73,10 @@ namespace InventoryManagementSystem.Controllers
 
                         Session["UserId"] = user.UserId;
                         Session["UserName"] = user.UserName;
-                        Session["RoleID"] = user.RoleId;
+                        //Session["RoleID"] = user.RoleId;
+                        Session["CompanyRoleID"] = user.CompanyRoleId;
                         Session["FullName"] = user.FullName;
-                        Session["RoleId"] = user.RoleId;
+      
 
                         return RedirectToAction(
                             "Index",
@@ -154,7 +155,8 @@ namespace InventoryManagementSystem.Controllers
                     model.Password = PasswordHelper.HashPassword(model.Password);
                     model.UserId = Guid.NewGuid();
                     model.UserName = "IMS" + model.UserId.ToString("N").Substring(0, 8).ToUpper();
-                    model.RoleId = model.RoleId;  //  1; //  "User";
+                    //model.RoleId = model.RoleId;  //  1; //  "User";
+                    model.CompanyRoleId = model.CompanyRoleId;  //  1; //  "User";
                     model.CreatedBy = null;
                     model.LastPasswordChangedDate = DateTime.Now;
                     //model.IsLockedOut = false;
@@ -162,7 +164,8 @@ namespace InventoryManagementSystem.Controllers
                     //model.UserName = GenerateUserName();
                     model.CreatedDate = DateTime.Now;
 
-                    model.CompanyId = CurrentCompanyId;
+                    //model.CompanyId = CurrentCompanyId;
+                    model.CompanyId = model.CompanyId;
 
                     db.Users.Add(model);
 
@@ -224,7 +227,8 @@ namespace InventoryManagementSystem.Controllers
 
             try
             {
-                var existUser = db.Users.FirstOrDefault(x => x.Email == model.Email && x.CompanyId == CurrentCompanyId);
+                //var existUser = db.Users.FirstOrDefault(x => x.Email == model.Email && x.CompanyId == CurrentCompanyId);
+                var existUser = db.Users.FirstOrDefault(x => x.Email == model.Email && x.CompanyId == model.CompanyId);
                 if (existUser != null)
                 {
                     PasswordHistory pass = new PasswordHistory();
@@ -234,7 +238,8 @@ namespace InventoryManagementSystem.Controllers
                     pass.Password = originalPassword;
                     pass.LastPasswordChangeDate = DateTime.Now;
                     pass.PasswordType = passwordType;
-                    pass.CompanyId = CurrentCompanyId;
+                    //pass.CompanyId = CurrentCompanyId;
+                    pass.CompanyId = model.CompanyId;
                     pass.CreatedBy = existUser.UserId;
                     pass.CreatedDate = DateTime.Now;
 
@@ -334,7 +339,8 @@ namespace InventoryManagementSystem.Controllers
 
             otpData.CreatedDate = DateTime.Now;
             otpData.CreatedBy = model.UserId;
-            otpData.CompanyId = CurrentCompanyId;
+            //otpData.CompanyId = CurrentCompanyId;
+            otpData.CompanyId = model.CompanyId;
 
             db.OTPCodes.Add(otpData);
 
