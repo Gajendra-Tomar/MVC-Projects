@@ -29,6 +29,7 @@ namespace InventoryManagementSystem.Models
 
         [Required]
         public bool IsVerified { get; set; }
+        public bool IsEmailOtpSend { get; set; }
 
         [Required]
         public Guid CompanyId { get; set; }

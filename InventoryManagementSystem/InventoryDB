@@ -631,12 +631,12 @@ INSERT INTO Users
 VALUES
 (
     'admin',
-    'admin123',
+    'Admin@123',
     'System Admin',
      1 , -- 'Admin',
     'admin123@gmail.com',
     '9023579856',
-    'CompanyId  dalni he yha'
+    'DD5225E8-E47B-408D-B927-DD45815DD73C',
     GETDATE()
 );
 ----------------------------END-------------------------
@@ -646,21 +646,14 @@ VALUES
 CREATE TABLE OTPCode
 (
     OTPId INT IDENTITY(1,1) PRIMARY KEY,
-
     UserId UNIQUEIDENTIFIER NOT NULL,
-
-    --Email VARCHAR(100) NULL,
-
-    --MobileNo VARCHAR(20) NULL,
-
+    Email VARCHAR(100) NULL,
+    MobileNo VARCHAR(20) NULL,
     OTP VARCHAR(10) NOT NULL,
-
     OTPType VARCHAR(30) NOT NULL,
-
     ExpiryDate DATETIME NOT NULL,
-
     IsVerified BIT DEFAULT 0,
-
+    IsEmailOtpSend BIT DEFAULT 0,
     CompanyId UNIQUEIDENTIFIER NOT NULL,
     CreatedDate DATETIME NOT NULL DEFAULT(GETDATE()),
     CreatedBy UNIQUEIDENTIFIER NULL,
@@ -697,58 +690,60 @@ CREATE TABLE PasswordHistory
 CREATE TABLE AuditLog
 (
     AuditId INT IDENTITY(1,1) PRIMARY KEY,
-
     CompanyId UNIQUEIDENTIFIER NULL,
-
     UserId UNIQUEIDENTIFIER NULL,
-
     UserName NVARCHAR(100),
-
     ModuleName NVARCHAR(100),
-
     ActionName NVARCHAR(100),
-
     RecordId NVARCHAR(100),
-
     OldValue NVARCHAR(MAX),
-
     NewValue NVARCHAR(MAX),
-
     IPAddress NVARCHAR(100),
-
     BrowserName NVARCHAR(300),
-
     CreatedDate DATETIME NOT NULL DEFAULT(GETDATE())
 )
 
 CREATE TABLE ErrorLog
 (
     ErrorId INT IDENTITY(1,1) PRIMARY KEY,
-
     CompanyId UNIQUEIDENTIFIER NULL,
-
     UserId UNIQUEIDENTIFIER NULL,
-
     UserName NVARCHAR(100) NULL,
-
     ControllerName NVARCHAR(100) NULL,
-
     ActionName NVARCHAR(100) NULL,
-
     HttpMethod NVARCHAR(20) NULL,
-
     Url NVARCHAR(500) NULL,
-
     ErrorMessage NVARCHAR(MAX) NULL,
-
     StackTrace NVARCHAR(MAX) NULL,
-
     InnerException NVARCHAR(MAX) NULL,
-
     IPAddress NVARCHAR(100) NULL,
-
     BrowserName NVARCHAR(300) NULL,
-
     CreatedDate DATETIME NOT NULL DEFAULT(GETDATE())
 );
 
+
+
+
+-------------------Below Select Query of All Tables-----------------
+
+Select *from Company Nolock 
+Select *from RolesMaster Nolock 
+Select *from CompanyRolesMapping Nolock 
+Select *from MenusMaster Nolock 
+Select *from RoleMenuPermission Nolock 
+Select *from Categories Nolock 
+Select *from Products Nolock 
+Select *from Suppliers Nolock 
+Select *from Customers Nolock 
+Select *from Purchases Nolock 
+Select *from PurchaseDetails Nolock 
+Select *from Sales Nolock 
+Select *from SalesDetails Nolock 
+Select *from Users Nolock 
+Select *from OTPCode Nolock 
+Select *from PasswordHistory Nolock 
+Select *from AuditLog Nolock 
+Select *from ErrorLog Nolock 
+
+
+-------------------------------END----------------------------------
