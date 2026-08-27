@@ -193,9 +193,9 @@ function ValidateUser() {
 
 
 function LoadRoles() {
-
+    var urls = '/Role/GetRoles';
     $.ajax({
-        url: '@Url.Action("GetRoles", "Role")',
+        url: urls,
         type: 'GET',
         dataType: 'json',
 
