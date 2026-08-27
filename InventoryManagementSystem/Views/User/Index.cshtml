@@ -1,4 +1,4 @@
-﻿@model IEnumerable<InventoryManagementSystem.Models.User>
+﻿@model IEnumerable<InventoryManagementSystem.Models.ViewModels.UserListVM>
 
 @{
     ViewBag.Title = "User List";
@@ -8,192 +8,151 @@
 
 <div class="container-fluid">
 
+    <div class="d-flex justify-content-between align-items-center mb-3">
 
-    <div class="card shadow">
+        <h3>User List</h3>
 
-
-        <div class="card-header bg-primary text-white d-flex justify-content-between">
-
-
-            <h4>
-                User List
-            </h4>
-
-
-            @*<a href="@Url.Action("Create","User")"
-           class="btn btn-light">
-
-            Add User
-
-        </a>*@
-           
-
-        </div>
-
-
-
-        <div class="card-body">
-
-            <button class="btn btn-primary" onclick="OpenAddUser()">
-                Add User
-            </button>
-
-            @*<button class="btn btn-success mb-3"
-                    onclick="ClearUser()"
-                    data-bs-toggle="modal"
-                    data-bs-target="#UserModal">
-
-                Add User
-
-            </button>*@
-
-            <table class="table table-bordered table-striped">
-
-                <thead class="table-dark">
-
-                    <tr>
-
-                        <th>User Name</th>
-
-                        <th>Full Name</th>
-
-                        <th>Role</th>
-
-                        <th>Status</th>
-
-                        <th>Action</th>
-
-                    </tr>
-
-                </thead>
-
-
-                <tbody>
-
-
-                    @foreach (var item in Model)
-                    {
-
-                        <tr>
-
-                            <td>
-                                @item.UserName
-                            </td>
-
-                            <td>
-                                @item.FullName
-                            </td>
-
-                            <td>
-                                @item.CompanyRoleId
-                            </td>
-
-                            <td>
-
-                                @if (item.IsActive)
-                                {
-                                    <span class="badge bg-success">
-                                        Active
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-danger">
-                                        Inactive
-                                    </span>
-                                }
-
-                            </td>
-
-                            <td>
-                                @*<a href="@Url.Action("Edit","User", new { id=item.UserId })" class="btn btn-primary btn-sm"> Edit </a>*@
-
-                                @*<a href="javascript:void(0)" onclick="DeleteUser(@item.UserId)" class="btn btn-danger btn-sm"> Delete </a>*@
-
-                                <button class="btn btn-warning btn-sm" onclick="EditUser('@item.UserId')">
-                                    Edit
-                                </button>
-
-                                <button class="btn btn-danger btn-sm" onclick="DeleteUser('@item.UserId')">
-                                    Delete
-                                </button>
-
-                            </td>
-
-                        </tr>
-
-                    }
-
-                </tbody>
-
-            </table>
-
-
-            <div class="modal fade" id="userModal">
-                <div class="modal-dialog modal-lg">
-                    <div class="modal-content">
-
-                        <div class="modal-header bg-primary text-white">
-                            <h5 id="modalTitle">Add User</h5>
-                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                        </div>
-
-                        <div class="modal-body">
-
-                            <input type="hidden" id="UserId" />
-
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label>Full Name</label>
-                                    <input type="text" id="FullName" class="form-control" />
-                                </div>
-
-                                <div class="col-md-6 mb-3">
-                                    <label>Email</label>
-                                    <input type="email" id="Email" class="form-control" />
-                                </div>
-
-                                <div class="col-md-6 mb-3">
-                                    <label>Mobile</label>
-                                    <input type="text" id="MobileNo" class="form-control" />
-                                </div>
-
-                                <div class="col-md-6 mb-3">
-                                    <label>Role</label>
-                                    <select id="CompanyRoleId" class="form-select">
-                                        <option value="">Select Role</option>
-                                    </select>
-                                </div>
-
-                                <div class="col-md-12">
-                                    <div class="form-check">
-                                        <input type="checkbox" id="IsActive" class="form-check-input" checked />
-                                        <label class="form-check-label">Active</label>
-                                    </div>
-                                </div>
-                            </div>
-
-                        </div>
-
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                            <button type="button" class="btn btn-success" onclick="SaveUser()">Save</button>
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-
-
-        </div>
-
+        <a href="@Url.Action("Add", "User")"
+           class="btn btn-primary">
+            <i class="fa fa-plus"></i> Add User
+        </a>
 
     </div>
 
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover">
+
+                    <thead class="table-dark">
+
+                        <tr>
+                            <th>#</th>
+                            <th>User Name</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Mobile</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Email Verified</th>
+                            <th>Last Login</th>
+                            <th>Created Date</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @{
+                            int srNo = 1;
+                        }
+
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <td>@srNo</td>
+
+                                <td>
+                                    @item.UserName
+                                </td>
+
+                                <td>
+                                    @item.FullName
+                                </td>
+
+                                <td>
+                                    @item.Email
+                                </td>
+
+                                <td>
+                                    @item.MobileNo
+                                </td>
+
+                                <td>
+                                    @item.RoleName
+                                </td>
+
+                                <td>
+
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge bg-success">
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">
+                                            Inactive
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    @if (item.EmailVerified)
+                                    {
+                                        <span class="badge bg-success">
+                                            Verified
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            Not Verified
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td>
+                                    @(item.LastLoginDate.HasValue
+                                        ? item.LastLoginDate.Value.ToString("dd-MM-yyyy HH:mm")
+                                        : "-")
+                                </td>
+
+                                <td>
+                                    @item.CreatedDate.ToString("dd-MM-yyyy")
+                                </td>
+
+                                <td>
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-primary"
+                                            onclick="EditUser('@item.UserId')">
+                                        <i class="fa fa-edit"></i>
+                                    </button>
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-danger"
+                                            onclick="DeleteUser('@item.UserId')">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+
+                                </td>
+
+                            </tr>
+
+                            srNo++;
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
 
 </div>
 
 
-
 <script src="~/Scripts/InventoryManagementJS/users.js"></script>
-

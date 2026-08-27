@@ -224,6 +224,7 @@
     <Compile Include="Models\ViewModels\SalesReportVM.cs" />
     <Compile Include="Models\ViewModels\SalesVM.cs" />
     <Compile Include="Models\ViewModels\StockReportVM.cs" />
+    <Compile Include="Models\ViewModels\UserListVM.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

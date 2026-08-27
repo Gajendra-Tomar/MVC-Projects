@@ -11,6 +11,7 @@ using System.Web.Mvc;
 using System.Data.Entity;
 using System.Web.Security;
 using InventoryManagementSystem.Filters;
+using InventoryManagementSystem.Models.ViewModels;
 
 namespace InventoryManagementSystem.Controllers
 {
@@ -34,11 +35,45 @@ namespace InventoryManagementSystem.Controllers
             //    return RedirectToAction("Login", "Account");
             //}
 
-            var data = db.Users.Where(x => x.CompanyId == CurrentCompanyId).Include("CompanyRole").OrderByDescending(x => x.CreatedDate).ToList();
+            var data = (from u in db.Users
+                join crm in db.CompanyRolesMappings
+                    on u.CompanyRoleId equals crm.CompanyRoleId
+                join r in db.RolesMasters
+                    on crm.RoleId equals r.RoleId
+
+                where u.CompanyId == CurrentCompanyId && crm.IsActive && r.IsActive // && u.IsActive
+
+                        select new UserListVM
+                {
+                    UserId = u.UserId,
+
+                    UserName = u.UserName,
+
+                    FullName = u.FullName,
+
+                    Email = u.Email,
+
+                    MobileNo = u.MobileNo,
+
+                    CompanyRoleId = u.CompanyRoleId,
+
+                    RoleId = r.RoleId,
+
+                    RoleName = r.RoleName,
+
+                    IsLockedOut = u.IsLockedOut,
+
+                    EmailVerified = u.EmailVerified,
+
+                    IsActive = u.IsActive,
+
+                    LastLoginDate = u.LastLoginDate,
+
+                    CreatedDate = u.CreatedDate
+                }).OrderByDescending(x => x.CreatedDate).ToList();
 
             return View(data);
         }
-
 
 
         [HttpPost]
