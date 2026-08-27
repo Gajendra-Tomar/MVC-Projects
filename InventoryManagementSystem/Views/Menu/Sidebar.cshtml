@@ -1,19 +1,39 @@
-﻿@*@model IEnumerable<InventoryManagementSystem.Models.MenusMaster>*@
-@model IEnumerable<InventoryManagementSystem.Models.ViewModels.MenuPermissionVM>
+﻿@model IEnumerable<InventoryManagementSystem.Models.ViewModels.MenuPermissionVM>
 
-<ul class="navbar-nav">
+<div class="sidebar-header">
+
+    <h4>
+        <img src="~/Content/Images/InventoryManagement.png"
+             width="35"
+             height="35" />
+
+        Inventory
+    </h4>
+
+    <small>
+        Management System
+    </small>
+
+</div>
+
+<hr />
+
+<ul class="sidebar-menu">
 
     @foreach (var item in Model)
     {
         <li class="nav-item">
 
-            <a href="/@item.ControllerName/@item.ActionName"
+            <a href="@Url.Action(item.ActionName, item.ControllerName)"
                class="nav-link menu-link">
 
                 <img src="~/Content/Images/@item.MenuIcon"
-                     class="sidebar-icon" />
+                     class="sidebar-icon"
+                     alt="@item.MenuName" />
 
-                <span>@item.MenuName</span>
+                <span>
+                    @item.MenuName
+                </span>
 
             </a>
 

@@ -1,6 +1,6 @@
 ﻿using InventoryManagementSystem.DAL;
-using InventoryManagementSystem.Models;
 using InventoryManagementSystem.Models.ViewModels;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -13,10 +13,12 @@ namespace InventoryManagementSystem.Helpers
             using (InventoryDBContext db = new InventoryDBContext())
             {
                 return db.RoleMenuPermissions
-                    .Where(x => x.CompanyRoleId == companyRoleId
-                             && x.CanView
-                             && x.IsActive
-                             && x.Menu.IsActive)
+                    .Where(x =>
+                        x.CompanyRoleId == companyRoleId &&
+                        x.IsActive &&
+                        x.CanView &&
+                        x.Menu.IsActive
+                    )
                     .Select(x => new MenuPermissionVM
                     {
                         MenuId = x.Menu.MenuId,
