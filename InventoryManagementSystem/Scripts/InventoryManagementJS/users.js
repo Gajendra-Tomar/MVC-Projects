@@ -194,22 +194,41 @@ function ValidateUser() {
 
 function LoadRoles() {
 
-    $.get("/Role/GetRoles", function (response) {
+    $.ajax({
+        url: '@Url.Action("GetRoles", "Role")',
+        type: 'GET',
+        dataType: 'json',
 
-        $("#RoleId").empty();
+        success: function (response) {
 
-        $("#RoleId").append('<option value="">Select Role</option>');
+            console.log("Roles Response:", response);
 
-        $.each(response, function (i, item) {
+            $("#CompanyRoleId").empty();
 
-            $("#RoleId").append(
-                '<option value="' + item.RoleId + '">' + item.RoleName + '</option>'
+            $("#CompanyRoleId").append(
+                '<option value="">Select Role</option>'
             );
 
-        });
+            $.each(response, function (i, item) {
+
+                $("#CompanyRoleId").append(
+                    '<option value="' + item.CompanyRoleId + '">' +
+                    item.RoleName +
+                    '</option>'
+                );
+
+            });
+        },
+
+        error: function (xhr, status, error) {
+
+            console.log("Status:", xhr.status);
+            console.log("Response:", xhr.responseText);
+            console.log("Error:", error);
+
+        }
     });
 }
-
 
 function OpenAddUser() {
 
@@ -219,7 +238,7 @@ function OpenAddUser() {
     $("#FullName").val("");
     $("#Email").val("");
     $("#MobileNo").val("");
-    $("#RoleId").val("");
+    $("#CompanyRoleId").val("");
     $("#IsActive").prop("checked", true);
 
     LoadRoles();

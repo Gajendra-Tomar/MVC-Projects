@@ -41,7 +41,8 @@ namespace InventoryManagementSystem.Models
 
         public virtual Company Company { get; set; }
 
-        public virtual RolesMaster Role { get; set; }
+        [ForeignKey("RoleId")]
+        public virtual RolesMaster RolesMaster { get; set; }
 
         public virtual ICollection<RoleMenuPermission> RoleMenuPermissions { get; set; }
 

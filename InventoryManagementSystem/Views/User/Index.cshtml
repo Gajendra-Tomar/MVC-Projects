@@ -34,11 +34,8 @@
 
         <div class="card-body">
 
-            <button class="btn btn-primary"
-                    onclick="OpenAddUser()">
-
+            <button class="btn btn-primary" onclick="OpenAddUser()">
                 Add User
-
             </button>
 
             @*<button class="btn btn-success mb-3"
@@ -51,7 +48,6 @@
             </button>*@
 
             <table class="table table-bordered table-striped">
-
 
                 <thead class="table-dark">
 
@@ -80,21 +76,17 @@
 
                         <tr>
 
-
                             <td>
                                 @item.UserName
                             </td>
-
 
                             <td>
                                 @item.FullName
                             </td>
 
-
                             <td>
-                                @item.RoleId
+                                @item.CompanyRoleId
                             </td>
-
 
                             <td>
 
@@ -113,13 +105,10 @@
 
                             </td>
 
-
-
                             <td>
                                 @*<a href="@Url.Action("Edit","User", new { id=item.UserId })" class="btn btn-primary btn-sm"> Edit </a>*@
 
                                 @*<a href="javascript:void(0)" onclick="DeleteUser(@item.UserId)" class="btn btn-danger btn-sm"> Delete </a>*@
-
 
                                 <button class="btn btn-warning btn-sm" onclick="EditUser('@item.UserId')">
                                     Edit
@@ -131,14 +120,11 @@
 
                             </td>
 
-
                         </tr>
 
                     }
 
-
                 </tbody>
-
 
             </table>
 
@@ -174,7 +160,7 @@
 
                                 <div class="col-md-6 mb-3">
                                     <label>Role</label>
-                                    <select id="RoleId" class="form-select">
+                                    <select id="CompanyRoleId" class="form-select">
                                         <option value="">Select Role</option>
                                     </select>
                                 </div>
