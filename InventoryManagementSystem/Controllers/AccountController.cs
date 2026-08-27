@@ -42,12 +42,12 @@ namespace InventoryManagementSystem.Controllers
 
                         return View(model);
                     }
-                    else if (!user.EmailVerified)
-                    {
-                        ViewBag.Error = "Please verify your email.";
+                    //else if (!user.EmailVerified)
+                    //{
+                    //    ViewBag.Error = "Please verify your email.";
 
-                        return View(model);
-                    }
+                    //    return View(model);
+                    //}
 
                     bool passwordValid = PasswordHelper.VerifyPassword(model.Password, user.Password);
 

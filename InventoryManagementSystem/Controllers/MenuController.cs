@@ -15,7 +15,8 @@ namespace InventoryManagementSystem.Controllers
 
             var menus = MenuHelper.GetMenus(CompanyRoleID);
 
-            return PartialView("_Sidebar", menus);
+            //return PartialView("_Sidebar", menus);
+            return PartialView("Sidebar", menus);
         }
     }
 }
