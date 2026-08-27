@@ -25,17 +25,16 @@ namespace InventoryManagementSystem.Controllers
         [Route("")]
         public ActionResult Index()
         {
-            var ticket = FormsAuthentication.Decrypt(HttpContext.Request.Cookies[FormsAuthentication.FormsCookieName].Value);
+            //var ticket = FormsAuthentication.Decrypt(HttpContext.Request.Cookies[FormsAuthentication.FormsCookieName].Value);
 
+            //string userId = Convert.ToString(ticket.UserData);
 
-            string userId = Convert.ToString(ticket.UserData);
+            //if (HttpContext.User.Identity.Name == null)
+            //{
+            //    return RedirectToAction("Login", "Account");
+            //}
 
-            if (HttpContext.User.Identity.Name == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
-
-            var data = db.Users.Where(x => x.CompanyId == CurrentCompanyId).Include("Role").OrderByDescending(x => x.CreatedDate).ToList();
+            var data = db.Users.Where(x => x.CompanyId == CurrentCompanyId).Include("CompanyRole").OrderByDescending(x => x.CreatedDate).ToList();
 
             return View(data);
         }
@@ -47,6 +46,17 @@ namespace InventoryManagementSystem.Controllers
         {
             try
             {
+                var roleExists = db.CompanyRolesMappings.Any(x => x.CompanyRoleId == model.CompanyRoleId && x.CompanyId == CurrentCompanyId && x.IsActive);
+
+                if (!roleExists)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Invalid role selected."
+                    });
+                }
+
                 using (HttpClient client = new HttpClient())
                 {
                     model.CompanyId = CurrentCompanyId;
@@ -105,7 +115,7 @@ namespace InventoryManagementSystem.Controllers
         {
             try
             {
-                var user = db.Users.Include("Role").FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.UserId == id);
+                var user = db.Users.Include("CompanyRole").FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.UserId == id);
                 if (user == null)
                 {
                     return Json(new
@@ -148,10 +158,10 @@ namespace InventoryManagementSystem.Controllers
 
         //}
 
-
+        [HttpPost]
         public JsonResult Delete(Guid id)
         {
-            var user = db.Users.FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.UserId == id);
+            var user = db.Users.FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.UserId == id && x.IsActive);
 
             if (user == null)
             {

@@ -84,3 +84,4 @@ namespace InventoryManagementSystem.Models
         }
     }
 }
+
