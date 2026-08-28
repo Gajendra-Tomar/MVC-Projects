@@ -15,13 +15,9 @@
                 User List
             </h4>
 
-            <button type="button"
-                    class="btn btn-light"
-                    onclick="OpenAddUser()">
-
+            <button type="button" class="btn btn-light" onclick="OpenAddUser()">
                 <i class="fa fa-plus"></i>
                 Add User
-
             </button>
 
         </div>
@@ -132,9 +128,7 @@
 
                                 <td>
 
-                                    @(item.LastLoginDate.HasValue
-                                        ? item.LastLoginDate.Value.ToString("dd-MM-yyyy HH:mm")
-                                        : "-")
+                                    @(item.LastLoginDate.HasValue ? item.LastLoginDate.Value.ToString("dd-MM-yyyy HH:mm") : "-")
 
                                 </td>
 
@@ -144,20 +138,12 @@
 
                                 <td>
 
-                                    <button type="button"
-                                            class="btn btn-warning btn-sm"
-                                            onclick="EditUser('@item.UserId')">
-
+                                    <button type="button" class="btn btn-warning btn-sm" onclick="EditUser('@item.UserId')">
                                         <i class="fa fa-edit"></i>
-
                                     </button>
 
-                                    <button type="button"
-                                            class="btn btn-danger btn-sm"
-                                            onclick="DeleteUser('@item.UserId')">
-
+                                    <button type="button" class="btn btn-danger btn-sm" onclick="DeleteUser('@item.UserId')">
                                         <i class="fa fa-trash"></i>
-
                                     </button>
 
                                 </td>
@@ -188,20 +174,13 @@
                                 Add User
                             </h5>
 
-                            <button type="button"
-                                    class="btn-close btn-close-white"
-                                    data-bs-dismiss="modal">
-                            </button>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"> </button>
 
                         </div>
 
-
                         <div class="modal-body">
 
-                            <input type="hidden"
-                                   id="UserId"
-                                   value="" />
-
+                            <input type="hidden" id="UserId" value="" />
 
                             <div class="row">
 
@@ -214,13 +193,19 @@
                                         User Name
                                     </label>
 
-                                    <input type="text"
-                                           id="UserName"
-                                           class="form-control"
-                                           placeholder="Enter user name" />
+                                    <input type="text" id="UserName" class="form-control" placeholder="Enter user name" />
 
                                 </div>
 
+                                <div class="col-md-6 mb-3">
+                                    <label>User Name</label>
+
+                                    <input type="text" id="UserName" class="form-control" maxlength="100" autocomplete="off" placeholder="Enter username" />
+
+                                    <small class="text-muted">
+                                        Only letters, numbers and underscore (_) are allowed.
+                                    </small>
+                                </div>
 
                                 <!-- Full Name -->
 
@@ -230,10 +215,7 @@
                                         Full Name
                                     </label>
 
-                                    <input type="text"
-                                           id="FullName"
-                                           class="form-control"
-                                           placeholder="Enter full name" />
+                                    <input type="text" id="FullName" class="form-control" placeholder="Enter full name" />
 
                                 </div>
 
@@ -242,14 +224,8 @@
 
                                 <div class="col-md-6 mb-3">
 
-                                    <label class="form-label">
-                                        Email
-                                    </label>
-
-                                    <input type="email"
-                                           id="Email"
-                                           class="form-control"
-                                           placeholder="Enter email" />
+                                    <label class="form-label">Email</label>
+                                    <input type="email" id="Email" class="form-control" placeholder="Enter email" />
 
                                 </div>
 
@@ -258,14 +234,8 @@
 
                                 <div class="col-md-6 mb-3">
 
-                                    <label class="form-label">
-                                        Mobile
-                                    </label>
-
-                                    <input type="text"
-                                           id="MobileNo"
-                                           class="form-control"
-                                           placeholder="Enter mobile number" />
+                                    <label class="form-label">Mobile</label>
+                                    <input type="number" maxlength="10" id="MobileNo" class="form-control" placeholder="Enter mobile number" />
 
                                 </div>
 
@@ -274,17 +244,10 @@
 
                                 <div class="col-md-6 mb-3">
 
-                                    <label class="form-label">
-                                        Role
-                                    </label>
+                                    <label class="form-label">Role</label>
 
-                                    <select id="CompanyRoleId"
-                                            class="form-select">
-
-                                        <option value="">
-                                            Select Role
-                                        </option>
-
+                                    <select id="CompanyRoleId" class="form-select">
+                                        <option value=""> Select Role </option>
                                     </select>
 
                                 </div>
@@ -300,10 +263,7 @@
 
                                     <div class="form-check mt-2">
 
-                                        <input type="checkbox"
-                                               id="IsActive"
-                                               class="form-check-input"
-                                               checked />
+                                        <input type="checkbox" id="IsActive" class="form-check-input" checked />
 
                                         <label class="form-check-label">
                                             Active
@@ -321,22 +281,14 @@
 
                         <div class="modal-footer">
 
-                            <button type="button"
-                                    class="btn btn-secondary"
-                                    data-bs-dismiss="modal">
-
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                                 Close
-
                             </button>
 
 
-                            <button type="button"
-                                    class="btn btn-success"
-                                    onclick="SaveUser()">
-
+                            <button type="button" class="btn btn-success" onclick="SaveUser()">
                                 <i class="fa fa-save"></i>
                                 Save
-
                             </button>
 
                         </div>
@@ -358,3 +310,22 @@
 
 
 <script src="~/Scripts/InventoryManagementJS/users.js"></script>
+
+
+<script type="text/javascript">
+
+    $(document).on("input", "#UserName", function () {
+
+        var value = $(this).val();
+
+        // Convert to lowercase
+        value = value.toLowerCase();
+
+        // Remove spaces and special characters
+        // Allowed: a-z, 0-9, _
+        value = value.replace(/[^a-z0-9_]/g, "");
+
+        $(this).val(value);
+    });
+
+</script>

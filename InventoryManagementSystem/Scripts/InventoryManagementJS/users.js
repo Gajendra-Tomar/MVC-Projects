@@ -214,6 +214,26 @@ function SaveUser() {
 
     };
 
+
+    var userName = $("#UserName").val().trim();
+
+    if (userName === "") {
+        Swal.fire("Validation", "Please enter User Name.", "warning");
+        $("#UserName").focus();
+        return;
+    }
+
+    if (!/^[a-z0-9_]+$/.test(userName)) {
+        Swal.fire(
+            "Validation",
+            "User Name can contain only letters, numbers and underscore (_).",
+            "warning"
+        );
+
+        $("#UserName").focus();
+        return;
+    }
+
     if (model.FullName == "") {
         Swal.fire("Required", "Please enter Full Name", "warning");
         return;

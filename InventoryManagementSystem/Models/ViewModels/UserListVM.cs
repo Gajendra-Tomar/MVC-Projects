@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace InventoryManagementSystem.Models.ViewModels
 {
@@ -6,6 +7,9 @@ namespace InventoryManagementSystem.Models.ViewModels
     {
         public Guid UserId { get; set; }
 
+        [Required]
+        [StringLength(100)]
+        [RegularExpression(@"^[a-zA-Z0-9_]+$", ErrorMessage = "User Name can contain only letters, numbers and underscore (_).")]
         public string UserName { get; set; }
 
         public string FullName { get; set; }
