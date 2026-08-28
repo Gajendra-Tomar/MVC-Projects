@@ -8,29 +8,38 @@
 
 
 function EditUser(id) {
-
     LoadRoles();
+    var urls = '/User/Edit?id=' + id ;
+    $.ajax({
+        url: urls,
+        type: 'GET',
+        dataType: 'json',
 
-    $.get("/User/Edit", { id: id }, function (response) {
+        success: function (response) {
+            if (response.success) {
+                var data = response.data;
+                $("#modalTitle").text("Edit User");
 
-        if (response.success) {
+                $("#UserId").val(data.UserId);
+                $("#FullName").val(data.FullName);
+                $("#Email").val(data.Email);
+                $("#MobileNo").val(data.MobileNo);
 
-            var data = response.data;
+                setTimeout(function () {
+                    $("#RoleId").val(data.RoleId);
+                }, 200);
 
-            $("#modalTitle").text("Edit User");
+                $("#IsActive").prop("checked", data.IsActive);
+                $("#userModal").modal("show");
+            }
+        },
 
-            $("#UserId").val(data.UserId);
-            $("#FullName").val(data.FullName);
-            $("#Email").val(data.Email);
-            $("#MobileNo").val(data.MobileNo);
+        error: function (xhr, status, error) {
 
-            setTimeout(function () {
-                $("#RoleId").val(data.RoleId);
-            }, 200);
+            console.log("Status:", xhr.status);
+            console.log("Response:", xhr.responseText);
+            console.log("Error:", error);
 
-            $("#IsActive").prop("checked", data.IsActive);
-
-            $("#userModal").modal("show");
         }
     });
 }
