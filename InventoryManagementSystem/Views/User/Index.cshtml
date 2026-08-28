@@ -5,42 +5,59 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-
 <div class="container-fluid">
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="card shadow">
 
-        <h3>User List</h3>
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
 
-        <a href="@Url.Action("Add", "User")"
-           class="btn btn-primary">
-            <i class="fa fa-plus"></i> Add User
-        </a>
+            <h4 class="mb-0">
+                User List
+            </h4>
 
-    </div>
+            <button type="button"
+                    class="btn btn-light"
+                    onclick="OpenAddUser()">
 
-    <div class="card shadow-sm">
+                <i class="fa fa-plus"></i>
+                Add User
+
+            </button>
+
+        </div>
 
         <div class="card-body">
 
             <div class="table-responsive">
 
-                <table class="table table-bordered table-hover">
+                <table class="table table-bordered table-striped table-hover">
 
                     <thead class="table-dark">
 
                         <tr>
+
                             <th>#</th>
+
                             <th>User Name</th>
+
                             <th>Full Name</th>
+
                             <th>Email</th>
+
                             <th>Mobile</th>
+
                             <th>Role</th>
+
                             <th>Status</th>
+
                             <th>Email Verified</th>
+
                             <th>Last Login</th>
+
                             <th>Created Date</th>
+
                             <th>Action</th>
+
                         </tr>
 
                     </thead>
@@ -55,7 +72,9 @@
                         {
                             <tr>
 
-                                <td>@srNo</td>
+                                <td>
+                                    @srNo
+                                </td>
 
                                 <td>
                                     @item.UserName
@@ -112,9 +131,11 @@
                                 </td>
 
                                 <td>
+
                                     @(item.LastLoginDate.HasValue
                                         ? item.LastLoginDate.Value.ToString("dd-MM-yyyy HH:mm")
                                         : "-")
+
                                 </td>
 
                                 <td>
@@ -124,15 +145,19 @@
                                 <td>
 
                                     <button type="button"
-                                            class="btn btn-sm btn-primary"
+                                            class="btn btn-warning btn-sm"
                                             onclick="EditUser('@item.UserId')">
+
                                         <i class="fa fa-edit"></i>
+
                                     </button>
 
                                     <button type="button"
-                                            class="btn btn-sm btn-danger"
+                                            class="btn btn-danger btn-sm"
                                             onclick="DeleteUser('@item.UserId')">
+
                                         <i class="fa fa-trash"></i>
+
                                     </button>
 
                                 </td>
@@ -147,6 +172,183 @@
                 </table>
 
             </div>
+
+
+            <!-- ================= USER MODAL ================= -->
+
+            <div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+
+                <div class="modal-dialog modal-lg">
+
+                    <div class="modal-content">
+
+                        <div class="modal-header bg-primary text-white">
+
+                            <h5 class="modal-title" id="modalTitle">
+                                Add User
+                            </h5>
+
+                            <button type="button"
+                                    class="btn-close btn-close-white"
+                                    data-bs-dismiss="modal">
+                            </button>
+
+                        </div>
+
+
+                        <div class="modal-body">
+
+                            <input type="hidden"
+                                   id="UserId"
+                                   value="" />
+
+
+                            <div class="row">
+
+
+                                <!-- User Name -->
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label">
+                                        User Name
+                                    </label>
+
+                                    <input type="text"
+                                           id="UserName"
+                                           class="form-control"
+                                           placeholder="Enter user name" />
+
+                                </div>
+
+
+                                <!-- Full Name -->
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label">
+                                        Full Name
+                                    </label>
+
+                                    <input type="text"
+                                           id="FullName"
+                                           class="form-control"
+                                           placeholder="Enter full name" />
+
+                                </div>
+
+
+                                <!-- Email -->
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label">
+                                        Email
+                                    </label>
+
+                                    <input type="email"
+                                           id="Email"
+                                           class="form-control"
+                                           placeholder="Enter email" />
+
+                                </div>
+
+
+                                <!-- Mobile -->
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label">
+                                        Mobile
+                                    </label>
+
+                                    <input type="text"
+                                           id="MobileNo"
+                                           class="form-control"
+                                           placeholder="Enter mobile number" />
+
+                                </div>
+
+
+                                <!-- Role -->
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label">
+                                        Role
+                                    </label>
+
+                                    <select id="CompanyRoleId"
+                                            class="form-select">
+
+                                        <option value="">
+                                            Select Role
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+
+                                <!-- Active -->
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label d-block">
+                                        Status
+                                    </label>
+
+                                    <div class="form-check mt-2">
+
+                                        <input type="checkbox"
+                                               id="IsActive"
+                                               class="form-check-input"
+                                               checked />
+
+                                        <label class="form-check-label">
+                                            Active
+                                        </label>
+
+                                    </div>
+
+                                </div>
+
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="modal-footer">
+
+                            <button type="button"
+                                    class="btn btn-secondary"
+                                    data-bs-dismiss="modal">
+
+                                Close
+
+                            </button>
+
+
+                            <button type="button"
+                                    class="btn btn-success"
+                                    onclick="SaveUser()">
+
+                                <i class="fa fa-save"></i>
+                                Save
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ================= END USER MODAL ================= -->
+
 
         </div>
 

@@ -146,12 +146,76 @@ namespace InventoryManagementSystem.Controllers
         }
 
 
+        //public JsonResult Edit(Guid id)
+        //{
+        //    try
+        //    {
+        //        var user = db.Users.Include("CompanyRole").FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.UserId == id);
+        //        if (user == null)
+        //        {
+        //            return Json(new
+        //            {
+        //                success = false,
+        //                message = "User not found."
+        //            }, JsonRequestBehavior.AllowGet);
+        //        }
+
+        //        return Json(new
+        //        {
+        //            success = true,
+        //            data = user
+        //        }, JsonRequestBehavior.AllowGet);
+        //    }
+        //    catch(Exception ex)
+        //    {
+        //        return Json(new
+        //        {
+        //            success = false,
+        //            message = ex.Message
+        //        }, JsonRequestBehavior.AllowGet);
+        //    }
+
+        //}
+
+        [HttpGet]
         public JsonResult Edit(Guid id)
         {
             try
             {
-                var user = db.Users.Include("CompanyRole").FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.UserId == id);
-                if (user == null)
+                var data = (
+                    from u in db.Users
+                    join crm in db.CompanyRolesMappings
+                        on u.CompanyRoleId equals crm.CompanyRoleId
+                    join r in db.RolesMasters
+                        on crm.RoleId equals r.RoleId
+                    where u.UserId == id
+                          && u.CompanyId == CurrentCompanyId
+                          && u.IsActive
+                          && crm.IsActive
+                          && r.IsActive
+                    select new
+                    {
+                        UserId = u.UserId,
+                        UserName = u.UserName,
+                        FullName = u.FullName,
+                        Email = u.Email,
+                        MobileNo = u.MobileNo,
+
+                        CompanyRoleId = u.CompanyRoleId,
+
+                        RoleId = r.RoleId,
+                        RoleName = r.RoleName,
+
+                        IsLockedOut = u.IsLockedOut,
+                        EmailVerified = u.EmailVerified,
+                        IsActive = u.IsActive,
+
+                        LastLoginDate = u.LastLoginDate,
+                        LastPasswordChangedDate = u.LastPasswordChangedDate
+                    }
+                ).FirstOrDefault();
+
+                if (data == null)
                 {
                     return Json(new
                     {
@@ -163,10 +227,10 @@ namespace InventoryManagementSystem.Controllers
                 return Json(new
                 {
                     success = true,
-                    data = user
+                    data = data
                 }, JsonRequestBehavior.AllowGet);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 return Json(new
                 {
@@ -174,8 +238,8 @@ namespace InventoryManagementSystem.Controllers
                     message = ex.Message
                 }, JsonRequestBehavior.AllowGet);
             }
-
         }
+
 
         //[HttpPost]
         //public ActionResult Edit(User model)
