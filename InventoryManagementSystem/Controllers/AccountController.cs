@@ -28,70 +28,91 @@ namespace InventoryManagementSystem.Controllers
         [HttpPost]
         public ActionResult Login(LoginViewModel model)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                string hashPassword = PasswordHelper.HashPassword(model.Password);
-
-                var user = db.Users.FirstOrDefault(x => x.UserName == model.UserName && x.Password == hashPassword && x.IsActive);
-
-                if (user != null)
-                {
-                    if (user.IsLockedOut)
-                    {
-                        ViewBag.Error = "Your account has been locked.";
-
-                        return View(model);
-                    }
-                    //else if (!user.EmailVerified)
-                    //{
-                    //    ViewBag.Error = "Please verify your email.";
-
-                    //    return View(model);
-                    //}
-
-                    bool passwordValid = PasswordHelper.VerifyPassword(model.Password, user.Password);
-
-                    if (passwordValid)
-                    {
-                        FormsAuthentication.SetAuthCookie(user.UserName, false);
-
-                        var ticket = new FormsAuthenticationTicket(1, user.UserName, DateTime.Now, DateTime.Now.AddHours(8), false, user.UserId.ToString());
-
-                        string encryptedTicket = FormsAuthentication.Encrypt(ticket);
-
-                        HttpCookie authCookie = new HttpCookie(FormsAuthentication.FormsCookieName, encryptedTicket);
-
-                        authCookie.HttpOnly = true;
-
-                        Response.Cookies.Add(authCookie);
-
-                        user.LastLoginDate = DateTime.Now;
-                        db.SaveChanges();
-
-                        Session["CompanyId"] = user.CompanyId;
-                        Session["CompanyName"] = user.Company.CompanyName;
-
-                        Session["UserId"] = user.UserId;
-                        Session["UserName"] = user.UserName;
-                        //Session["RoleID"] = user.RoleId;
-                        Session["CompanyRoleID"] = user.CompanyRoleId;
-                        Session["FullName"] = user.FullName;
-      
-
-                        return RedirectToAction(
-                            "Index",
-                            "Dashboard"
-                        );
-
-                    }
-
-                }
-
-                ViewBag.Error = "Invalid Username or Password";
+                return View(model);
             }
 
-            return View(model);
+            try
+            {
+                var user = db.Users.FirstOrDefault(x => x.UserName == model.UserName && x.IsActive);
+
+                if (user == null)
+                {
+                    ViewBag.Error = "Invalid Username or Password";
+                    return View(model);
+                }
+
+                if (user.IsLockedOut)
+                {
+                    ViewBag.Error = "Your account has been locked.";
+                    return View(model);
+                }
+
+                bool passwordValid = PasswordHelper.VerifyPassword(model.Password, user.Password);
+
+                if (!passwordValid)
+                {
+                    ViewBag.Error = "Invalid Username or Password";
+                    return View(model);
+                }
+
+                FormsAuthentication.SetAuthCookie(user.UserName, false);
+
+                var ticket = new FormsAuthenticationTicket(1, user.UserName, DateTime.Now, DateTime.Now.AddHours(8), false, user.UserId.ToString());
+
+                string encryptedTicket = FormsAuthentication.Encrypt(ticket);
+
+                HttpCookie authCookie = new HttpCookie(FormsAuthentication.FormsCookieName, encryptedTicket);
+
+                authCookie.HttpOnly = true;
+
+                Response.Cookies.Add(authCookie);
+
+                user.LastLoginDate = DateTime.Now;
+
+                try
+                {
+                    db.SaveChanges();
+                }
+                catch (System.Data.Entity.Validation.DbEntityValidationException ex)
+                {
+                    foreach (var entityError in ex.EntityValidationErrors)
+                    {
+                        foreach (var validationError in entityError.ValidationErrors)
+                        {
+                            System.Diagnostics.Debug.WriteLine(
+                                "Property: " +
+                                validationError.PropertyName +
+                                " | Error: " +
+                                validationError.ErrorMessage
+                            );
+                        }
+                    }
+
+                    throw;
+                }
+
+                Session["CompanyId"] = user.CompanyId;
+                Session["CompanyName"] = user.Company.CompanyName;
+
+                Session["UserId"] = user.UserId;
+                Session["UserName"] = user.UserName;
+                Session["CompanyRoleID"] = user.CompanyRoleId;
+                Session["FullName"] = user.FullName;
+
+                return RedirectToAction(
+                    "Index",
+                    "Dashboard"
+                );
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = ex.Message;
+                return View(model);
+            }
         }
+
 
         public ActionResult Register()
         {
