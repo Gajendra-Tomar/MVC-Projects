@@ -36,12 +36,11 @@ namespace InventoryManagementSystem.Controllers
             //}
 
             var data = (from u in db.Users
-                join crm in db.CompanyRolesMappings
+                    join crm in db.CompanyRolesMappings
                     on u.CompanyRoleId equals crm.CompanyRoleId
-                join r in db.RolesMasters
+                    join r in db.RolesMasters
                     on crm.RoleId equals r.RoleId
-
-                where u.CompanyId == CurrentCompanyId && crm.IsActive && r.IsActive // && u.IsActive
+                    where u.CompanyId == CurrentCompanyId && crm.IsActive && r.IsActive // && u.IsActive
 
                         select new UserListVM
                 {

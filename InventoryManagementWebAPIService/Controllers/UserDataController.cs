@@ -37,6 +37,7 @@ namespace InventoryManagementWebAPIService.Controllers
             model.CreatedDate = DateTime.Now;
             model.CreatedBy = model.CreatedBy;
             model.CompanyId = model.CompanyId;
+            model.CompanyRoleId = model.CompanyRoleId;
             model.IsActive = true;
 
             db.Users.Add(model);
@@ -50,13 +51,21 @@ namespace InventoryManagementWebAPIService.Controllers
         [Route("UpdateUser")]
         public IHttpActionResult UpdateUser(User model)
         {
-            var user = db.Users.FirstOrDefault(x => x.CompanyId == model.CompanyId && x.UserId == model.UserId);
+            var user = db.Users.FirstOrDefault(x => x.UserId == model.UserId);
 
             if (user == null)
             {
                 return NotFound();
             }
-            else if (db.Users.Any(x => x.CompanyId == model.CompanyId && x.Email == model.Email && x.UserId != model.UserId))
+            else if (db.Users.Any(x => x.UserId != model.UserId && x.UserName == model.UserName))
+            {
+                return BadRequest("User Name already exists.");
+            }
+            else if (db.Users.Any(x => x.UserId != model.UserId && x.MobileNo == model.MobileNo))
+            {
+                return BadRequest("Email already exists.");
+            }
+            else if (db.Users.Any(x => x.UserId != model.UserId && x.Email == model.Email))
             {
                 return BadRequest("Email already exists.");
             }

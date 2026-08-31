@@ -58,6 +58,9 @@ namespace InventoryManagementWebAPIService.Models
         public bool EmailVerified { get; set; }
 
         [Required]
+        public Guid CompanyId { get; set; }
+
+        [Required]
         public DateTime CreatedDate { get; set; }
 
         public Guid? CreatedBy { get; set; }
@@ -68,6 +71,11 @@ namespace InventoryManagementWebAPIService.Models
 
         [Required]
         public bool IsActive { get; set; }
+
+
+        // Company
+        [ForeignKey("CompanyId")]
+        public virtual Company Company { get; set; }
 
         // Company Role
         [ForeignKey("CompanyRoleId")]

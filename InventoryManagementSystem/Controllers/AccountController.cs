@@ -228,7 +228,8 @@ namespace InventoryManagementSystem.Controllers
             try
             {
                 //var existUser = db.Users.FirstOrDefault(x => x.Email == model.Email && x.CompanyId == CurrentCompanyId);
-                var existUser = db.Users.FirstOrDefault(x => x.Email == model.Email && x.CompanyId == model.CompanyId);
+                //var existUser = db.Users.FirstOrDefault(x => x.Email == model.Email && x.CompanyId == model.CompanyId);
+                var existUser = db.Users.FirstOrDefault(x => x.UserId == model.UserId && x.CompanyId == model.CompanyId);
                 if (existUser != null)
                 {
                     PasswordHistory pass = new PasswordHistory();
