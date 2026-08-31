@@ -187,7 +187,7 @@
 
                                 <!-- User Name -->
 
-                                <div class="col-md-6 mb-3">
+                                @*<div class="col-md-6 mb-3">
 
                                     <label class="form-label">
                                         User Name
@@ -195,12 +195,12 @@
 
                                     <input type="text" id="UserName" class="form-control" placeholder="Enter user name" />
 
-                                </div>
+                                </div>*@
 
                                 <div class="col-md-6 mb-3">
                                     <label>User Name</label>
 
-                                    <input type="text" id="UserName" class="form-control" maxlength="100" autocomplete="off" placeholder="Enter username" />
+                                    <input type="text" id="UserName" name="UserName" class="form-control" maxlength="100" autocomplete="off" placeholder="Enter username" />
 
                                     <small class="text-muted">
                                         Only letters, numbers and underscore (_) are allowed.
@@ -215,7 +215,7 @@
                                         Full Name
                                     </label>
 
-                                    <input type="text" id="FullName" class="form-control" placeholder="Enter full name" />
+                                    <input type="text" id="FullName" name="FullName" class="form-control" placeholder="Enter full name" />
 
                                 </div>
 
@@ -225,7 +225,7 @@
                                 <div class="col-md-6 mb-3">
 
                                     <label class="form-label">Email</label>
-                                    <input type="email" id="Email" class="form-control" placeholder="Enter email" />
+                                    <input type="email" id="Email" name="Email" class="form-control" placeholder="Enter email" />
 
                                 </div>
 
@@ -235,7 +235,7 @@
                                 <div class="col-md-6 mb-3">
 
                                     <label class="form-label">Mobile</label>
-                                    <input type="number" maxlength="10" id="MobileNo" class="form-control" placeholder="Enter mobile number" />
+                                    <input type="number" maxlength="10" id="MobileNo" name="MobileNo" class="form-control" placeholder="Enter mobile number" />
 
                                 </div>
 
@@ -252,6 +252,16 @@
 
                                 </div>
 
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Password</label>
+                                    <input type="password" id="Password" name="Password" class="form-control" placeholder="Please Enter Password.." />
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Confirm Password</label>
+                                    <input type="password" id="ConfirmPassword" name="ConfirmPassword" class="form-control" placeholder="Please Enter Confirm Password.." />
+                                </div>
 
                                 <!-- Active -->
 

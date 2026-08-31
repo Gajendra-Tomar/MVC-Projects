@@ -12,15 +12,21 @@ namespace InventoryManagementSystem.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public Guid UserId { get; set; }
 
-        [Required]
         [StringLength(100)]
+        [Required(ErrorMessage = "User Name is required.")]
+        [RegularExpression(@"^[a-zA-Z0-9_]+$", ErrorMessage = "Only letters, numbers and underscore (_) allowed.")]
         public string UserName { get; set; }
 
-        [Required]
-        [StringLength(500)]
+
+        [Required(ErrorMessage = "Password is required.")]
+        [StringLength(16, MinimumLength = 8, ErrorMessage = "Password must be between 8 and 16 characters.")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9])\S{8,16}$", ErrorMessage = "Password must be 8-16 characters and contain at least one uppercase letter, one lowercase letter, one number and one special character."
+)]
         public string Password { get; set; }
 
         [NotMapped]
+        [Required(ErrorMessage = "Confirm Password is required.")]
+        [Compare("Password", ErrorMessage = "Password and Confirm Password do not match.")]
         public string ConfirmPassword { get; set; }
 
         [Required]

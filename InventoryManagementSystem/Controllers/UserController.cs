@@ -81,6 +81,19 @@ namespace InventoryManagementSystem.Controllers
         {
             try
             {
+                if (!ModelState.IsValid)
+                {
+                    var errors = ModelState.Values
+                                 .SelectMany(x => x.Errors)
+                                 .Select(x => x.ErrorMessage)
+                                 .ToList();
+
+                    return Json(new
+                    {
+                        success = false,
+                        message = errors.FirstOrDefault()
+                    });
+                }
                 var roleExists = db.CompanyRolesMappings.Any(x => x.CompanyRoleId == model.CompanyRoleId && x.CompanyId == CurrentCompanyId && x.IsActive);
 
                 if (!roleExists)

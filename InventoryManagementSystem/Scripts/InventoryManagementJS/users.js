@@ -198,20 +198,23 @@ function SaveUser() {
 
     var model = {
 
-        UserId: userId,
+        UserId: $("#UserId").val(),
 
         UserName: $("#UserName").val(),
 
+        Password: $("#Password").val(),
+
+        ConfirmPassword: $("#ConfirmPassword").val(),
+
         FullName: $("#FullName").val(),
+
+        CompanyRoleId: $("#CompanyRoleId").val(),
 
         Email: $("#Email").val(),
 
         MobileNo: $("#MobileNo").val(),
 
-        CompanyRoleId: $("#CompanyRoleId").val(),
-
         IsActive: $("#IsActive").is(":checked")
-
     };
 
 
