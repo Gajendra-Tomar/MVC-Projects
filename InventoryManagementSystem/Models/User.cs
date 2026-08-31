@@ -20,8 +20,7 @@ namespace InventoryManagementSystem.Models
 
         [Required(ErrorMessage = "Password is required.")]
         [StringLength(16, MinimumLength = 8, ErrorMessage = "Password must be between 8 and 16 characters.")]
-        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9])\S{8,16}$", ErrorMessage = "Password must be 8-16 characters and contain at least one uppercase letter, one lowercase letter, one number and one special character."
-)]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9])\S{8,16}$", ErrorMessage = "Password must be 8-16 characters and contain at least one uppercase letter, one lowercase letter, one number and one special character.")]
         public string Password { get; set; }
 
         [NotMapped]
