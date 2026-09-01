@@ -29,21 +29,19 @@ namespace InventoryManagementSystem.Models.ViewModels
 
         [Required(ErrorMessage = "Role is required.")]
         public int CompanyRoleId { get; set; }
-
         public Guid CompanyId { get; set; }
 
 
         [Required(ErrorMessage = "Email is required.")]
         [StringLength(100)]
-        [EmailAddress(ErrorMessage = "Invalid email address.")]
         public string Email { get; set; }
 
 
-        [Required(ErrorMessage = "Mobile number is required.")]
+        [Required(ErrorMessage = "Mobile Number is required.")]
         [StringLength(50)]
         public string MobileNo { get; set; }
 
 
-        public bool IsActive { get; set; } = true;
+        public bool IsActive { get; set; }
     }
 }
