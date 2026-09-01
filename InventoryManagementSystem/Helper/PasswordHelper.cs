@@ -1,5 +1,6 @@
 ﻿using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace InventoryManagementSystem.Helpers
 {
@@ -12,22 +13,16 @@ namespace InventoryManagementSystem.Helpers
             using (SHA256 sha256 = SHA256.Create())
             {
 
-                byte[] bytes =
-                    Encoding.UTF8.GetBytes(password);
+                byte[] bytes = Encoding.UTF8.GetBytes(password);
 
-
-                byte[] hash =
-                    sha256.ComputeHash(bytes);
-
+                byte[] hash = sha256.ComputeHash(bytes);
 
                 StringBuilder sb = new StringBuilder();
-
 
                 foreach (byte b in hash)
                 {
                     sb.Append(b.ToString("x2"));
                 }
-
 
                 return sb.ToString();
 
@@ -61,11 +56,25 @@ namespace InventoryManagementSystem.Helpers
 
             string hash = HashPassword(password);
 
-
             return hash == hashPassword;
 
         }
 
+        public static bool IsValidPassword(string password)
+        {
+            if (string.IsNullOrWhiteSpace(password))
+                return false;
+
+            if (password.Length < 8 || password.Length > 16)
+                return false;
+
+            return Regex.IsMatch(password, @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,16}$");
+        }
+
+        public static string GetPasswordValidationMessage()
+        {
+            return "Password must be 8-16 characters and contain at least one uppercase letter, one lowercase letter, one number and one special character.";
+        }
 
 
     }

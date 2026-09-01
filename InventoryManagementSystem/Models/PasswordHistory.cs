@@ -17,6 +17,7 @@ namespace InventoryManagementSystem.Models
         [Required]
         [StringLength(500)]
         public string PasswordHash { get; set; }
+
         public string Password { get; set; }
         public string PasswordType { get; set; }
 
@@ -26,28 +27,24 @@ namespace InventoryManagementSystem.Models
         [Required]
         public Guid CompanyId { get; set; }
 
-        [Required]
         public DateTime CreatedDate { get; set; }
 
         public Guid? CreatedBy { get; set; }
 
-        [Required]
         public bool IsActive { get; set; }
 
 
-        // User
         [ForeignKey("UserId")]
         public virtual User User { get; set; }
 
-        // Company
         [ForeignKey("CompanyId")]
         public virtual Company Company { get; set; }
 
 
         public PasswordHistory()
         {
-            LastPasswordChangeDate = DateTime.Now;
             CreatedDate = DateTime.Now;
+            LastPasswordChangeDate = DateTime.Now;
             IsActive = true;
         }
     }

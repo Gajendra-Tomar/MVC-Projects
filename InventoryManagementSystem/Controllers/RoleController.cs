@@ -316,18 +316,25 @@ namespace InventoryManagementSystem.Controllers
         [HttpGet]
         public JsonResult GetRoles()
         {
-            var roles = db.CompanyRolesMappings
-                .Where(x =>
-                    x.CompanyId == CurrentCompanyId &&
-                    x.IsActive &&
-                    x.RolesMaster.IsActive)
-                .Select(x => new
+            var roles = (
+                from crm in db.CompanyRolesMappings
+                join r in db.RolesMasters
+                    on crm.RoleId equals r.RoleId
+                where crm.CompanyId == CurrentCompanyId
+                      && crm.IsActive
+                      && r.IsActive
+                select new
                 {
-                    CompanyRoleId = x.CompanyRoleId,
-                    RoleName = x.RolesMaster.RoleName
-                }).OrderBy(x => x.RoleName).ToList();
+                    CompanyRoleId = crm.CompanyRoleId,
+                    RoleId = r.RoleId,
+                    RoleName = r.RoleName
+                }
+            ).OrderBy(x => x.RoleName).ToList();
 
-            return Json(roles, JsonRequestBehavior.AllowGet);
+            return Json(
+                roles,
+                JsonRequestBehavior.AllowGet
+            );
         }
 
 

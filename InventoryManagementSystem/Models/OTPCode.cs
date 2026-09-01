@@ -27,8 +27,8 @@ namespace InventoryManagementSystem.Models
         [Required]
         public DateTime ExpiryDate { get; set; }
 
-        [Required]
         public bool IsVerified { get; set; }
+
         public bool IsEmailOtpSend { get; set; }
 
         [Required]
@@ -39,9 +39,7 @@ namespace InventoryManagementSystem.Models
 
         public Guid? CreatedBy { get; set; }
 
-        [Required]
         public bool IsActive { get; set; }
-
 
         public OTPCode()
         {

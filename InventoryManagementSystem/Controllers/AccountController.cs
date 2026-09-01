@@ -1,8 +1,8 @@
 ﻿using InventoryManagementSystem.DAL;
 using InventoryManagementSystem.Helpers;
 using InventoryManagementSystem.Models;
+using InventoryManagementSystem.Models.ViewModels;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
@@ -10,20 +10,21 @@ using System.Web.Security;
 
 namespace InventoryManagementSystem.Controllers
 {
-    public class AccountController : Controller // BaseController
+    public class AccountController : Controller
     {
-        InventoryDBContext db = new InventoryDBContext();
-        // GET: Account
-        public ActionResult Index()
-        {
-            return View();
-        }
+        private readonly InventoryDBContext db = new InventoryDBContext();
 
 
+        // =========================================================
+        // LOGIN
+        // =========================================================
+
+        [HttpGet]
         public ActionResult Login()
         {
             return View();
         }
+
 
         [HttpPost]
         public ActionResult Login(LoginViewModel model)
@@ -39,7 +40,7 @@ namespace InventoryManagementSystem.Controllers
 
                 if (user == null)
                 {
-                    ViewBag.Error = "Invalid Username or Password";
+                    ViewBag.Error = "Invalid Username or Password.";
                     return View(model);
                 }
 
@@ -53,10 +54,11 @@ namespace InventoryManagementSystem.Controllers
 
                 if (!passwordValid)
                 {
-                    ViewBag.Error = "Invalid Username or Password";
+                    ViewBag.Error = "Invalid Username or Password.";
                     return View(model);
                 }
 
+                // Authentication Cookie
                 FormsAuthentication.SetAuthCookie(user.UserName, false);
 
                 var ticket = new FormsAuthenticationTicket(1, user.UserName, DateTime.Now, DateTime.Now.AddHours(8), false, user.UserId.ToString());
@@ -69,6 +71,7 @@ namespace InventoryManagementSystem.Controllers
 
                 Response.Cookies.Add(authCookie);
 
+                // Last Login
                 user.LastLoginDate = DateTime.Now;
 
                 try
@@ -93,276 +96,280 @@ namespace InventoryManagementSystem.Controllers
                     throw;
                 }
 
+                // Session
                 Session["CompanyId"] = user.CompanyId;
-                Session["CompanyName"] = user.Company.CompanyName;
 
                 Session["UserId"] = user.UserId;
+
                 Session["UserName"] = user.UserName;
+
                 Session["CompanyRoleID"] = user.CompanyRoleId;
+
                 Session["FullName"] = user.FullName;
 
-                return RedirectToAction(
-                    "Index",
-                    "Dashboard"
-                );
+                var company = db.Companies.FirstOrDefault(x => x.CompanyId == user.CompanyId);
+
+                if (company != null)
+                {
+                    Session["CompanyName"] = company.CompanyName;
+                }
+
+                return RedirectToAction("Index", "Dashboard");
             }
             catch (Exception ex)
             {
                 ViewBag.Error = ex.Message;
+
                 return View(model);
             }
         }
 
 
+        // =========================================================
+        // REGISTER - GET
+        // =========================================================
+
+        [HttpGet]
         public ActionResult Register()
         {
             return View();
         }
 
 
+        // =========================================================
+        // REGISTER - POST
+        // =========================================================
+
         [HttpPost]
-        public ActionResult Register(User model)
+        public ActionResult Register(UserAddVM model)
         {
-            string result = string.Empty;
             try
             {
-                if (ModelState.IsValid)
+                if (!ModelState.IsValid)
                 {
-
-                    var existUser = db.Users.FirstOrDefault(x => x.Email == model.Email || x.MobileNo == model.MobileNo);
-
-                    if (existUser != null)
-                    {
-                        if (existUser.Email == model.Email)
-                        {
-                            ViewBag.Error = "Email already registered.";
-                            result = "Email already registered.";
-                        }
-                        else
-                        {
-                            ViewBag.Error = "Mobile Number already registered.";
-                            result = "Mobile Number already registered.";
-                        }
-
-                        return Json(new
-                        {
-                            success = false,
-                            message = result
-                        });
-                    }
-
-                    if (model.Password != model.ConfirmPassword)
-                    {
-                        ViewBag.Error = "Password and Confirm Password do not match.";
-                        result = "Password and Confirm Password do not match.";
-                        return Json(new
-                        {
-                            success = false,
-                            message = result
-                        });
-                    }
-                    if (model.Password.Length < 8)
-                    {
-                        ViewBag.Error = "Password must be at least 8 characters.";
-                        result = "Password must be at least 8 characters.";
-                        return Json(new
-                        {
-                            success = false,
-                            message = result
-                        });
-                    }
-                    string originalPassword = model.Password;
-
-                    model.Password = PasswordHelper.HashPassword(model.Password);
-                    model.UserId = Guid.NewGuid();
-                    model.UserName = "IMS" + model.UserId.ToString("N").Substring(0, 8).ToUpper();
-                    //model.RoleId = model.RoleId;  //  1; //  "User";
-                    model.CompanyRoleId = model.CompanyRoleId;  //  1; //  "User";
-                    model.CreatedBy = null;
-                    model.LastPasswordChangedDate = DateTime.Now;
-                    //model.IsLockedOut = false;
-                    model.IsActive = false;
-                    //model.UserName = GenerateUserName();
-                    model.CreatedDate = DateTime.Now;
-
-                    //model.CompanyId = CurrentCompanyId;
-                    model.CompanyId = model.CompanyId;
-
-                    db.Users.Add(model);
-
-                    db.SaveChanges();
-
-                    TempData["Email"] = model.Email;
-                    TempData["MobileNo"] = model.MobileNo;
-                    string OTPType = "Register";
-                    string otp = GenerateOTP(model, OTPType);
-
-                    PasswordHistory(model, originalPassword, "Registered User");
-
-                    EmailHelper.SendEmail(model.Email,
-                    "Inventory System Registration",
-                    "Hello " + model.FullName +
-                    "<br/>Welcome to Inventory Management System." +
-                    "<br/>Your OTP is : " + otp +
-                    "<br/>This OTP is valid for 10 Minutes."
-                    );
-
-
-                    //EmailHelper.SendEmail(model.Email,
-                    //"Inventory System Registration",
-                    //"Hello " + model.FullName +
-                    //"<br/>Your Account Created Successfully." +
-                    //"<br/>Username : " + model.UserName +
-                    //"<br/>Password : " + originalPassword
-                    //);
+                    var error = ModelState.Values
+                        .SelectMany(x => x.Errors)
+                        .Select(x => x.ErrorMessage)
+                        .FirstOrDefault();
 
                     return Json(new
                     {
-                        success = true,
-                        message = "OTP sent successfully"
+                        success = false,
+                        message = error ?? "Please fill all required fields."
                     });
-                    
-                }
-            }
-            catch (Exception ex)
-            {
-                ViewBag.Error = ex.Message;
-                return Json(new
-                {
-                    success = false,
-                    message = "Error :- "+ ex.Message
-                });
-
-            }
-            return Json(new
-            {
-                success = false,
-                message = "Please Fill All Required Valid Fields.."
-            });
-
-        }
-
-        public string PasswordHistory(User model, string originalPassword, string passwordType)
-        {
-            // Below Entry in PasswordHistory Table
-
-            try
-            {
-                //var existUser = db.Users.FirstOrDefault(x => x.Email == model.Email && x.CompanyId == CurrentCompanyId);
-                //var existUser = db.Users.FirstOrDefault(x => x.Email == model.Email && x.CompanyId == model.CompanyId);
-                var existUser = db.Users.FirstOrDefault(x => x.UserId == model.UserId && x.CompanyId == model.CompanyId);
-                if (existUser != null)
-                {
-                    PasswordHistory pass = new PasswordHistory();
-
-                    pass.UserId = existUser.UserId;
-                    pass.PasswordHash = PasswordHelper.HashPassword(originalPassword);
-                    pass.Password = originalPassword;
-                    pass.LastPasswordChangeDate = DateTime.Now;
-                    pass.PasswordType = passwordType;
-                    //pass.CompanyId = CurrentCompanyId;
-                    pass.CompanyId = model.CompanyId;
-                    pass.CreatedBy = existUser.UserId;
-                    pass.CreatedDate = DateTime.Now;
-
-                    pass.IsActive = true;
-
-                    db.PasswordHistorys.Add(pass);
-
-                    db.SaveChanges();
-
                 }
 
-                // =====END==============
-                return "Saved Password History Sucessfully";
-            }
-            catch (Exception ex)
-            {
-                return "error";
-            }
-
-
-        }
-
-        public ActionResult ForgotPassword()
-        {
-            return View();
-        }
-
-
-        [HttpPost]
-        public ActionResult ForgotPassword(string email)
-        {
-
-            try
-            {
-                var user = db.Users.FirstOrDefault(x => x.Email == email && x.IsActive);
-
-                if (user == null)
+                // Password Validation
+                if (!PasswordHelper.IsValidPassword(model.Password))
                 {
                     return Json(new
                     {
                         success = false,
-                        message = "Email not registered"
+                        message = PasswordHelper.GetPasswordValidationMessage()
                     });
-                    //ViewBag.Error = "Email not registered";
-                    //return View();
                 }
 
-                string OTPType = "ForgotPassword";
-                string otp = GenerateOTP(user, OTPType);
+                // Confirm Password
+                if (model.Password != model.ConfirmPassword)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Password and Confirm Password do not match."
+                    });
+                }
 
-                EmailHelper.SendEmail(email, "Password Reset OTP", "Your OTP is : " + otp);
+                // Username
+                if (db.Users.Any(x => x.UserName == model.UserName))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Username already exists."
+                    });
+                }
 
-                TempData["Email"] = email;
-                Session["ResetEmail"] = email;
+                // Email
+                if (db.Users.Any(x => x.Email == model.Email))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Email already registered."
+                    });
+                }
+
+                // Mobile
+                if (db.Users.Any(x => x.MobileNo == model.MobileNo))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Mobile Number already registered."
+                    });
+                }
+
+                // -------------------------------------------------
+                // Company Role Mapping Validation
+                // -------------------------------------------------
+
+                var roleMapping = db.CompanyRolesMappings.FirstOrDefault(x => x.CompanyRoleId == model.CompanyRoleId && x.CompanyId == model.CompanyId && x.IsActive);
+
+                if (roleMapping == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Invalid Company Role selected."
+                    });
+                }
+
+                // Original Password
+                string originalPassword = model.Password;
+
+                // UserId
+                //model.UserId = Guid.NewGuid();
+
+                User users = new User();
+                // Hash Password
+                users.UserName = model.UserName;
+                users.FullName = model.FullName;
+                users.Email = model.Email;
+                users.MobileNo = model.MobileNo;
+                users.CompanyRoleId = model.CompanyRoleId;
+                users.CompanyId = model.CompanyId;
+                users.Password = PasswordHelper.HashPassword(originalPassword);
+
+                users.CreatedDate = DateTime.Now;
+
+                users.CreatedBy = null;
+
+                users.LastPasswordChangedDate = DateTime.Now;
+
+                users.IsLockedOut = false;
+
+                users.EmailVerified = false;
+
+                users.IsActive = false;
+
+                db.Users.Add(users);
+
+                db.SaveChanges();
+
+                // -------------------------------------------------
+                // Password History
+                // -------------------------------------------------
+
+                SavePasswordHistory(users.UserId, users.CompanyId, model.Password, users.UserId, originalPassword, "Registered User");
+
+                // -------------------------------------------------
+                // Generate OTP
+                // -------------------------------------------------
+
+                string otp = GenerateOTP(users, "Register");
+
+                // Email
+                EmailHelper.SendEmail(
+                    model.Email,
+                    "Inventory System Registration",
+                    "Hello " + model.FullName +
+                    "<br/><br/>Welcome to Inventory Management System." +
+                    "<br/><br/>Your OTP is : <b>" +
+                    otp +
+                    "</b>" +
+                    "<br/><br/>This OTP is valid for 10 minutes."
+                );
+
+
+                // Session / TempData
+                Session["RegisterEmail"] = model.Email;
+
+                Session["RegisterUserId"] = users.UserId;
 
                 return Json(new
                 {
                     success = true,
-                    message = "OTP sent successfully"
+                    message = "Registration successful. OTP sent to your email."
                 });
-
-                //return RedirectToAction("VerifyOTP");
             }
             catch (Exception ex)
             {
                 return Json(new
                 {
                     success = false,
-                    message = "Error"
+                    message = ex.Message
                 });
-
             }
-
         }
 
-        private string GenerateOTP(User model, string OTPType)
-        {
-            Random random = new Random();
 
-            string otp = new Random().Next(100000, 999999).ToString();
+        // =========================================================
+        // SAVE PASSWORD HISTORY
+        // =========================================================
+
+        private void SavePasswordHistory(Guid userId, Guid companyId, string passwordHash, Guid? createdBy, string originalPassword, string passwordType)
+        {
+            PasswordHistory history = new PasswordHistory();
+
+            history.UserId = userId;
+
+            history.PasswordHash = passwordHash;
+
+            history.Password = originalPassword;
+
+            history.LastPasswordChangeDate = DateTime.Now;
+
+            history.CompanyId = companyId;
+
+            history.CreatedDate = DateTime.Now;
+
+            history.CreatedBy = createdBy;
+
+            history.PasswordType = passwordType;
+
+            history.IsActive = true;
+
+            db.PasswordHistorys.Add(history);
+
+            db.SaveChanges();
+        }
+
+
+        // =========================================================
+        // GENERATE OTP
+        // =========================================================
+
+        private string GenerateOTP(User model, string otpType)
+        {
+            string otp = new Random().Next(100000, 1000000).ToString();
+
+            // Previous active OTP disable
+            var oldOtps = db.OTPCodes.Where(x => x.UserId == model.UserId && x.OTPType == otpType && x.IsActive).ToList();
+
+            foreach (var oldOtp in oldOtps)
+            {
+                oldOtp.IsActive = false;
+            }
 
             OTPCode otpData = new OTPCode();
 
             otpData.UserId = model.UserId;
 
-            otpData.Email = model.Email;
-
-            otpData.MobileNo = model.MobileNo;
-
             otpData.OTP = otp;
 
-            otpData.OTPType = OTPType;
-
-            otpData.IsVerified = false;
+            otpData.OTPType = otpType;
 
             otpData.ExpiryDate = DateTime.Now.AddMinutes(10);
 
+            otpData.IsVerified = false;
+
+            otpData.CompanyId =  model.CompanyId;
+
             otpData.CreatedDate = DateTime.Now;
+
             otpData.CreatedBy = model.UserId;
-            //otpData.CompanyId = CurrentCompanyId;
-            otpData.CompanyId = model.CompanyId;
+
+            otpData.IsActive = true;
 
             db.OTPCodes.Add(otpData);
 
@@ -372,14 +379,25 @@ namespace InventoryManagementSystem.Controllers
         }
 
 
+        // =========================================================
+        // VERIFY OTP
+        // =========================================================
+
         [HttpPost]
         public ActionResult VerifyOTP(string otp)
         {
-
             try
             {
-                string email = TempData["Email"].ToString();
-                //string mobileNo = TempData["MobileNo"].ToString();
+                string email = Session["RegisterEmail"]?.ToString();
+
+                if (string.IsNullOrEmpty(email))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Session expired."
+                    });
+                }
 
                 var user = db.Users.FirstOrDefault(x => x.Email == email);
 
@@ -388,127 +406,144 @@ namespace InventoryManagementSystem.Controllers
                     return Json(new
                     {
                         success = false,
-                        message = "User not found"
+                        message = "User not found."
                     });
-
-                    //ViewBag.Error = "User not found";
-                    //return "User not found";
-
                 }
 
-                var otpData = db.OTPCodes.Where(x => x.UserId == user.UserId && x.OTP == otp &&
-                    x.IsVerified == false && x.ExpiryDate > DateTime.Now).OrderByDescending(x => x.OTPId).FirstOrDefault();
+                var otpData = db.OTPCodes.Where(x => x.UserId == user.UserId && x.OTP == otp && x.OTPType == "Register" && !x.IsVerified && x.IsActive)
+                    .OrderByDescending(x => x.OTPId).FirstOrDefault();
 
                 if (otpData == null)
                 {
-
                     return Json(new
                     {
                         success = false,
-                        message = "Invalid OTP"
+                        message = "Invalid OTP."
                     });
-
                 }
 
                 if (otpData.ExpiryDate < DateTime.Now)
                 {
+                    otpData.IsActive = false;
+
+                    db.SaveChanges();
 
                     return Json(new
                     {
                         success = false,
-                        message = "OTP Expired"
+                        message = "OTP expired."
                     });
-
                 }
 
-
-                user.IsActive = true;
-                user.EmailVerified = true;
-
+                // Verify
                 otpData.IsVerified = true;
 
                 otpData.IsActive = false;
+
+                user.IsActive = true;
+
+                user.EmailVerified = true;
+
                 db.SaveChanges();
 
-                //string Newpassword = PasswordHelper.GeneratePassword(12);
-                
-                //UserPassword pass = new UserPassword();
-                //pass.UserId = user.UserId;
-                //pass.PasswordHash = PasswordHelper.HashPassword(Newpassword);
-                //pass.Password = Newpassword;
-                //pass.PasswordChangeDate = DateTime.Now;
-                //pass.IsActive = false;
-                //db.UserPasswords.Add(pass);
-                //db.SaveChanges();
+                Session.Remove("RegisterEmail");
 
-                // ye Method Abhi Modify krna he
-
-                TempData["ResetUserId"] = user.UserId;
-
+                Session.Remove("RegisterUserId");
 
                 return Json(new
                 {
                     success = true,
-                    message = "Success"
+                    message = "OTP verified successfully. Account activated."
                 });
-
-
-                //return "Password sucessfully reset, please check your register email.";
             }
             catch (Exception ex)
             {
                 return Json(new
                 {
                     success = false,
-                    message = "Error"
+                    message = ex.Message
                 });
-
-
-                //return "Error";
             }
-
         }
 
-        public ActionResult Logout()
-        {
-            Session.Clear();
-            Session.Abandon();
 
-            return RedirectToAction("Login");
-        }
-
-        private string GenerateUserName()
-        {
-            string prefix = "IMS";
-
-            int nextNumber = 1;
-
-            var lastUser = db.Users.OrderByDescending(x => x.CreatedDate).FirstOrDefault();
-
-            if (lastUser != null && !string.IsNullOrEmpty(lastUser.UserName))
-            {
-                string lastNumber = lastUser.UserName.Replace(prefix, "");
-
-                int number;
-
-                if (int.TryParse(lastNumber, out number))
-                {
-                    nextNumber = number + 1;
-                }
-            }
-
-            return prefix + nextNumber.ToString("D6");
-        }
-
+        // =========================================================
+        // FORGOT PASSWORD - GET
+        // =========================================================
 
         [HttpGet]
-        public ActionResult ResetPassword()
+        public ActionResult ForgotPassword()
         {
             return View();
         }
 
+
+        // =========================================================
+        // FORGOT PASSWORD - POST
+        // =========================================================
+
         [HttpPost]
-        public JsonResult ResetPassword(String password, String confirmPassword)
+        public ActionResult ForgotPassword(string email)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(email))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Please enter email."
+                    });
+                }
+
+                var user = db.Users.FirstOrDefault(x => x.Email == email && x.IsActive);
+
+                if (user == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Email not registered."
+                    });
+                }
+
+                string otp = GenerateOTP(user, "ForgotPassword");
+
+                EmailHelper.SendEmail(
+                    user.Email,
+                    "Password Reset OTP",
+                    "Hello " + user.FullName +
+                    "<br/><br/>Your password reset OTP is : <b>" +
+                    otp +
+                    "</b>" +
+                    "<br/><br/>This OTP is valid for 10 minutes."
+                );
+
+                Session["ResetEmail"] = user.Email;
+
+                return Json(new
+                {
+                    success = true,
+                    message = "OTP sent successfully."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
+
+        // =========================================================
+        // VERIFY FORGOT PASSWORD OTP
+        // =========================================================
+
+        [HttpPost]
+        public ActionResult VerifyForgotPasswordOTP(string otp)
         {
             try
             {
@@ -523,7 +558,7 @@ namespace InventoryManagementSystem.Controllers
                     });
                 }
 
-                var user = db.Users.FirstOrDefault(x => x.Email == email && x.IsActive);
+                var user = db.Users.FirstOrDefault(x => x.Email == email);
 
                 if (user == null)
                 {
@@ -534,56 +569,43 @@ namespace InventoryManagementSystem.Controllers
                     });
                 }
 
-                if (password != confirmPassword)
+                var otpData = db.OTPCodes.Where(x => x.UserId == user.UserId && x.OTP == otp && x.OTPType == "ForgotPassword" && !x.IsVerified && x.IsActive)
+                    .OrderByDescending(x => x.OTPId).FirstOrDefault();
+
+                if (otpData == null)
                 {
                     return Json(new
                     {
                         success = false,
-                        message = "Password and Confirm Password do not match."
+                        message = "Invalid OTP."
                     });
                 }
 
-                if (password.Length < 8)
+                if (otpData.ExpiryDate < DateTime.Now)
                 {
+                    otpData.IsActive = false;
+
+                    db.SaveChanges();
+
                     return Json(new
                     {
                         success = false,
-                        message = "Password must be at least 8 characters."
+                        message = "OTP expired."
                     });
                 }
 
-                // Generate New Password
-                //string newPassword = PasswordHelper.GeneratePassword(12);
+                otpData.IsVerified = true;
 
-                // Hash Password
-                string hashPassword = PasswordHelper.HashPassword(password);
-
-                // Update User Password
-                user.Password = hashPassword;
-                user.LastPasswordChangedDate = DateTime.Now;
+                otpData.IsActive = false;
 
                 db.SaveChanges();
 
-                // Password History
-                PasswordHistory(user, password, "Reset Password");
-
-                // Send Email
-                EmailHelper.SendEmail(
-                    user.Email,
-                    "Inventory Management System - New Password",
-                    "Hello " + user.FullName +
-                    "<br/><br/>Your password has been reset successfully." +
-                    "<br/><br/>Username : <b>" + user.UserName + "</b>" +
-                    "<br/>Password : <b>" + password + "</b>"
-                );
-
-                Session.Remove("ResetEmail");
+                Session["ResetUserId"] = user.UserId;
 
                 return Json(new
                 {
                     success = true,
-                    message = "Your password has been reset successfully, " +
-                    "<br/> and sent to your registered email."
+                    message = "OTP verified successfully."
                 });
             }
             catch (Exception ex)
@@ -597,6 +619,125 @@ namespace InventoryManagementSystem.Controllers
         }
 
 
+        // =========================================================
+        // RESET PASSWORD - GET
+        // =========================================================
 
+        [HttpGet]
+        public ActionResult ResetPassword()
+        {
+            return View();
+        }
+
+
+        // =========================================================
+        // RESET PASSWORD - POST
+        // =========================================================
+
+        [HttpPost]
+        public ActionResult ResetPassword(string password, string confirmPassword)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(password))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Password is required."
+                    });
+                }
+
+                if (password != confirmPassword)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Password and Confirm Password do not match."
+                    });
+                }
+
+
+                if (!PasswordHelper.IsValidPassword(password))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = PasswordHelper.GetPasswordValidationMessage()
+                    });
+                }
+
+                Guid userId;
+
+                if (Session["ResetUserId"] == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Session expired."
+                    });
+                }
+
+                userId = (Guid)Session["ResetUserId"];
+
+                var user = db.Users.FirstOrDefault(x => x.UserId == userId && x.IsActive);
+
+                if (user == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "User not found."
+                    });
+                }
+                string originalPassword = password;
+                // Hash
+                string hash = PasswordHelper.HashPassword(password);
+
+                user.Password = hash;
+
+                user.LastPasswordChangedDate = DateTime.Now;
+
+                db.SaveChanges();
+
+                // Password History
+                SavePasswordHistory(user.UserId, user.CompanyId, hash, user.UserId, originalPassword, "Reset Password");
+
+                Session.Remove("ResetEmail");
+
+                Session.Remove("ResetUserId");
+
+                return Json(new
+                {
+                    success = true,
+                    message = "Password reset successfully."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
+
+        // =========================================================
+        // LOGOUT
+        // =========================================================
+
+        [HttpGet]
+        public ActionResult Logout()
+        {
+            FormsAuthentication.SignOut();
+
+            Session.Clear();
+
+            Session.Abandon();
+
+            return RedirectToAction("Login");
+        }
     }
 }

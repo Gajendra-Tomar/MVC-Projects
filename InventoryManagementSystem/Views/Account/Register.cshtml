@@ -56,8 +56,15 @@
 
 
                 @*@using (Html.BeginForm("Register", "Account", FormMethod.Post))
-                {*@
+        {*@
 
+                <div class="mb-3">
+
+                    <label>User Name</label>
+
+                    <input type="text" asp-for="UserName" name="UserName" class="form-control" placeholder="Enter Username" />
+
+                </div>
 
                 <div class="mb-3">
 
@@ -71,11 +78,11 @@
 
                 @*<div class="mb-3">
 
-                        <label>User Name</label>
+            <label>User Name</label>
 
-                        <input type="text" name="UserName" class="form-control" placeholder="Enter Username" />
+            <input type="text" name="UserName" class="form-control" placeholder="Enter Username" />
 
-                    </div>*@
+        </div>*@
 
 
 
@@ -97,7 +104,17 @@
 
                 </div>
 
+                <!-- Role -->
 
+                <div class="mb-3">
+
+                    <label class="form-label">Role</label>
+
+                    <select id="CompanyRoleId" class="form-select">
+                        <option value=""> Select Role </option>
+                    </select>
+
+                </div>
 
                 <div class="mb-3">
 
@@ -115,6 +132,25 @@
 
                 </div>
 
+                <!-- Active -->
+
+                <div class="mb-3">
+
+                    <label class="form-label d-block">
+                        Status
+                    </label>
+
+                    <div class="form-check mt-2">
+
+                        <input type="checkbox" id="IsActive" class="form-check-input" checked />
+
+                        <label class="form-check-label">
+                            Active
+                        </label>
+
+                    </div>
+
+                </div>
 
                 <button class="btn btn-primary w-100" onclick="SendOTP()"> Register </button>
 
@@ -279,7 +315,71 @@
 
         }
 
+        $(function () {
 
+            $("#tblUsers").DataTable();
+            ClearUser();
+            LoadRoles();
+
+        });
+
+        function LoadRoles() {
+
+            $.ajax({
+
+                url: "/Role/GetRoles",
+
+                type: "GET",
+
+                dataType: "json",
+
+                success: function (response) {
+
+                    $("#CompanyRoleId").empty();
+
+                    $("#CompanyRoleId").append(
+                        '<option value="">Select Role</option>'
+                    );
+
+
+                    $.each(response, function (i, item) {
+
+                        $("#CompanyRoleId").append(
+
+                            '<option value="' +
+                            item.CompanyRoleId +
+                            '">' +
+                            item.RoleName +
+                            '</option>'
+
+                        );
+
+                    });
+
+
+                    //if (callback) {
+                    //    callback();
+                    //}
+
+                },
+
+                error: function (xhr, status, error) {
+
+                    console.log("Status:", xhr.status);
+                    console.log("Response:", xhr.responseText);
+                    console.log("Error:", error);
+
+                    Swal.fire(
+                        "Error",
+                        "Unable to load roles.",
+                        "error"
+                    );
+
+                }
+
+            });
+
+        }
 
     </script>
 

@@ -76,16 +76,17 @@ namespace InventoryManagementSystem.Controllers
 
 
         [HttpPost]
-        public async Task<JsonResult> SaveUser(User model)
+        public async Task<JsonResult> SaveUser(UserAddVM model)
         {
             try
             {
                 if (!ModelState.IsValid)
                 {
                     var errors = ModelState.Values
-                                 .SelectMany(x => x.Errors)
-                                 .Select(x => x.ErrorMessage)
-                                 .ToList();
+                        .SelectMany(x => x.Errors)
+                        .Select(x => x.ErrorMessage)
+                        .Where(x => !string.IsNullOrEmpty(x))
+                        .ToList();
 
                     return Json(new
                     {
@@ -93,7 +94,11 @@ namespace InventoryManagementSystem.Controllers
                         message = errors.FirstOrDefault()
                     });
                 }
-                var roleExists = db.CompanyRolesMappings.Any(x => x.CompanyRoleId == model.CompanyRoleId && x.CompanyId == CurrentCompanyId && x.IsActive);
+
+                bool roleExists = db.CompanyRolesMappings.Any(x =>
+                    x.CompanyRoleId == model.CompanyRoleId &&
+                    x.CompanyId == CurrentCompanyId &&
+                    x.IsActive);
 
                 if (!roleExists)
                 {
@@ -104,47 +109,184 @@ namespace InventoryManagementSystem.Controllers
                     });
                 }
 
+                var user = new User
+                {
+                    UserId = Guid.NewGuid(),
+
+                    UserName = model.UserName.Trim(),
+
+                    // IMPORTANT:
+                    // Yahan password ko hash/encrypt karna chahiye.
+                    Password = model.Password,
+
+                    FullName = model.FullName.Trim(),
+
+                    CompanyRoleId = model.CompanyRoleId,
+
+                    Email = model.Email.Trim(),
+
+                    MobileNo = model.MobileNo.Trim(),
+
+                    CompanyId = CurrentCompanyId,
+
+                    CreatedBy = CurrentUserId,
+
+                    CreatedDate = DateTime.Now,
+
+                    IsActive = model.IsActive,
+
+                    IsLockedOut = false,
+
+                    EmailVerified = false
+                };
+
+
                 using (HttpClient client = new HttpClient())
                 {
-                    model.CompanyId = CurrentCompanyId;
-                    
-                    HttpResponseMessage response;
                     client.BaseAddress = new Uri(apiUrl);
-                    if (model.UserId == Guid.Empty)
-                    {
-                        model.CreatedBy = CurrentUserId;
-                        var json = JsonConvert.SerializeObject(model);
-                        var content = new StringContent(json, Encoding.UTF8, "application/json");
-                        response = await client.PostAsync("API/UserData/AddUser", content);
-                    }
-                    else
-                    {
-                        model.ModifiedBy = CurrentUserId;
-                        var json = JsonConvert.SerializeObject(model);
-                        var content = new StringContent(json, Encoding.UTF8, "application/json");
-                        response = await client.PutAsync("API/UserData/UpdateUser", content);
-                    }
+
+                    var json = JsonConvert.SerializeObject(user);
+
+                    var content = new StringContent(
+                        json,
+                        Encoding.UTF8,
+                        "application/json"
+                    );
+
+                    HttpResponseMessage response =
+                        await client.PostAsync(
+                            "API/UserData/AddUser",
+                            content
+                        );
+
 
                     if (response.IsSuccessStatusCode)
                     {
-                        var result = await response.Content.ReadAsStringAsync();
-
                         return Json(new
                         {
                             success = true,
-                            message = model.UserId == Guid.Empty
-                            ? "User Created Successfully."
-                            : "User Updated Successfully."
+                            message = "User Created Successfully."
                         });
                     }
-                    else
+
+
+                    string error =
+                        await response.Content.ReadAsStringAsync();
+
+                    return Json(new
+                    {
+                        success = false,
+                        message = error
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> UpdateUser(UserEditVM model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    var errors = ModelState.Values
+                        .SelectMany(x => x.Errors)
+                        .Select(x => x.ErrorMessage)
+                        .Where(x => !string.IsNullOrEmpty(x))
+                        .ToList();
+
+                    return Json(new
+                    {
+                        success = false,
+                        message = errors.FirstOrDefault()
+                    });
+                }
+
+
+                bool roleExists = db.CompanyRolesMappings.Any(x =>
+                    x.CompanyRoleId == model.CompanyRoleId &&
+                    x.CompanyId == CurrentCompanyId &&
+                    x.IsActive);
+
+                if (!roleExists)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Invalid role selected."
+                    });
+                }
+
+
+                var user = db.Users.FirstOrDefault(x =>
+                    x.UserId == model.UserId &&
+                    x.CompanyId == CurrentCompanyId);
+
+                if (user == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "User not found."
+                    });
+                }
+
+
+                user.UserName = model.UserName.Trim();
+                user.FullName = model.FullName.Trim();
+                user.CompanyRoleId = model.CompanyRoleId;
+                user.Email = model.Email.Trim();
+                user.MobileNo = model.MobileNo.Trim();
+                user.IsActive = model.IsActive;
+
+                user.ModifiedBy = CurrentUserId;
+                user.ModifiedDate = DateTime.Now;
+
+
+                using (HttpClient client = new HttpClient())
+                {
+                    client.BaseAddress = new Uri(apiUrl);
+
+                    var json = JsonConvert.SerializeObject(user);
+
+                    var content = new StringContent(
+                        json,
+                        Encoding.UTF8,
+                        "application/json"
+                    );
+
+                    var response = await client.PutAsync(
+                        "API/UserData/UpdateUser",
+                        content
+                    );
+
+
+                    if (response.IsSuccessStatusCode)
                     {
                         return Json(new
                         {
-                            success = false,
-                            message = "API Error."
+                            success = true,
+                            message = "User Updated Successfully."
                         });
                     }
+
+
+                    string error =
+                        await response.Content.ReadAsStringAsync();
+
+                    return Json(new
+                    {
+                        success = false,
+                        message = error
+                    });
                 }
             }
             catch (Exception ex)

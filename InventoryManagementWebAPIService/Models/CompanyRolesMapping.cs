@@ -35,10 +35,18 @@ namespace InventoryManagementWebAPIService.Models
 
         // Navigation Properties
 
-        [ForeignKey("CompanyId")]
+        //[ForeignKey("CompanyId")]
+        //public virtual Company Company { get; set; }
+
+        //[ForeignKey("RoleId")]
+        //public virtual RolesMaster Role { get; set; }
+
         public virtual Company Company { get; set; }
 
         [ForeignKey("RoleId")]
-        public virtual RolesMaster Role { get; set; }
+        public virtual RolesMaster RolesMaster { get; set; }
+
+        public virtual ICollection<RoleMenuPermission> RoleMenuPermissions { get; set; }
+
     }
 }
