@@ -180,6 +180,7 @@
     <Compile Include="Controllers\UserController.cs" />
     <Compile Include="DAL\InventoryDBContext.cs" />
     <Compile Include="Filters\PermissionAuthorizeAttribute.cs" />
+    <Compile Include="Filters\PermissionType.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>

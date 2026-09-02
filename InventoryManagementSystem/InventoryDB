@@ -246,7 +246,11 @@ CREATE UNIQUE INDEX UX_RoleMenuPermission
 ON RoleMenuPermission(CompanyRoleId, MenuId)
 WHERE IsActive = 1;
 
+ALTER TABLE RoleMenuPermission
+ADD CONSTRAINT UQ_RoleMenuPermission
+UNIQUE (CompanyRoleId, MenuId);
 
+===============Start========Below OLD Query of Insert RoleMenuPermission according to Role Wise==================================
 INSERT INTO RoleMenuPermission
 (
     CompanyRoleId,
@@ -333,6 +337,319 @@ AND NOT EXISTS
       AND RMP.MenuId = M.MenuId
       AND RMP.IsActive = 1
 );
+
+=========================END===============RoleMenuPermission Insert Query according to Role Wise===========================
+
+
+INSERT INTO RoleMenuPermission
+(
+    CompanyRoleId,
+    MenuId,
+    CanView,
+    CanAdd,
+    CanEdit,
+    CanDelete,
+    IsActive
+)
+SELECT
+    CRM.CompanyRoleId,
+    M.MenuId,
+    1,
+    1,
+    1,
+    1,
+    1
+FROM CompanyRolesMapping CRM
+INNER JOIN RolesMaster R
+    ON CRM.RoleId = R.RoleId
+CROSS JOIN MenusMaster M
+WHERE R.RoleName = 'Super Admin'
+  AND CRM.IsActive = 1
+  AND R.IsActive = 1
+  AND M.IsActive = 1;
+
+
+
+  INSERT INTO RoleMenuPermission
+(
+    CompanyRoleId,
+    MenuId,
+    CanView,
+    CanAdd,
+    CanEdit,
+    CanDelete,
+    IsActive
+)
+SELECT
+    CRM.CompanyRoleId,
+    M.MenuId,
+    1,
+    1,
+    1,
+    1,
+    1
+FROM CompanyRolesMapping CRM
+INNER JOIN RolesMaster R
+    ON CRM.RoleId = R.RoleId
+INNER JOIN MenusMaster M
+    ON M.MenuName IN
+    (
+        'Dashboard',
+        'Category',
+        'Product',
+        'Supplier',
+        'Customer',
+        'Purchase',
+        'Sales',
+        'Sales List',
+        'Reports',
+        'Users'
+    )
+WHERE R.RoleName = 'Admin'
+  AND CRM.IsActive = 1
+  AND R.IsActive = 1
+  AND M.IsActive = 1;
+
+
+  INSERT INTO RoleMenuPermission
+(
+    CompanyRoleId,
+    MenuId,
+    CanView,
+    CanAdd,
+    CanEdit,
+    CanDelete,
+    IsActive
+)
+SELECT
+    CRM.CompanyRoleId,
+    M.MenuId,
+    1,
+    1,
+    1,
+    0,
+    1
+FROM CompanyRolesMapping CRM
+INNER JOIN RolesMaster R
+    ON CRM.RoleId = R.RoleId
+INNER JOIN MenusMaster M
+    ON M.MenuName IN
+    (
+        'Dashboard',
+        'Category',
+        'Product',
+        'Supplier',
+        'Customer',
+        'Purchase',
+        'Sales',
+        'Sales List',
+        'Reports'
+    )
+WHERE R.RoleName = 'Manager'
+  AND CRM.IsActive = 1
+  AND R.IsActive = 1
+  AND M.IsActive = 1;
+
+
+
+  INSERT INTO RoleMenuPermission
+(
+    CompanyRoleId,
+    MenuId,
+    CanView,
+    CanAdd,
+    CanEdit,
+    CanDelete,
+    IsActive
+)
+SELECT
+    CRM.CompanyRoleId,
+    M.MenuId,
+    1,
+    CASE 
+        WHEN M.MenuName = 'Purchase' THEN 1
+        ELSE 0
+    END,
+    CASE 
+        WHEN M.MenuName = 'Purchase' THEN 1
+        ELSE 0
+    END,
+    0,
+    1
+FROM CompanyRolesMapping CRM
+INNER JOIN RolesMaster R
+    ON CRM.RoleId = R.RoleId
+INNER JOIN MenusMaster M
+    ON M.MenuName IN
+    (
+        'Dashboard',
+        'Category',
+        'Product',
+        'Supplier',
+        'Purchase'
+    )
+WHERE R.RoleName = 'Purchase Manager'
+  AND CRM.IsActive = 1
+  AND R.IsActive = 1
+  AND M.IsActive = 1;
+
+
+
+  INSERT INTO RoleMenuPermission
+(
+    CompanyRoleId,
+    MenuId,
+    CanView,
+    CanAdd,
+    CanEdit,
+    CanDelete,
+    IsActive
+)
+SELECT
+    CRM.CompanyRoleId,
+    M.MenuId,
+    1,
+    CASE 
+        WHEN M.MenuName = 'Sales' THEN 1
+        ELSE 0
+    END,
+    CASE 
+        WHEN M.MenuName = 'Sales' THEN 1
+        ELSE 0
+    END,
+    0,
+    1
+FROM CompanyRolesMapping CRM
+INNER JOIN RolesMaster R
+    ON CRM.RoleId = R.RoleId
+INNER JOIN MenusMaster M
+    ON M.MenuName IN
+    (
+        'Dashboard',
+        'Product',
+        'Customer',
+        'Sales',
+        'Sales List'
+    )
+WHERE R.RoleName = 'Sales Manager'
+  AND CRM.IsActive = 1
+  AND R.IsActive = 1
+  AND M.IsActive = 1;
+
+
+  INSERT INTO RoleMenuPermission
+(
+    CompanyRoleId,
+    MenuId,
+    CanView,
+    CanAdd,
+    CanEdit,
+    CanDelete,
+    IsActive
+)
+SELECT
+    CRM.CompanyRoleId,
+    M.MenuId,
+    1,
+    1,
+    1,
+    0,
+    1
+FROM CompanyRolesMapping CRM
+INNER JOIN RolesMaster R
+    ON CRM.RoleId = R.RoleId
+INNER JOIN MenusMaster M
+    ON M.MenuName IN
+    (
+        'Dashboard',
+        'Category',
+        'Product',
+        'Supplier',
+        'Purchase',
+        'Sales',
+        'Sales List',
+        'Reports'
+    )
+WHERE R.RoleName = 'Store Manager'
+  AND CRM.IsActive = 1
+  AND R.IsActive = 1
+  AND M.IsActive = 1;
+
+
+
+  INSERT INTO RoleMenuPermission
+(
+    CompanyRoleId,
+    MenuId,
+    CanView,
+    CanAdd,
+    CanEdit,
+    CanDelete,
+    IsActive
+)
+SELECT
+    CRM.CompanyRoleId,
+    M.MenuId,
+    1,
+    0,
+    0,
+    0,
+    1
+FROM CompanyRolesMapping CRM
+INNER JOIN RolesMaster R
+    ON CRM.RoleId = R.RoleId
+INNER JOIN MenusMaster M
+    ON M.MenuName IN
+    (
+        'Dashboard',
+        'Purchase',
+        'Sales',
+        'Sales List',
+        'Reports'
+    )
+WHERE R.RoleName = 'Accountant'
+  AND CRM.IsActive = 1
+  AND R.IsActive = 1
+  AND M.IsActive = 1;
+
+
+  INSERT INTO RoleMenuPermission
+(
+    CompanyRoleId,
+    MenuId,
+    CanView,
+    CanAdd,
+    CanEdit,
+    CanDelete,
+    IsActive
+)
+SELECT
+    CRM.CompanyRoleId,
+    M.MenuId,
+    1,
+    CASE 
+        WHEN M.MenuName = 'Sales' THEN 1
+        ELSE 0
+    END,
+    0,
+    0,
+    1
+FROM CompanyRolesMapping CRM
+INNER JOIN RolesMaster R
+    ON CRM.RoleId = R.RoleId
+INNER JOIN MenusMaster M
+    ON M.MenuName IN
+    (
+        'Dashboard',
+        'Product',
+        'Customer',
+        'Sales'
+    )
+WHERE R.RoleName = 'Employee'
+  AND CRM.IsActive = 1
+  AND R.IsActive = 1
+  AND M.IsActive = 1;
+
 
 
 CREATE TABLE Categories

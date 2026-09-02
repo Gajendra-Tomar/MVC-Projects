@@ -8,41 +8,103 @@ namespace InventoryManagementSystem.Filters
 {
     public class PermissionAuthorizeAttribute : AuthorizeAttribute
     {
+        private readonly string _menuName;
+        private readonly PermissionType _permissionType;
+
+        public PermissionAuthorizeAttribute(
+            string menuName,
+            PermissionType permissionType)
+        {
+            _menuName = menuName;
+            _permissionType = permissionType;
+        }
+
         protected override bool AuthorizeCore(HttpContextBase httpContext)
         {
+            // Session check
+            if (httpContext.Session == null)
+                return false;
+
+            // CompanyRoleId check
             if (httpContext.Session["CompanyRoleID"] == null)
                 return false;
 
-            int CompanyRoleID = (int)httpContext.Session["CompanyRoleID"];
+            int companyRoleId;
 
-            string controller = httpContext.Request.RequestContext.RouteData.Values["controller"].ToString();
+            if (!int.TryParse(
+                httpContext.Session["CompanyRoleID"].ToString(),
+                out companyRoleId))
+            {
+                return false;
+            }
 
-            string action = httpContext.Request.RequestContext.RouteData.Values["action"].ToString();
+            // Menu name check
+            if (string.IsNullOrWhiteSpace(_menuName))
+                return false;
 
             using (InventoryDBContext db = new InventoryDBContext())
             {
-                bool hasPermission =
-                    (from rp in db.RoleMenuPermissions
-                     join m in db.MenusMasters
-                     on rp.MenuId equals m.MenuId
-                     where rp.CompanyRoleId == CompanyRoleID
-                     && rp.IsActive
-                     && m.ControllerName == controller
-                     && m.ActionName == action
-                     select rp).Any();
+                var permission = (
+                    from rpm in db.RoleMenuPermissions
+                    join menu in db.MenusMasters
+                        on rpm.MenuId equals menu.MenuId
+                    where rpm.CompanyRoleId == companyRoleId
+                          && rpm.IsActive
+                          && menu.IsActive
+                          && menu.MenuName == _menuName
+                    select rpm
+                ).FirstOrDefault();
 
-                return hasPermission;
+                if (permission == null)
+                    return false;
+
+                switch (_permissionType)
+                {
+                    case PermissionType.View:
+                        return permission.CanView;
+
+                    case PermissionType.Add:
+                        return permission.CanAdd;
+
+                    case PermissionType.Edit:
+                        return permission.CanEdit;
+
+                    case PermissionType.Delete:
+                        return permission.CanDelete;
+
+                    default:
+                        return false;
+                }
             }
         }
 
-        protected override void HandleUnauthorizedRequest(AuthorizationContext filterContext)
+        protected override void HandleUnauthorizedRequest(
+            AuthorizationContext filterContext)
         {
-            filterContext.Result = new RedirectToRouteResult(
-                    new System.Web.Routing.RouteValueDictionary
+            bool isAjax =
+                filterContext.HttpContext.Request.IsAjaxRequest();
+
+            if (isAjax)
+            {
+                filterContext.Result = new JsonResult
+                {
+                    Data = new
                     {
-                        { "controller","Home"},
-                        { "action","AccessDenied"}
-                    });
+                        success = false,
+                        message = "You do not have permission to perform this action."
+                    },
+                    JsonRequestBehavior = JsonRequestBehavior.AllowGet
+                };
+
+                return;
+            }
+
+            filterContext.Result = new RedirectToRouteResult(
+                new System.Web.Routing.RouteValueDictionary
+                {
+                    { "controller", "Home" },
+                    { "action", "AccessDenied" }
+                });
         }
     }
 }

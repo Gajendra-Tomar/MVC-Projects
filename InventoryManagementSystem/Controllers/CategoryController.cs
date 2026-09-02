@@ -1,5 +1,6 @@
 ﻿using DocumentFormat.OpenXml.Office2010.ExcelAc;
 using InventoryManagementSystem.DAL;
+using InventoryManagementSystem.Filters;
 using InventoryManagementSystem.Models;
 using Newtonsoft.Json;
 using System;
@@ -45,7 +46,9 @@ namespace InventoryManagementSystem.Controllers
         //    return View(data);
         //}
 
+        [HttpGet]
         [Route("")]
+        [PermissionAuthorize("Category", PermissionType.View)]
         public async Task<ActionResult> Index()
         {
             if (Session["UserId"] == null)
@@ -96,6 +99,7 @@ namespace InventoryManagementSystem.Controllers
         //}
 
         [HttpPost]
+        [PermissionAuthorize("Category", PermissionType.Add)]
         public async Task<JsonResult> SaveORUpdateCategory(Category model)
         {
             try
@@ -179,6 +183,7 @@ namespace InventoryManagementSystem.Controllers
         //}
 
         [HttpPost]
+        [PermissionAuthorize("Category", PermissionType.Delete)]
         public async Task<JsonResult> Delete(int id)
         {
             try

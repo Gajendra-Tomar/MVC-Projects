@@ -1,4 +1,5 @@
 ﻿using InventoryManagementSystem.DAL;
+using InventoryManagementSystem.Filters;
 using InventoryManagementSystem.Models;
 using InventoryManagementSystem.Models.ViewModels;
 using System;
@@ -16,7 +17,9 @@ namespace InventoryManagementSystem.Controllers
         // =========================
         // ROLE LIST
         // =========================
-        
+
+        [HttpGet]
+        [PermissionAuthorize("Role", PermissionType.View)]
         public ActionResult Index()
         {
             var data =
@@ -55,6 +58,7 @@ namespace InventoryManagementSystem.Controllers
         // =========================
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [PermissionAuthorize("Role", PermissionType.Add)]
         public ActionResult Add(RolesMaster model)
         {
             if (!ModelState.IsValid)
@@ -159,6 +163,7 @@ namespace InventoryManagementSystem.Controllers
         // =========================
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [PermissionAuthorize("Role", PermissionType.Edit)]
         public ActionResult Edit(RolesMaster model)
         {
             if (!ModelState.IsValid)
@@ -246,6 +251,7 @@ namespace InventoryManagementSystem.Controllers
         // =========================
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [PermissionAuthorize("Role", PermissionType.Delete)]
         public JsonResult Delete(int id)
         {
             var mapping =

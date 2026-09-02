@@ -1,4 +1,5 @@
 ﻿using InventoryManagementSystem.DAL;
+using InventoryManagementSystem.Filters;
 using InventoryManagementSystem.Models;
 using InventoryManagementSystem.Models.ViewModels;
 using Newtonsoft.Json;
@@ -87,6 +88,7 @@ namespace InventoryManagementSystem.Controllers
 
 
         [HttpPost]
+        [PermissionAuthorize("Purchase", PermissionType.Add)]
         public async Task<JsonResult> Save(PurchaseVM model)
         {
             try
@@ -205,6 +207,7 @@ namespace InventoryManagementSystem.Controllers
 
 
         [HttpPost]
+        [PermissionAuthorize("Purchase", PermissionType.Delete)]
         public async Task<JsonResult> Delete(int id)
         {
             try

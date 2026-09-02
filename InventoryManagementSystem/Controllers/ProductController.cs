@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Web.Mvc;
 using InventoryManagementSystem.DAL;
+using InventoryManagementSystem.Filters;
 using InventoryManagementSystem.Helper;
 using InventoryManagementSystem.Models;
 using InventoryManagementSystem.Models.ViewModels;
@@ -15,7 +16,9 @@ namespace InventoryManagementSystem.Controllers
     {
         InventoryDBContext db = new InventoryDBContext();
 
+        [HttpGet]
         [Route("")]
+        [PermissionAuthorize("Product", PermissionType.View)]
         public ActionResult Index()
         {
             if (HttpContext.User.Identity.Name == null)
@@ -45,6 +48,7 @@ namespace InventoryManagementSystem.Controllers
         }
 
         [HttpPost]
+        [PermissionAuthorize("Product", PermissionType.Add)]
         public JsonResult Save(Product model)
         {
             bool exists = db.Products.Any(x => x.CompanyId == CurrentCompanyId && x.ProductName == model.ProductName && x.ProductId != model.ProductId && x.IsActive);

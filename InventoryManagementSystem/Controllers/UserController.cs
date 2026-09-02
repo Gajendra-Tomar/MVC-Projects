@@ -19,13 +19,15 @@ namespace InventoryManagementSystem.Controllers
 {
     [RoutePrefix("User")]
     [SessionAuthorize]
-    [PermissionAuthorize]
+    //[PermissionAuthorize]
     public class UserController : BaseController
     {
         private readonly string apiUrl = ConfigurationManager.AppSettings["InventoryWebAPI"];
         InventoryDBContext db = new InventoryDBContext();
 
+        [HttpGet]
         [Route("")]
+        [PermissionAuthorize("User", PermissionType.View)]
         public ActionResult Index()
         {
             //var ticket = FormsAuthentication.Decrypt(HttpContext.Request.Cookies[FormsAuthentication.FormsCookieName].Value);
@@ -75,8 +77,9 @@ namespace InventoryManagementSystem.Controllers
             return View(data);
         }
 
-        [AllowAnonymous]
+        //[AllowAnonymous]
         [HttpPost]
+        [PermissionAuthorize("User", PermissionType.Add)]
         public async Task<JsonResult> SaveUser(UserAddVM model)
         {
             try
@@ -182,6 +185,7 @@ namespace InventoryManagementSystem.Controllers
         }
 
         [HttpPost]
+        [PermissionAuthorize("User", PermissionType.Edit)]
         public async Task<JsonResult> UpdateUser(UserEditVM model)
         {
             try
@@ -387,6 +391,7 @@ namespace InventoryManagementSystem.Controllers
         //}
 
         [HttpPost]
+        [PermissionAuthorize("User", PermissionType.Delete)]
         public JsonResult Delete(Guid id)
         {
             var user = db.Users.FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.UserId == id && x.IsActive);

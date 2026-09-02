@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Web.Mvc;
 using InventoryManagementSystem.DAL;
+using InventoryManagementSystem.Filters;
 using InventoryManagementSystem.Models;
 using Newtonsoft.Json;
 
@@ -17,6 +18,8 @@ namespace InventoryManagementSystem.Controllers
     {
         private readonly string apiUrl = ConfigurationManager.AppSettings["InventoryWebAPI"];
 
+        [HttpGet]
+        [PermissionAuthorize("Customer", PermissionType.View)]
         public async Task<ActionResult> Index()
         {
             if (HttpContext.User.Identity.Name == null)
@@ -41,6 +44,7 @@ namespace InventoryManagementSystem.Controllers
         }
 
         [HttpPost]
+        [PermissionAuthorize("Customer", PermissionType.Add)]
         public async Task<JsonResult> Save(Customer model)
         {
             try
@@ -98,6 +102,7 @@ namespace InventoryManagementSystem.Controllers
 
 
         [HttpPost]
+        [PermissionAuthorize("Customer", PermissionType.Delete)]
         public async Task<JsonResult> Delete(int id)
         {
             try
@@ -134,6 +139,7 @@ namespace InventoryManagementSystem.Controllers
         }
 
         [HttpGet]
+        [PermissionAuthorize("Customer", PermissionType.View)]
         public async Task<JsonResult> GetById(int id)
         {
             try
