@@ -396,7 +396,7 @@ function SaveUser() {
 
     var model = {
 
-        UserId: userId,
+        //UserId: userId,
 
         UserName: userName,
 

@@ -1,17 +1,19 @@
-﻿using InventoryManagementSystem.DAL;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
+using InventoryManagementSystem.DAL;
+using InventoryManagementSystem.Filters;
+using InventoryManagementSystem.Helpers;
 using InventoryManagementSystem.Models;
+using InventoryManagementSystem.Models.ViewModels;
 using Newtonsoft.Json;
 using System;
 using System.Configuration;
+using System.Data.Entity;
 using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 using System.Web.Mvc;
-using System.Data.Entity;
 using System.Web.Security;
-using InventoryManagementSystem.Filters;
-using InventoryManagementSystem.Models.ViewModels;
 
 namespace InventoryManagementSystem.Controllers
 {
@@ -41,40 +43,39 @@ namespace InventoryManagementSystem.Controllers
                     join r in db.RolesMasters
                     on crm.RoleId equals r.RoleId
                     where u.CompanyId == CurrentCompanyId && crm.IsActive && r.IsActive // && u.IsActive
+                    select new UserListVM
+                    {
+                        UserId = u.UserId,
 
-                        select new UserListVM
-                {
-                    UserId = u.UserId,
+                        UserName = u.UserName,
 
-                    UserName = u.UserName,
+                        FullName = u.FullName,
 
-                    FullName = u.FullName,
+                        Email = u.Email,
 
-                    Email = u.Email,
+                        MobileNo = u.MobileNo,
 
-                    MobileNo = u.MobileNo,
+                        CompanyRoleId = u.CompanyRoleId,
 
-                    CompanyRoleId = u.CompanyRoleId,
+                        RoleId = r.RoleId,
 
-                    RoleId = r.RoleId,
+                        RoleName = r.RoleName,
 
-                    RoleName = r.RoleName,
+                        IsLockedOut = u.IsLockedOut,
 
-                    IsLockedOut = u.IsLockedOut,
+                        EmailVerified = u.EmailVerified,
 
-                    EmailVerified = u.EmailVerified,
+                        IsActive = u.IsActive,
 
-                    IsActive = u.IsActive,
+                        LastLoginDate = u.LastLoginDate,
 
-                    LastLoginDate = u.LastLoginDate,
-
-                    CreatedDate = u.CreatedDate
-                }).OrderByDescending(x => x.CreatedDate).ToList();
+                        CreatedDate = u.CreatedDate
+                    }).OrderByDescending(x => x.CreatedDate).ToList();
 
             return View(data);
         }
 
-
+        [AllowAnonymous]
         [HttpPost]
         public async Task<JsonResult> SaveUser(UserAddVM model)
         {
@@ -108,7 +109,7 @@ namespace InventoryManagementSystem.Controllers
                         message = "Invalid role selected."
                     });
                 }
-
+                string originalPassword = model.Password;
                 var user = new User
                 {
                     UserId = Guid.NewGuid(),
@@ -117,7 +118,7 @@ namespace InventoryManagementSystem.Controllers
 
                     // IMPORTANT:
                     // Yahan password ko hash/encrypt karna chahiye.
-                    Password = model.Password,
+                    Password = PasswordHelper.HashPassword(model.Password),
 
                     FullName = model.FullName.Trim(),
 
@@ -140,28 +141,20 @@ namespace InventoryManagementSystem.Controllers
                     EmailVerified = false
                 };
 
-
                 using (HttpClient client = new HttpClient())
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
                     var json = JsonConvert.SerializeObject(user);
 
-                    var content = new StringContent(
-                        json,
-                        Encoding.UTF8,
-                        "application/json"
-                    );
+                    var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                    HttpResponseMessage response =
-                        await client.PostAsync(
-                            "API/UserData/AddUser",
-                            content
-                        );
-
+                    HttpResponseMessage response = await client.PostAsync("API/UserData/AddUser", content);
 
                     if (response.IsSuccessStatusCode)
                     {
+                        AccountController objaccount = new AccountController();
+                        objaccount.SavePasswordHistory(user.UserId, user.CompanyId, user.Password, user.UserId, originalPassword, "Registered User");
                         return Json(new
                         {
                             success = true,
@@ -169,9 +162,7 @@ namespace InventoryManagementSystem.Controllers
                         });
                     }
 
-
-                    string error =
-                        await response.Content.ReadAsStringAsync();
+                    string error = await response.Content.ReadAsStringAsync();
 
                     return Json(new
                     {
@@ -210,7 +201,6 @@ namespace InventoryManagementSystem.Controllers
                     });
                 }
 
-
                 bool roleExists = db.CompanyRolesMappings.Any(x =>
                     x.CompanyRoleId == model.CompanyRoleId &&
                     x.CompanyId == CurrentCompanyId &&
@@ -225,10 +215,7 @@ namespace InventoryManagementSystem.Controllers
                     });
                 }
 
-
-                var user = db.Users.FirstOrDefault(x =>
-                    x.UserId == model.UserId &&
-                    x.CompanyId == CurrentCompanyId);
+                var user = db.Users.FirstOrDefault(x => x.UserId == model.UserId && x.CompanyId == CurrentCompanyId);
 
                 if (user == null)
                 {
@@ -238,7 +225,6 @@ namespace InventoryManagementSystem.Controllers
                         message = "User not found."
                     });
                 }
-
 
                 user.UserName = model.UserName.Trim();
                 user.FullName = model.FullName.Trim();
@@ -250,24 +236,15 @@ namespace InventoryManagementSystem.Controllers
                 user.ModifiedBy = CurrentUserId;
                 user.ModifiedDate = DateTime.Now;
 
-
                 using (HttpClient client = new HttpClient())
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
                     var json = JsonConvert.SerializeObject(user);
 
-                    var content = new StringContent(
-                        json,
-                        Encoding.UTF8,
-                        "application/json"
-                    );
+                    var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                    var response = await client.PutAsync(
-                        "API/UserData/UpdateUser",
-                        content
-                    );
-
+                    var response = await client.PutAsync("API/UserData/UpdateUser", content);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -278,9 +255,7 @@ namespace InventoryManagementSystem.Controllers
                         });
                     }
 
-
-                    string error =
-                        await response.Content.ReadAsStringAsync();
+                    string error = await response.Content.ReadAsStringAsync();
 
                     return Json(new
                     {

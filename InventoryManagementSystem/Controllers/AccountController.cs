@@ -260,7 +260,7 @@ namespace InventoryManagementSystem.Controllers
                 // Password History
                 // -------------------------------------------------
 
-                SavePasswordHistory(users.UserId, users.CompanyId, model.Password, users.UserId, originalPassword, "Registered User");
+                SavePasswordHistory(users.UserId, users.CompanyId, users.Password, users.UserId, originalPassword, "Registered User");
 
                 // -------------------------------------------------
                 // Generate OTP
@@ -307,7 +307,7 @@ namespace InventoryManagementSystem.Controllers
         // SAVE PASSWORD HISTORY
         // =========================================================
 
-        private void SavePasswordHistory(Guid userId, Guid companyId, string passwordHash, Guid? createdBy, string originalPassword, string passwordType)
+        public void SavePasswordHistory(Guid userId, Guid companyId, string passwordHash, Guid? createdBy, string originalPassword, string passwordType)
         {
             PasswordHistory history = new PasswordHistory();
 
