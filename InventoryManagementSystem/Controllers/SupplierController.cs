@@ -17,6 +17,7 @@ namespace InventoryManagementSystem.Controllers
         private readonly string apiUrl = ConfigurationManager.AppSettings["InventoryWebAPI"];
 
         [HttpGet]
+        //[Route("")]
         [PermissionAuthorize("Supplier", PermissionType.View)]
         public async Task<ActionResult> Index()
         {
@@ -27,7 +28,7 @@ namespace InventoryManagementSystem.Controllers
 
             using (HttpClient client = new HttpClient())
             {
-                HttpResponseMessage response = await client.GetAsync(apiUrl + "API/SupplierData/GetSuppliers?companyId" + CurrentCompanyId);
+                HttpResponseMessage response = await client.GetAsync(apiUrl + "API/SupplierData/GetSuppliers?companyId=" + CurrentCompanyId);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -102,7 +103,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 using (HttpClient client = new HttpClient())
                 {
-                    HttpResponseMessage response = await client.DeleteAsync(apiUrl + "API/SupplierData/DeleteSupplier?companyId" + CurrentCompanyId + "&id=" + id + "&userId=" + CurrentUserId);
+                    HttpResponseMessage response = await client.DeleteAsync(apiUrl + "API/SupplierData/DeleteSupplier?companyId=" + CurrentCompanyId + "&id=" + id + "&userId=" + CurrentUserId);
 
                     if (response.IsSuccessStatusCode)
                     {

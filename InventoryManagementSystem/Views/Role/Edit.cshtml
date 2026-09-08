@@ -1,4 +1,4 @@
-﻿@model InventoryManagementSystem.Models.Role
+﻿@model InventoryManagementSystem.Models.RolesMaster
 
 @{
     ViewBag.Title = "Edit Role";
@@ -17,14 +17,14 @@
 
         @using (Html.BeginForm())
         {
+            @Html.AntiForgeryToken();
             @Html.HiddenFor(x => x.RoleId)
 
             <div class="mb-3">
 
                 <label>Role Name</label>
 
-                @Html.TextBoxFor(x => x.RoleName,
-                    new { @class = "form-control" })
+                @Html.TextBoxFor(x => x.RoleName, new { @class = "form-control" })
 
             </div>
 
@@ -32,15 +32,13 @@
 
                 <label>Description</label>
 
-                @Html.TextAreaFor(x => x.Description,
-                    new { @class = "form-control" })
+                @Html.TextAreaFor(x => x.Description, new { @class = "form-control" })
 
             </div>
 
             <div class="form-check mb-3">
 
-                @Html.CheckBoxFor(x => x.IsActive,
-                    new { @class = "form-check-input" })
+                @Html.CheckBoxFor(x => x.IsActive)
 
                 <label class="form-check-label">
                     Active

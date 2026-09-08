@@ -22,13 +22,11 @@ namespace InventoryManagementSystem.Models
         [StringLength(500)]
         public string Description { get; set; }
 
-        [Required]
         public bool IsSystemRole { get; set; } = false;
 
         [Required]
         public bool IsActive { get; set; } = true;
-
-        [Required]
+    
         public DateTime CreatedDate { get; set; } = DateTime.Now;
 
         public Guid? CreatedBy { get; set; }

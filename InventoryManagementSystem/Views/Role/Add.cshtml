@@ -1,4 +1,4 @@
-﻿@model InventoryManagementSystem.Models.Role
+﻿@model InventoryManagementSystem.Models.RolesMaster
 
 @{
     ViewBag.Title = "Add Role";
@@ -6,7 +6,7 @@
 }
 
 <div class="card shadow">
-
+    
     <div class="card-header bg-success text-white">
 
         <h4>Add Role</h4>
@@ -17,6 +17,7 @@
 
         @using (Html.BeginForm())
         {
+            @Html.AntiForgeryToken();
             <div class="mb-3">
 
                 <label>Role Name</label>
@@ -32,6 +33,19 @@
 
                 @Html.TextAreaFor(x => x.Description,
                 new { @class = "form-control" })
+
+            </div>
+
+            <!-- Active -->
+
+            <div class="mb-3">
+
+                <label> Status </label>
+                @Html.CheckBoxFor(X => X.IsActive)
+                @*<div class="form-check mt-2">
+                    <input type="checkbox" id="IsActive" class="form-check-input" checked />
+                    <label class="form-check-label"> Active </label>
+                </div>*@
 
             </div>
 

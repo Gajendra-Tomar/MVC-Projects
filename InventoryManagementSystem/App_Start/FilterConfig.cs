@@ -6,8 +6,7 @@ namespace InventoryManagementSystem
 {
     public class FilterConfig
     {
-        public static void RegisterGlobalFilters(
-            GlobalFilterCollection filters)
+        public static void RegisterGlobalFilters(GlobalFilterCollection filters)
         {
             filters.Add(new HandleErrorAttribute());
             filters.Add(new CustomExceptionFilter());
@@ -16,8 +15,7 @@ namespace InventoryManagementSystem
 
     public class SessionAuthorizeAttribute : AuthorizeAttribute
     {
-        protected override bool AuthorizeCore(
-            System.Web.HttpContextBase httpContext)
+        protected override bool AuthorizeCore(System.Web.HttpContextBase httpContext)
         {
             if (httpContext.Session == null)
                 return false;
@@ -28,11 +26,9 @@ namespace InventoryManagementSystem
             return true;
         }
 
-        protected override void HandleUnauthorizedRequest(
-            AuthorizationContext filterContext)
+        protected override void HandleUnauthorizedRequest(AuthorizationContext filterContext)
         {
-            bool isAjax =
-                filterContext.HttpContext.Request.IsAjaxRequest();
+            bool isAjax = filterContext.HttpContext.Request.IsAjaxRequest();
 
             if (isAjax)
             {
@@ -49,8 +45,7 @@ namespace InventoryManagementSystem
                 return;
             }
 
-            filterContext.Result = new RedirectResult(
-                "/Account/Login");
+            filterContext.Result = new RedirectResult("/Account/Login");
         }
     }
 }

@@ -7,182 +7,164 @@
 
 <div class="container-fluid">
 
-    <div class="row">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
 
-        <div class="col-md-12">
+            <h4 class="mb-0"> Supplier Master </h4>
 
-            <div class="card">
+            <button class="btn btn-light" onclick="ClearSupplier()" data-bs-toggle="modal" data-bs-target="#supplierModal">
+                <i class="fa fa-plus"></i>
+            Add Supplier </button>
 
-                <div class="card-header bg-primary text-white">
+        </div>
 
-                    <h4>Supplier Master</h4>
+        <div class="card-body">
 
-                </div>
+            <div class="table-responsive">
 
-                <div class="card-body">
+                <table class="table table-bordered table-striped table-hover" id="tblSupplier">
 
-                    <button class="btn btn-success mb-3"
-                            onclick="ClearSupplier()"
-                            data-bs-toggle="modal"
-                            data-bs-target="#supplierModal">
+                    <thead class="table-dark">
 
-                        Add Supplier
+                        <tr>
 
-                    </button>
+                            <th>#</th>
 
-                    <table class="table table-bordered table-striped" id="tblSupplier">
+                            <th>Name</th>
 
-                        <thead>
+                            <th>Contact</th>
 
+                            <th>Email</th>
+
+                            <th>Address</th>
+                            <th>Status</th>
+
+                            <th width="180">Action</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+                        @{
+                            int srNo = 1;
+                        }
+
+                        @foreach (var item in Model)
+                        {
                             <tr>
 
-                                <th>ID</th>
+                                <td>
+                                    @srNo
+                                </td>
 
-                                <th>Name</th>
+                                <td>@item.SupplierName</td>
 
-                                <th>Contact</th>
+                                <td>@item.ContactNo</td>
 
-                                <th>Email</th>
+                                <td>@item.Email</td>
 
-                                <th>Address</th>
+                                <td>@item.Address</td>
 
-                                <th width="180">Action</th>
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge bg-success">
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">
+                                            Inactive
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+
+                                    <button class="btn btn-warning btn-sm" onclick="EditSupplier('@item.SupplierId', '@item.SupplierName', '@item.ContactNo', '@item.Email', '@item.Address')">
+                                        Edit
+                                    </button>
+                                    @if (item.IsActive)
+                                    {
+                                        <button class="btn btn-danger btn-sm" onclick="DeleteSupplier(@item.SupplierId)">
+                                            Delete
+                                        </button>
+                                    }
+
+                                </td>
 
                             </tr>
+                            srNo++;
+                        }
 
-                        </thead>
+                    </tbody>
 
-                        <tbody>
+                </table>
 
-                            @foreach (var item in Model)
-                            {
-                                <tr>
+            </div>
 
-                                    <td>@item.SupplierId</td>
+            <div class="modal fade" id="supplierModal">
 
-                                    <td>@item.SupplierName</td>
+                <div class="modal-dialog modal-lg">
 
-                                    <td>@item.ContactNo</td>
+                    <div class="modal-content">
 
-                                    <td>@item.Email</td>
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title" id="modalTitle">
+                                Supplier
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"> </button>
+                        </div>
 
-                                    <td>@item.Address</td>
+                        <div class="modal-body">
 
-                                    <td>
+                            <input type="hidden" id="SupplierId" />
 
-                                        <button class="btn btn-warning btn-sm"
-                                                onclick="EditSupplier(
+                            <div class="mb-2">
 
-                                            '@item.SupplierId',
+                                <label>Supplier Name</label>
 
-                                            '@item.SupplierName',
-
-                                            '@item.ContactNo',
-
-                                            '@item.Email',
-
-                                            '@item.Address'
-
-                                            )">
-
-                                            Edit
-
-                                        </button>
-
-                                        <button class="btn btn-danger btn-sm"
-                                                onclick="DeleteSupplier(@item.SupplierId)">
-
-                                            Delete
-
-                                        </button>
-
-                                    </td>
-
-                                </tr>
-                            }
-
-                        </tbody>
-
-                    </table>
-
-                    <div class="modal fade"
-                         id="supplierModal">
-
-                        <div class="modal-dialog">
-
-                            <div class="modal-content">
-
-                                <div class="modal-header bg-primary text-white">
-
-                                    <h5>Supplier</h5>
-
-                                </div>
-
-                                <div class="modal-body">
-
-                                    <input type="hidden"
-                                           id="SupplierId" />
-
-                                    <div class="mb-2">
-
-                                        <label>Supplier Name</label>
-
-                                        <input type="text"
-                                               id="SupplierName"
-                                               class="form-control" />
-
-                                    </div>
-
-                                    <div class="mb-2">
-
-                                        <label>Contact Number</label>
-
-                                        <input type="text"
-                                               id="ContactNo"
-                                               class="form-control" />
-
-                                    </div>
-
-                                    <div class="mb-2">
-
-                                        <label>Email</label>
-
-                                        <input type="email"
-                                               id="Email"
-                                               class="form-control" />
-
-                                    </div>
-
-                                    <div class="mb-2">
-
-                                        <label>Address</label>
-
-                                        <textarea id="Address"
-                                                  class="form-control"></textarea>
-
-                                    </div>
-
-                                </div>
-
-                                <div class="modal-footer">
-
-                                    <button class="btn btn-secondary"
-                                            data-bs-dismiss="modal">
-
-                                        Close
-
-                                    </button>
-
-                                    <button class="btn btn-primary"
-                                            onclick="SaveSupplier()">
-
-                                        Save
-
-                                    </button>
-
-                                </div>
+                                <input type="text" id="SupplierName" class="form-control" />
 
                             </div>
+
+                            <div class="mb-2">
+
+                                <label>Contact Number</label>
+
+                                <input type="text" id="ContactNo" class="form-control" />
+
+                            </div>
+
+                            <div class="mb-2">
+
+                                <label>Email</label>
+
+                                <input type="email" id="Email" class="form-control" />
+
+                            </div>
+
+                            <div class="mb-2">
+
+                                <label>Address</label>
+
+                                <textarea id="Address" class="form-control"></textarea>
+
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button class="btn btn-secondary" data-bs-dismiss="modal">
+                                Close
+                            </button>
+
+                            <button class="btn btn-primary" onclick="SaveSupplier()">
+                                Save
+                            </button>
 
                         </div>
 
@@ -258,14 +240,7 @@
 
     }
 
-    function EditSupplier
-        (
-            id,
-            name,
-            contact,
-            email,
-            address
-        ) {
+    function EditSupplier(id, name, contact, email, address) {
         $("#SupplierId").val(id);
 
         $("#SupplierName").val(name);
@@ -324,9 +299,6 @@
         });
 
     }
-
-
-
 
 </script>
 

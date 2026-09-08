@@ -19,17 +19,15 @@ namespace InventoryManagementSystem.Controllers
         // =========================
 
         [HttpGet]
-        [PermissionAuthorize("Role", PermissionType.View)]
+        [PermissionAuthorize("Roles", PermissionType.View)]
         public ActionResult Index()
         {
-            var data =
-                (from crm in db.CompanyRolesMappings
-                 join r in db.RolesMasters
-                     on crm.RoleId equals r.RoleId
-                 where crm.CompanyId == CurrentCompanyId
-                       && crm.IsActive
-                       && r.IsActive
-                 orderby r.RoleName
+            var data = (from crm in db.CompanyRolesMappings
+                        join r in db.RolesMasters
+                        on crm.RoleId equals r.RoleId
+                        where crm.CompanyId == CurrentCompanyId
+                        && r.IsActive //&& crm.IsActive
+                        orderby r.RoleName
                  select new RoleListVM
                  {
                      CompanyRoleId = crm.CompanyRoleId,
@@ -37,7 +35,8 @@ namespace InventoryManagementSystem.Controllers
                      RoleName = r.RoleName,
                      Description = r.Description,
                      IsSystemRole = r.IsSystemRole,
-                     IsActive = r.IsActive
+                     //IsActive = r.IsActive
+                     IsActive = crm.IsActive
                  })
                 .ToList();
 
@@ -58,7 +57,7 @@ namespace InventoryManagementSystem.Controllers
         // =========================
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [PermissionAuthorize("Role", PermissionType.Add)]
+        [PermissionAuthorize("Roles", PermissionType.Add)]
         public ActionResult Add(RolesMaster model)
         {
             if (!ModelState.IsValid)
@@ -66,17 +65,15 @@ namespace InventoryManagementSystem.Controllers
                 return View(model);
             }
 
-
             // Check role already assigned to current company
-            bool exists =
-                (from crm in db.CompanyRolesMappings
-                 join r in db.RolesMasters
-                     on crm.RoleId equals r.RoleId
-                 where crm.CompanyId == CurrentCompanyId
-                       && crm.IsActive
-                       && r.IsActive
-                       && r.RoleName == model.RoleName
-                 select r).Any();
+            bool exists = (from crm in db.CompanyRolesMappings
+                          join r in db.RolesMasters
+                          on crm.RoleId equals r.RoleId
+                          where crm.CompanyId == CurrentCompanyId
+                          && crm.IsActive
+                          && r.IsActive
+                          && r.RoleName == model.RoleName
+                          select r).Any();
 
 
             if (exists)
@@ -128,17 +125,13 @@ namespace InventoryManagementSystem.Controllers
         // =========================
         public ActionResult Edit(int id)
         {
-            var role =
-                (from crm in db.CompanyRolesMappings
-                 join r in db.RolesMasters
-                     on crm.RoleId equals r.RoleId
-                 where crm.CompanyRoleId == id
+            var role = (from crm in db.CompanyRolesMappings
+                        join r in db.RolesMasters
+                        on crm.RoleId equals r.RoleId
+                        where crm.CompanyRoleId == id
                        && crm.CompanyId == CurrentCompanyId
-                       && crm.IsActive
-                       && r.IsActive
-                 select r)
-                .FirstOrDefault();
-
+                       && r.IsActive // && crm.IsActive
+                        select r).FirstOrDefault();
 
             if (role == null)
             {
@@ -163,7 +156,7 @@ namespace InventoryManagementSystem.Controllers
         // =========================
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [PermissionAuthorize("Role", PermissionType.Edit)]
+        [PermissionAuthorize("Roles", PermissionType.Edit)]
         public ActionResult Edit(RolesMaster model)
         {
             if (!ModelState.IsValid)
@@ -173,13 +166,7 @@ namespace InventoryManagementSystem.Controllers
 
 
             // Find role mapping for current company
-            var mapping =
-                db.CompanyRolesMappings
-                  .FirstOrDefault(x =>
-                      x.CompanyRoleId == model.RoleId &&
-                      x.CompanyId == CurrentCompanyId &&
-                      x.IsActive);
-
+            var mapping = db.CompanyRolesMappings.FirstOrDefault(x => x.CompanyRoleId == model.RoleId && x.CompanyId == CurrentCompanyId && x.IsActive);
 
             /*
              * IMPORTANT:
@@ -191,13 +178,7 @@ namespace InventoryManagementSystem.Controllers
              * use RoleId condition below.
              */
 
-
-            var role =
-                db.RolesMasters
-                  .FirstOrDefault(x =>
-                      x.RoleId == model.RoleId &&
-                      x.IsActive);
-
+            var role = db.RolesMasters.FirstOrDefault(x => x.RoleId == model.RoleId && x.IsActive);
 
             if (role == null)
             {
@@ -213,17 +194,15 @@ namespace InventoryManagementSystem.Controllers
 
 
             // Check duplicate role for current company
-            bool exists =
-                (from crm in db.CompanyRolesMappings
-                 join r in db.RolesMasters
-                     on crm.RoleId equals r.RoleId
-                 where crm.CompanyId == CurrentCompanyId
-                       && crm.IsActive
-                       && r.IsActive
-                       && r.RoleName == model.RoleName
-                       && r.RoleId != model.RoleId
-                 select r).Any();
-
+            bool exists = (from crm in db.CompanyRolesMappings
+                          join r in db.RolesMasters
+                          on crm.RoleId equals r.RoleId
+                          where crm.CompanyId == CurrentCompanyId
+                          && crm.IsActive
+                          && r.IsActive
+                          && r.RoleName == model.RoleName
+                          && r.RoleId != model.RoleId
+                          select r).Any();
 
             if (exists)
             {
@@ -231,14 +210,12 @@ namespace InventoryManagementSystem.Controllers
                 return View(model);
             }
 
-
             role.RoleName = model.RoleName;
             role.Description = model.Description;
             role.ModifiedBy = CurrentUserId;
             role.ModifiedDate = DateTime.Now;
 
             db.SaveChanges();
-
 
             TempData["Success"] = "Role Updated Successfully.";
 
@@ -251,16 +228,10 @@ namespace InventoryManagementSystem.Controllers
         // =========================
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [PermissionAuthorize("Role", PermissionType.Delete)]
+        [PermissionAuthorize("Roles", PermissionType.Delete)]
         public JsonResult Delete(int id)
         {
-            var mapping =
-                db.CompanyRolesMappings
-                  .FirstOrDefault(x =>
-                      x.CompanyRoleId == id &&
-                      x.CompanyId == CurrentCompanyId &&
-                      x.IsActive);
-
+            var mapping = db.CompanyRolesMappings.FirstOrDefault(x => x.CompanyRoleId == id && x.CompanyId == CurrentCompanyId && x.IsActive);
 
             if (mapping == null)
             {
@@ -271,13 +242,7 @@ namespace InventoryManagementSystem.Controllers
                 });
             }
 
-
-            var role =
-                db.RolesMasters
-                  .FirstOrDefault(x =>
-                      x.RoleId == mapping.RoleId &&
-                      x.IsActive);
-
+            var role = db.RolesMasters.FirstOrDefault(x => x.RoleId == mapping.RoleId && x.IsActive);
 
             if (role == null)
             {
@@ -287,7 +252,6 @@ namespace InventoryManagementSystem.Controllers
                     message = "Role Not Found."
                 });
             }
-
 
             // System role delete nahi hoga
             if (role.IsSystemRole)
@@ -299,14 +263,12 @@ namespace InventoryManagementSystem.Controllers
                 });
             }
 
-
             // Only remove role from current company
             mapping.IsActive = false;
             mapping.ModifiedBy = CurrentUserId;
             mapping.ModifiedDate = DateTime.Now;
 
             db.SaveChanges();
-
 
             return Json(new
             {
@@ -322,25 +284,23 @@ namespace InventoryManagementSystem.Controllers
         [HttpGet]
         public JsonResult GetRoles()
         {
-            var roles = (
-                from crm in db.CompanyRolesMappings
-                join r in db.RolesMasters
-                    on crm.RoleId equals r.RoleId
-                where crm.CompanyId == CurrentCompanyId
-                      && crm.IsActive
-                      && r.IsActive
-                select new
-                {
-                    CompanyRoleId = crm.CompanyRoleId,
-                    RoleId = r.RoleId,
-                    RoleName = r.RoleName
-                }
-            ).OrderBy(x => x.RoleName).ToList();
+            var roles = (from crm in db.CompanyRolesMappings
+                        join r in db.RolesMasters
+                        on crm.RoleId equals r.RoleId
+                        where crm.CompanyId == CurrentCompanyId
+                        && crm.IsActive
+                        && r.IsActive
+                        select new
+                        {
+                            CompanyRoleId = crm.CompanyRoleId,
+                            RoleId = r.RoleId,
+                            RoleName = r.RoleName
+                        }).OrderBy(x => x.RoleName).ToList();
 
-            return Json(
-                roles,
-                JsonRequestBehavior.AllowGet
-            );
+                return Json(
+                    roles,
+                    JsonRequestBehavior.AllowGet
+                );
         }
 
 

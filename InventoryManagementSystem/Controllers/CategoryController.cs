@@ -24,28 +24,6 @@ namespace InventoryManagementSystem.Controllers
         InventoryDBContext db = new InventoryDBContext();
         private readonly string ServiceURL = ConfigurationManager.AppSettings["InventoryWebAPI"];
 
-        //[Route("")]
-        //public ActionResult Index()
-        //{
-        //    //if (Session["UserId"] == null)
-        //    if (HttpContext.User.Identity.Name == null)
-        //    {
-        //        return RedirectToAction("Login", "Account");
-        //    }
-
-        //    //var data = db.Categories.ToList();
-
-        //    // Use API And Bind Data By Using API
-        //    String FullURL = ServiceURL + "API/CategoryData/CategoryList";
-        //    WebClient client = new WebClient();
-        //    Stream ClientData = client.OpenRead(FullURL);
-        //    StreamReader reader = new StreamReader(ClientData);
-        //    string result_set = reader.ReadToEnd();
-        //    var data = Newtonsoft.Json.JsonConvert.DeserializeObject<List<Category>>(result_set);
-
-        //    return View(data);
-        //}
-
         [HttpGet]
         [Route("")]
         [PermissionAuthorize("Category", PermissionType.View)]
@@ -58,8 +36,8 @@ namespace InventoryManagementSystem.Controllers
 
             using (HttpClient client = new HttpClient())
             {
-                var response = await client.GetAsync(ServiceURL + "API/CategoryData/CategoryList?companyId"+ CurrentCompanyId);
-
+                var response = await client.GetAsync(ServiceURL + "API/CategoryData/CategoryList?companyId=" + CurrentCompanyId);
+                string responsejson = JsonConvert.SerializeObject(response);
                 if (!response.IsSuccessStatusCode)
                 {
                     return View(new List<Category>());
@@ -73,30 +51,6 @@ namespace InventoryManagementSystem.Controllers
             }
         }
 
-        //[HttpPost]
-        //public ActionResult SaveORUpdateCategory(Category model)
-        //{
-        //    try
-        //    {
-        //        string request = JsonConvert.SerializeObject(model);
-
-        //        String FullURL = ServiceURL + "API/CategoryData/SaveORUpdateCategory";
-        //        using (WebClient client = new WebClient())
-        //        {
-        //            client.Headers[HttpRequestHeader.ContentType] = "application/json";
-        //            var result = client.UploadData(FullURL, Encoding.UTF8.GetBytes(request));
-        //            return Json(result, JsonRequestBehavior.AllowGet);
-
-        //        }
-
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return Json(false, JsonRequestBehavior.AllowGet);
-        //    }
-
-
-        //}
 
         [HttpPost]
         [PermissionAuthorize("Category", PermissionType.Add)]
@@ -127,19 +81,11 @@ namespace InventoryManagementSystem.Controllers
 
                 using (HttpClient client = new HttpClient())
                 {
-                    var content = new StringContent(
-                        json,
-                        Encoding.UTF8,
-                        "application/json"
-                    );
+                    var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                    var response = await client.PostAsync(
-                        ServiceURL + "API/CategoryData/SaveORUpdateCategory",
-                        content
-                    );
+                    var response = await client.PostAsync(ServiceURL + "API/CategoryData/SaveORUpdateCategory", content);
 
-                    var result =
-                        await response.Content.ReadAsStringAsync();
+                    var result = await response.Content.ReadAsStringAsync();
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -158,30 +104,7 @@ namespace InventoryManagementSystem.Controllers
                 throw;
             }
         }
-
-        //[HttpPost]
-        //public JsonResult Delete(int id)
-        //{
-        //    try
-        //    {
-
-        //        String FullURL = ServiceURL + "API/CategoryData/DeleteCategory?id=" + id;
-        //        WebClient client = new WebClient();
-        //        Stream ClientData = client.OpenRead(FullURL);
-        //        StreamReader reader = new StreamReader(ClientData);
-        //        string result_set = reader.ReadToEnd();
-        //        var data = Newtonsoft.Json.JsonConvert.DeserializeObject<bool>(result_set);
-
-        //        return Json(data);
-        //    }
-        //    catch(Exception ex)
-        //    {
-        //        return Json(false);
-        //    }
-
-
-        //}
-
+        
         [HttpPost]
         [PermissionAuthorize("Category", PermissionType.Delete)]
         public async Task<JsonResult> Delete(int id)
@@ -190,11 +113,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 using (HttpClient client = new HttpClient())
                 {
-                    string url =
-                        ServiceURL +
-                        "API/CategoryData/DeleteCategory?id=" + id +
-                        "&companyId=" + CurrentCompanyId +
-                        "&userId=" + CurrentUserId;
+                    string url = ServiceURL + "API/CategoryData/DeleteCategory?id=" + id + "&companyId=" + CurrentCompanyId + "&userId=" + CurrentUserId;
 
                     var response = await client.PostAsync(url, null);
 
@@ -203,7 +122,7 @@ namespace InventoryManagementSystem.Controllers
                     return Json(JsonConvert.DeserializeObject(result));
                 }
             }
-            catch
+            catch(Exception ex)
             {
                 throw;
             }

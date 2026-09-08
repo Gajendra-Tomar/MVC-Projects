@@ -5,99 +5,126 @@
 }
 
 <h2>Categories</h2>
+<div class="container-fluid">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0"> Category List </h4>
 
-<button class="btn btn-success mb-3"
-        data-bs-toggle="modal"
-        data-bs-target="#categoryModal">
-    Add Category
-</button>
+            <button type="button" class="btn btn-light" id="IdAddCategory" data-bs-toggle="modal" data-bs-target="#categoryModal">
+                <i class="fa fa-plus"></i>
+                Add Category
+            </button>
 
-<input type="hidden" id="CategoryId" />
+        </div>
 
-<table class="table table-bordered">
+        <div class="card-body">
+            <div class="table-responsive">
 
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Category Name</th>
-            <th>Description</th>
-            <th>Action</th>
-        </tr>
-    </thead>
+                <table class="table table-bordered table-striped table-hover">
 
-    <tbody>
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Category Name</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
 
-        @foreach (var item in Model)
-        {
-        <tr>
+                    <tbody>
+                        @{
+                            int srNo = 1;
+                        }
 
-            <td>@item.CategoryId</td>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
 
-            <td>@item.CategoryName</td>
+                                @*<td>@item.CategoryId</td>*@
+                                <td>
+                                    @srNo
+                                </td>
 
-            <td>@item.Description</td>
+                                <td>@item.CategoryName</td>
 
-            <td>
+                                <td>@item.Description</td>
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge bg-success">
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">
+                                            Inactive
+                                        </span>
+                                    }
+                                </td>
 
-                <button class="btn btn-warning btn-sm"
-                        onclick="EditCategory(
-                    '@item.CategoryId',
-                    '@item.CategoryName',
-                    '@item.Description')">
+                                <td>
 
-                    Edit
+                                    <button class="btn btn-warning btn-sm" onclick="EditCategory('@item.CategoryId', '@item.CategoryName', '@item.Description')"> Edit </button>
 
-                </button>
+                                    @if (item.IsActive)
+                                    {
+                                        <button class="btn btn-danger btn-sm" onclick="DeleteCategory(@item.CategoryId)"> Delete </button>
+                                    }
 
-                <button class="btn btn-danger btn-sm"
-                        onclick="DeleteCategory(@item.CategoryId)">
+                                </td>
 
-                    Delete
+                            </tr>
 
-                </button>
+                            srNo++;
+                        }
 
-            </td>
+                    </tbody>
 
-        </tr>
-        }
-
-    </tbody>
-
-</table>
-
-
-
-
-<div class="modal fade"
-     id="categoryModal">
-
-    <div class="modal-dialog">
-
-        <div class="modal-content">
-
-            <div class="modal-header">
-                <h5>Add Category</h5>
-            </div>
-
-            <div class="modal-body">
-
-                <input type="text"
-                       id="CategoryName"
-                       class="form-control mb-2"
-                       placeholder="Category Name" />
-
-                <textarea id="Description"
-                          class="form-control"
-                          placeholder="Description"></textarea>
+                </table>
 
             </div>
 
-            <div class="modal-footer">
+            <div class="modal fade" id="categoryModal">
 
-                <button class="btn btn-primary"
-                        onclick="SaveCategory()">
-                    Save
-                </button>
+                <div class="modal-dialog">
+
+                    <div class="modal-content">
+
+                        <div class="modal-header">
+                            <h5 id="IdCategoryModel">Add Category</h5>
+                        </div>
+
+                        <div class="modal-body">
+
+                            <input type="text" id="CategoryName" class="form-control mb-2" placeholder="Category Name" />
+
+                            <textarea id="Description" class="form-control" placeholder="Description"></textarea>
+
+                            <label class="form-label d-block">
+                                Status
+                            </label>
+
+                            <div class="form-check mt-2">
+
+                                <input type="checkbox" id="IsActive" class="form-check-input" checked />
+
+                                <label class="form-check-label">
+                                    Active
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" id="btnSaveUpdateCategory" onclick="SaveCategory()"> Save </button>
+                        </div>
+
+                    </div>
+
+                </div>
 
             </div>
 
@@ -105,35 +132,26 @@
 
     </div>
 
+
+
 </div>
-
-
 
 
 <script>
 
     function SaveCategory() {
         if ($("#CategoryName").val() == "") {
-            Swal.fire(
-                "Validation",
-                "Enter Category Name",
-                "warning");
+            Swal.fire( "Validation", "Enter Category Name", "warning");
 
             return;
         }
 
         var obj =
         {
-            CategoryId:
-                $("#CategoryId").val(),
-
-            CategoryName:
-                $("#CategoryName").val(),
-
-            Description:
-                $("#Description").val(),
-
-            IsActive: true
+            CategoryId: $("#CategoryId").val(),
+            CategoryName: $("#CategoryName").val(),
+            Description: $("#Description").val(),
+            IsActive: $("#IsActive").is(":checked")
         };
 
         $.ajax({
@@ -164,6 +182,9 @@
         $("#CategoryName").val(name);
 
         $("#Description").val(description);
+
+        $("#IdCategoryModel").text("Update Category");
+        $("#btnSaveUpdateCategory").text("Update");
 
         $("#categoryModal").modal('show');
     }
@@ -198,6 +219,14 @@
     }
 
 
+    $("#IdAddCategory").on("click", function () {
+        $("#CategoryId").val("");
+        $("#CategoryName").val("");
+        $("#Description").val("");
+        $("#IdCategoryModel").text("Add Category");
+        $("#btnSaveUpdateCategory").text("Save");
+
+    });
 
 </script>
 

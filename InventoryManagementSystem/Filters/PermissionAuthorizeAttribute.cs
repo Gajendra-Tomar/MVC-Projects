@@ -11,9 +11,7 @@ namespace InventoryManagementSystem.Filters
         private readonly string _menuName;
         private readonly PermissionType _permissionType;
 
-        public PermissionAuthorizeAttribute(
-            string menuName,
-            PermissionType permissionType)
+        public PermissionAuthorizeAttribute(string menuName, PermissionType permissionType)
         {
             _menuName = menuName;
             _permissionType = permissionType;
@@ -31,9 +29,7 @@ namespace InventoryManagementSystem.Filters
 
             int companyRoleId;
 
-            if (!int.TryParse(
-                httpContext.Session["CompanyRoleID"].ToString(),
-                out companyRoleId))
+            if (!int.TryParse(httpContext.Session["CompanyRoleID"].ToString(), out companyRoleId))
             {
                 return false;
             }
@@ -78,11 +74,9 @@ namespace InventoryManagementSystem.Filters
             }
         }
 
-        protected override void HandleUnauthorizedRequest(
-            AuthorizationContext filterContext)
+        protected override void HandleUnauthorizedRequest(AuthorizationContext filterContext)
         {
-            bool isAjax =
-                filterContext.HttpContext.Request.IsAjaxRequest();
+            bool isAjax = filterContext.HttpContext.Request.IsAjaxRequest();
 
             if (isAjax)
             {

@@ -66,7 +66,7 @@ namespace InventoryManagementWebAPIService.Controllers
         }
 
         [HttpDelete]
-        [Route("DeleteSupplier/{id}")]
+        [Route("DeleteSupplier")]
         public IHttpActionResult DeleteSupplier(Guid companyId, int id, Guid userId)
         {
             var supplier = db.Suppliers.FirstOrDefault(x => x.SupplierId == id && x.CompanyId == companyId && x.IsActive);

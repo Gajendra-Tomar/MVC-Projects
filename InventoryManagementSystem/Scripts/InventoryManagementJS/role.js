@@ -22,7 +22,9 @@ function DeleteRole(id) {
 
                 type: 'POST',
 
-                data: { id: id },
+                data: {
+                    __RequestVerificationToken:
+                        $('input[name="__RequestVerificationToken"]').val(), id: id },
 
                 success: function (res) {
 

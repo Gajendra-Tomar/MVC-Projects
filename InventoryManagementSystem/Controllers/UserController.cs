@@ -27,7 +27,7 @@ namespace InventoryManagementSystem.Controllers
 
         [HttpGet]
         [Route("")]
-        [PermissionAuthorize("User", PermissionType.View)]
+        [PermissionAuthorize("Users", PermissionType.View)]
         public ActionResult Index()
         {
             //var ticket = FormsAuthentication.Decrypt(HttpContext.Request.Cookies[FormsAuthentication.FormsCookieName].Value);
@@ -79,18 +79,14 @@ namespace InventoryManagementSystem.Controllers
 
         //[AllowAnonymous]
         [HttpPost]
-        [PermissionAuthorize("User", PermissionType.Add)]
+        [PermissionAuthorize("Users", PermissionType.Add)]
         public async Task<JsonResult> SaveUser(UserAddVM model)
         {
             try
             {
                 if (!ModelState.IsValid)
                 {
-                    var errors = ModelState.Values
-                        .SelectMany(x => x.Errors)
-                        .Select(x => x.ErrorMessage)
-                        .Where(x => !string.IsNullOrEmpty(x))
-                        .ToList();
+                    var errors = ModelState.Values.SelectMany(x => x.Errors).Select(x => x.ErrorMessage).Where(x => !string.IsNullOrEmpty(x)).ToList();
 
                     return Json(new
                     {
@@ -99,10 +95,52 @@ namespace InventoryManagementSystem.Controllers
                     });
                 }
 
-                bool roleExists = db.CompanyRolesMappings.Any(x =>
-                    x.CompanyRoleId == model.CompanyRoleId &&
-                    x.CompanyId == CurrentCompanyId &&
-                    x.IsActive);
+                // -----------------------------
+                // DUPLICATE USERNAME
+                // -----------------------------
+
+                bool usernameExists = db.Users.Any(x => x.CompanyId == CurrentCompanyId && x.UserName == model.UserName);
+
+                if (usernameExists)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Username already exists."
+                    });
+                }
+
+                // -----------------------------
+                // DUPLICATE EMAIL
+                // -----------------------------
+
+                bool emailExists = db.Users.Any(x => x.CompanyId == CurrentCompanyId && x.Email == model.Email);
+
+                if (emailExists)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Email already registered."
+                    });
+                }
+
+                // -----------------------------
+                // DUPLICATE MOBILE
+                // -----------------------------
+
+                bool mobileExists = db.Users.Any(x => x.CompanyId == CurrentCompanyId && x.MobileNo == model.MobileNo);
+
+                if (mobileExists)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Mobile Number already registered."
+                    });
+                }
+
+                bool roleExists = db.CompanyRolesMappings.Any(x => x.CompanyRoleId == model.CompanyRoleId && x.CompanyId == CurrentCompanyId && x.IsActive);
 
                 if (!roleExists)
                 {
@@ -115,7 +153,7 @@ namespace InventoryManagementSystem.Controllers
                 string originalPassword = model.Password;
                 var user = new User
                 {
-                    UserId = Guid.NewGuid(),
+                    //UserId = Guid.NewGuid(),
 
                     UserName = model.UserName.Trim(),
 
@@ -144,35 +182,28 @@ namespace InventoryManagementSystem.Controllers
                     EmailVerified = false
                 };
 
-                using (HttpClient client = new HttpClient())
+                db.Users.Add(user);
+                db.SaveChanges();
+
+                AccountController objaccount = new AccountController();
+                objaccount.SavePasswordHistory(user.UserId, user.CompanyId, user.Password, user.UserId, originalPassword, "Registered User");
+
+                // Email
+                EmailHelper.SendEmail(model.Email, "Inventory System Registration",
+                    "Hello " + model.FullName +
+                    "<br/><br/>Welcome to Inventory Management System." +
+                    "<br/><br/>Your Password is : <b>" +
+                    originalPassword + "</b>"
+
+                    // + "<br/><br/>This OTP is valid for 10 minutes."
+                );
+
+                return Json(new
                 {
-                    client.BaseAddress = new Uri(apiUrl);
+                    success = true,
+                    message = "User Added Successfully,  Password sent to your registered email.",
+                });
 
-                    var json = JsonConvert.SerializeObject(user);
-
-                    var content = new StringContent(json, Encoding.UTF8, "application/json");
-
-                    HttpResponseMessage response = await client.PostAsync("API/UserData/AddUser", content);
-
-                    if (response.IsSuccessStatusCode)
-                    {
-                        AccountController objaccount = new AccountController();
-                        objaccount.SavePasswordHistory(user.UserId, user.CompanyId, user.Password, user.UserId, originalPassword, "Registered User");
-                        return Json(new
-                        {
-                            success = true,
-                            message = "User Created Successfully."
-                        });
-                    }
-
-                    string error = await response.Content.ReadAsStringAsync();
-
-                    return Json(new
-                    {
-                        success = false,
-                        message = error
-                    });
-                }
             }
             catch (Exception ex)
             {
@@ -185,18 +216,14 @@ namespace InventoryManagementSystem.Controllers
         }
 
         [HttpPost]
-        [PermissionAuthorize("User", PermissionType.Edit)]
+        [PermissionAuthorize("Users", PermissionType.Edit)]
         public async Task<JsonResult> UpdateUser(UserEditVM model)
         {
             try
             {
                 if (!ModelState.IsValid)
                 {
-                    var errors = ModelState.Values
-                        .SelectMany(x => x.Errors)
-                        .Select(x => x.ErrorMessage)
-                        .Where(x => !string.IsNullOrEmpty(x))
-                        .ToList();
+                    var errors = ModelState.Values.SelectMany(x => x.Errors).Select(x => x.ErrorMessage).Where(x => !string.IsNullOrEmpty(x)).ToList();
 
                     return Json(new
                     {
@@ -205,10 +232,7 @@ namespace InventoryManagementSystem.Controllers
                     });
                 }
 
-                bool roleExists = db.CompanyRolesMappings.Any(x =>
-                    x.CompanyRoleId == model.CompanyRoleId &&
-                    x.CompanyId == CurrentCompanyId &&
-                    x.IsActive);
+                bool roleExists = db.CompanyRolesMappings.Any(x => x.CompanyRoleId == model.CompanyRoleId && x.CompanyId == CurrentCompanyId && x.IsActive);
 
                 if (!roleExists)
                 {
@@ -239,34 +263,14 @@ namespace InventoryManagementSystem.Controllers
 
                 user.ModifiedBy = CurrentUserId;
                 user.ModifiedDate = DateTime.Now;
+                db.SaveChanges();
 
-                using (HttpClient client = new HttpClient())
+                return Json(new
                 {
-                    client.BaseAddress = new Uri(apiUrl);
+                    success = true,
+                    message = "User Updated Successfully."
+                });
 
-                    var json = JsonConvert.SerializeObject(user);
-
-                    var content = new StringContent(json, Encoding.UTF8, "application/json");
-
-                    var response = await client.PutAsync("API/UserData/UpdateUser", content);
-
-                    if (response.IsSuccessStatusCode)
-                    {
-                        return Json(new
-                        {
-                            success = true,
-                            message = "User Updated Successfully."
-                        });
-                    }
-
-                    string error = await response.Content.ReadAsStringAsync();
-
-                    return Json(new
-                    {
-                        success = false,
-                        message = error
-                    });
-                }
             }
             catch (Exception ex)
             {
@@ -278,37 +282,6 @@ namespace InventoryManagementSystem.Controllers
             }
         }
 
-
-        //public JsonResult Edit(Guid id)
-        //{
-        //    try
-        //    {
-        //        var user = db.Users.Include("CompanyRole").FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.UserId == id);
-        //        if (user == null)
-        //        {
-        //            return Json(new
-        //            {
-        //                success = false,
-        //                message = "User not found."
-        //            }, JsonRequestBehavior.AllowGet);
-        //        }
-
-        //        return Json(new
-        //        {
-        //            success = true,
-        //            data = user
-        //        }, JsonRequestBehavior.AllowGet);
-        //    }
-        //    catch(Exception ex)
-        //    {
-        //        return Json(new
-        //        {
-        //            success = false,
-        //            message = ex.Message
-        //        }, JsonRequestBehavior.AllowGet);
-        //    }
-
-        //}
 
         [HttpGet]
         public JsonResult Edit(Guid id)
@@ -374,49 +347,45 @@ namespace InventoryManagementSystem.Controllers
         }
 
 
-        //[HttpPost]
-        //public ActionResult Edit(User model)
-        //{
-        //    var user = db.Users.Find(model.UserId);
-
-        //    user.UserName = model.UserName;
-        //    user.FullName = model.FullName;
-        //    user.RoleId = model.RoleId;
-        //    user.IsActive = model.IsActive;
-
-        //    db.SaveChanges();
-
-        //    return RedirectToAction("Index");
-
-        //}
-
         [HttpPost]
-        [PermissionAuthorize("User", PermissionType.Delete)]
+        [PermissionAuthorize("Users", PermissionType.Delete)]
         public JsonResult Delete(Guid id)
         {
-            var user = db.Users.FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.UserId == id && x.IsActive);
+            try
+            {
+                var user = db.Users.FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.UserId == id && x.IsActive);
 
-            if (user == null)
+                if (user == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "User Not Found"
+                    });
+                }
+
+                user.ModifiedBy = CurrentUserId;
+                user.ModifiedDate = DateTime.Now;
+                user.IsActive = false;
+
+                db.SaveChanges();
+
+                return Json(new
+                {
+                    success = true,
+                    message = "User Deleted Successfully."
+                });
+
+            }
+            catch (Exception ex)
             {
                 return Json(new
                 {
                     success = false,
-                    message = "User Not Found"
-                });
+                    message = ex.Message
+                }, JsonRequestBehavior.AllowGet);
             }
-
-            user.ModifiedBy = CurrentUserId;
-            user.ModifiedDate = DateTime.Now;
-            user.IsActive = false;
-
-            db.SaveChanges();
-
-            return Json(new
-            {
-                success = true,
-                message = "User Deleted Successfully."
-            });
-
+            
         }
 
 

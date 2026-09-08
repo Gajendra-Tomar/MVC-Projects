@@ -147,9 +147,7 @@ function EditUser(id) {
                 return;
             }
 
-
             var data = response.data;
-
 
             $("#UserId").val(data.UserId);
 
@@ -162,35 +160,27 @@ function EditUser(id) {
             $("#MobileNo").val(data.MobileNo);
 
             $("#Password").val("");
-
             $("#ConfirmPassword").val("");
 
+            $("#divIDPassword").hide();
+            $("#divIDConfirmPassword").hide();
 
             LoadRoles(function () {
 
-                $("#CompanyRoleId").val(
-                    data.CompanyRoleId
-                );
+                $("#CompanyRoleId").val(data.CompanyRoleId);
 
-                $("#IsActive").prop(
-                    "checked",
-                    data.IsActive
-                );
-
+                $("#IsActive").prop("checked", data.IsActive);
 
                 $("#modalTitle").text("Edit User");
+                $("#btnSaveUpdateUser").text("Update User");
 
-
-                var modal = new bootstrap.Modal(
-                    document.getElementById("userModal")
-                );
+                var modal = new bootstrap.Modal(document.getElementById("userModal"));
 
                 modal.show();
 
             });
 
         },
-
         error: function (xhr, status, error) {
 
             console.log("Status:", xhr.status);
@@ -289,8 +279,7 @@ function SaveUser() {
     // Password enter kiya hai to format check hoga
     if (password !== "") {
 
-        var passwordRegex =
-            /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,16}$/;
+        var passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,16}$/;
 
         if (!passwordRegex.test(password)) {
 
@@ -427,6 +416,213 @@ function SaveUser() {
     $.ajax({
 
         url: "/User/SaveUser",
+
+        type: "POST",
+
+        contentType: "application/json; charset=utf-8",
+
+        dataType: "json",
+
+        data: JSON.stringify(model),
+
+        success: function (response) {
+
+            if (response.success) {
+
+                Swal.fire(
+                    "Success",
+                    response.message,
+                    "success"
+                ).then(function () {
+
+                    location.reload();
+
+                });
+
+            }
+            else {
+
+                Swal.fire(
+                    "Error",
+                    response.message,
+                    "error"
+                );
+
+            }
+
+        },
+        error: function (xhr, status, error) {
+
+            console.log("Status:", xhr.status);
+            console.log("Response:", xhr.responseText);
+            console.log("Error:", error);
+
+            var message = "Something went wrong.";
+
+            try {
+
+                var response = JSON.parse(xhr.responseText);
+
+                if (response.Message) {
+                    message = response.Message;
+                }
+                else if (response.message) {
+                    message = response.message;
+                }
+            }
+            catch (e) {
+
+                console.log("Unable to parse API error.");
+            }
+
+            Swal.fire(
+                "Error",
+                message,
+                "error"
+            );
+
+        }
+
+    });
+
+}
+
+
+function UpdateUser() {
+
+    var userId = $("#UserId").val();
+
+    var userName = $("#UserName").val().trim();
+
+    var fullName = $("#FullName").val().trim();
+
+    var companyRoleId = $("#CompanyRoleId").val();
+
+    var email = $("#Email").val().trim();
+
+    var mobileNo = $("#MobileNo").val().trim();
+
+    var isActive = $("#IsActive").is(":checked");
+
+
+    /* =========================
+       USERNAME VALIDATION
+    ========================= */
+
+    if (userName === "") {
+
+        Swal.fire(
+            "Validation",
+            "Please enter User Name.",
+            "warning"
+        );
+
+        $("#UserName").focus();
+
+        return;
+    }
+
+
+    if (!/^[a-zA-Z0-9_]+$/.test(userName)) {
+
+        Swal.fire(
+            "Validation",
+            "User Name can contain only letters, numbers and underscore (_). Spaces are not allowed.",
+            "warning"
+        );
+
+        $("#UserName").focus();
+
+        return;
+    }
+
+    /* =========================
+       FULL NAME
+    ========================= */
+
+    if (fullName === "") {
+
+        Swal.fire(
+            "Required",
+            "Please enter Full Name.",
+            "warning"
+        );
+
+        $("#FullName").focus();
+
+        return;
+    }
+
+
+    /* =========================
+       EMAIL
+    ========================= */
+
+    if (email === "") {
+
+        Swal.fire(
+            "Required",
+            "Please enter Email.",
+            "warning"
+        );
+
+        $("#Email").focus();
+
+        return;
+    }
+
+
+    /* =========================
+       ROLE
+    ========================= */
+
+    if (companyRoleId === "") {
+
+        Swal.fire(
+            "Required",
+            "Please select Role.",
+            "warning"
+        );
+
+        $("#CompanyRoleId").focus();
+
+        return;
+    }
+
+
+    /* =========================
+       MODEL
+    ========================= */
+
+    var model = {
+
+        UserId: userId,
+
+        UserName: userName,      
+
+        FullName: fullName,
+
+        CompanyRoleId: parseInt(companyRoleId),
+
+        Email: email,
+
+        MobileNo: mobileNo,
+
+        IsActive: isActive
+
+    };
+
+
+    console.log("User Model:", model);
+
+
+    /* =========================
+       AJAX SAVE
+    ========================= */
+
+    $.ajax({
+
+        url: "/User/UpdateUser",
 
         type: "POST",
 

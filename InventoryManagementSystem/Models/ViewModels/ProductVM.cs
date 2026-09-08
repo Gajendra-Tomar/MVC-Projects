@@ -23,6 +23,7 @@ namespace InventoryManagementSystem.Models.ViewModels
         public decimal? SalePrice { get; set; }
 
         public int? CurrentStock { get; set; }
+        public bool IsActive { get; set; }
 
     }
 }

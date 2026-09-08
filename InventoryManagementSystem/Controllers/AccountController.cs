@@ -147,10 +147,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 if (!ModelState.IsValid)
                 {
-                    var error = ModelState.Values
-                        .SelectMany(x => x.Errors)
-                        .Select(x => x.ErrorMessage)
-                        .FirstOrDefault();
+                    var error = ModelState.Values.SelectMany(x => x.Errors).Select(x => x.ErrorMessage).FirstOrDefault();
 
                     return Json(new
                     {
@@ -180,7 +177,7 @@ namespace InventoryManagementSystem.Controllers
                 }
 
                 // Username
-                if (db.Users.Any(x => x.UserName == model.UserName))
+                if (db.Users.Any(x => x.CompanyId == model.CompanyId && x.UserName == model.UserName))
                 {
                     return Json(new
                     {
@@ -190,7 +187,7 @@ namespace InventoryManagementSystem.Controllers
                 }
 
                 // Email
-                if (db.Users.Any(x => x.Email == model.Email))
+                if (db.Users.Any(x => x.CompanyId == model.CompanyId && x.Email == model.Email))
                 {
                     return Json(new
                     {
@@ -200,7 +197,7 @@ namespace InventoryManagementSystem.Controllers
                 }
 
                 // Mobile
-                if (db.Users.Any(x => x.MobileNo == model.MobileNo))
+                if (db.Users.Any(x => x.CompanyId == model.CompanyId && x.MobileNo == model.MobileNo))
                 {
                     return Json(new
                     {
@@ -266,18 +263,16 @@ namespace InventoryManagementSystem.Controllers
                 // Generate OTP
                 // -------------------------------------------------
 
-                string otp = GenerateOTP(users, "Register");
+                //string otp = GenerateOTP(users, "Register");
 
                 // Email
-                EmailHelper.SendEmail(
-                    model.Email,
-                    "Inventory System Registration",
+                EmailHelper.SendEmail(model.Email, "Inventory System Registration",
                     "Hello " + model.FullName +
                     "<br/><br/>Welcome to Inventory Management System." +
-                    "<br/><br/>Your OTP is : <b>" +
-                    otp +
-                    "</b>" +
-                    "<br/><br/>This OTP is valid for 10 minutes."
+                    "<br/><br/>Your Password is : <b>" +
+                    originalPassword + "</b>" 
+
+                    // + "<br/><br/>This OTP is valid for 10 minutes."
                 );
 
 
@@ -289,7 +284,7 @@ namespace InventoryManagementSystem.Controllers
                 return Json(new
                 {
                     success = true,
-                    message = "Registration successful. OTP sent to your email."
+                    message = "User Registration successful, Password sent to your registered email."
                 });
             }
             catch (Exception ex)

@@ -1,4 +1,4 @@
-﻿@model IEnumerable<InventoryManagementSystem.Models.RoleMaster>
+﻿@model IEnumerable<InventoryManagementSystem.Models.ViewModels.RoleListVM>
 
 @{
     ViewBag.Title = "Roles";
@@ -27,7 +27,7 @@
     <div class="card-body">
 
         <table class="table table-bordered">
-
+            @Html.AntiForgeryToken()
             <thead>
 
                 <tr>
@@ -54,23 +54,26 @@
 
                         <td>@item.Description</td>
 
-                        <td>
-
-                            @(item.IsActive ? "Active" : "Inactive")
-
-                        </td>
+                        @if (item.IsActive)
+                        {
+                            <td>Active</td>
+                            
+                        }
+                        else
+                        {
+                            <td>Inactive</td>
+                        }
 
                         <td>
 
                             <a href="@Url.Action("Edit", "Role", new { id = item.CompanyRoleId })">
                                 Edit
                             </a>
-
-                            <button class="btn btn-danger btn-sm"
-                                    onclick="DeleteRole('@item.CompanyRoleId')">
-
+                            @*<a href="@Url.Action("Delete", "Role", new { id = item.CompanyRoleId })">
+                Edit
+            </a>*@
+                            <button class="btn btn-danger btn-sm" onclick="DeleteRole('@item.CompanyRoleId')">
                                 Delete
-
                             </button>
                         </td>
 

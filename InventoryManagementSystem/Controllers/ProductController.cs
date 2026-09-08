@@ -1,12 +1,14 @@
 ﻿using System;
-using System.Linq;
-using System.Web.Mvc;
 using InventoryManagementSystem.DAL;
 using InventoryManagementSystem.Filters;
 using InventoryManagementSystem.Helper;
 using InventoryManagementSystem.Models;
 using InventoryManagementSystem.Models.ViewModels;
 using Newtonsoft.Json;
+using System.Linq;
+using System.Net.Http;
+using System.Threading.Tasks;
+using System.Web.Mvc;
 
 namespace InventoryManagementSystem.Controllers
 {
@@ -31,7 +33,7 @@ namespace InventoryManagementSystem.Controllers
                             on p.CategoryId equals c.CategoryId
                         where p.CompanyId == CurrentCompanyId
                               && c.CompanyId == CurrentCompanyId
-                              && p.IsActive
+                              //&& p.IsActive
                               && c.IsActive
                         select new ProductVM
                         {
@@ -41,7 +43,9 @@ namespace InventoryManagementSystem.Controllers
                             PurchasePrice = p.PurchasePrice,
                             SalePrice = p.SalePrice,
                             CurrentStock = p.CurrentStock,
-                            CategoryName = c.CategoryName
+                            CategoryName = c.CategoryName,
+                            CategoryId = c.CategoryId,
+                            IsActive = p.IsActive
                         }).ToList();
 
             return View(data);
@@ -72,7 +76,7 @@ namespace InventoryManagementSystem.Controllers
 
                 model.CurrentStock = 0;
 
-                model.IsActive = true;
+                model.IsActive = model.IsActive;
 
                 db.Products.Add(model);
                 db.SaveChanges();
@@ -102,18 +106,17 @@ namespace InventoryManagementSystem.Controllers
                 product.ModifiedBy = CurrentUserId;
 
                 product.ModifiedDate = DateTime.Now;
-                product.IsActive = true;
+                product.IsActive = model.IsActive;
                 db.SaveChanges();
 
-                var oldData = JsonConvert.SerializeObject(product);
+                //var oldData = JsonConvert.SerializeObject(product);
 
                 // update fields
 
-                AuditHelper.SaveLog(db, CurrentCompanyId, CurrentUserId, CurrentUserName, "Product", "Update", product.ProductId.ToString(), oldData,
-                JsonConvert.SerializeObject(product), Request);
+                // AuditHelper.SaveLog(db, CurrentCompanyId, CurrentUserId, CurrentUserName, "Product", "Update", product.ProductId.ToString(), oldData,
+                // JsonConvert.SerializeObject(product), Request);
 
             }
-
            
             return Json(true);
         }
@@ -132,6 +135,33 @@ namespace InventoryManagementSystem.Controllers
             return Json(data, JsonRequestBehavior.AllowGet);
 
         }
+
+
+        [HttpPost]
+        [PermissionAuthorize("Product", PermissionType.Delete)]
+        public async Task<JsonResult> Delete(int id)
+        {
+            try
+            {
+                string result = string.Empty;
+                var product = db.Products.FirstOrDefault(x => x.CompanyId == CurrentCompanyId && x.ProductId == id && x.IsActive);
+
+                if(product != null)
+                {
+                    product.IsActive = false;
+                    product.ModifiedBy = CurrentUserId;
+                    product.ModifiedDate = DateTime.Now;
+                    db.SaveChanges();
+                }
+                result = "Category deleted successfully.";                
+                return Json(JsonConvert.DeserializeObject(result));
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+
 
     }
 }
