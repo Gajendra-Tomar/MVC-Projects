@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace InventoryManagementWebAPIService.Models
 {
-    [Table("SalesDetail")]
+    [Table("SalesDetails")]
     public class SalesDetail
     {
         [Key]

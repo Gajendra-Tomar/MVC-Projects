@@ -162,7 +162,7 @@
                                 Close
                             </button>
 
-                            <button class="btn btn-primary" onclick="SaveSupplier()">
+                            <button class="btn btn-primary" id="btnsaveupdatesupplier" onclick="SaveSupplier()">
                                 Save
                             </button>
 
@@ -190,6 +190,7 @@
 
 
     function ClearSupplier() {
+        $("#btnsaveupdatesupplier").text("Save");
         $("#SupplierId").val("");
         $("#SupplierName").val("");
         $("#ContactNo").val("");
@@ -250,6 +251,7 @@
         $("#Email").val(email);
 
         $("#Address").val(address);
+        $("#btnsaveupdatesupplier").text("Update");
 
         $("#supplierModal").modal('show');
     }

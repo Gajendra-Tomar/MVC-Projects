@@ -205,7 +205,7 @@ VALUES
 
 ('Sales','Sales','Index',7,'sales.png', GETDATE()),
 
-('Sales List','Sales','List',8,'SalesList.png', GETDATE()),
+('Sales List','Sales','SalesList',8,'SalesList.png', GETDATE()),
 
 ('Reports','Report','Index',9,'report.png', GETDATE()),
 

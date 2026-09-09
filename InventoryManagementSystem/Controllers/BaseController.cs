@@ -10,9 +10,7 @@ namespace InventoryManagementSystem.Controllers
         {
             get
             {
-                return Session["UserId"] != null
-                    ? (Guid)Session["UserId"]
-                    : Guid.Empty;
+                return Session["UserId"] != null ? (Guid)Session["UserId"] : Guid.Empty;
             }
         }
 
@@ -20,9 +18,7 @@ namespace InventoryManagementSystem.Controllers
         {
             get
             {
-                return Session["CompanyId"] != null
-                    ? (Guid)Session["CompanyId"]
-                    : Guid.Empty;
+                return Session["CompanyId"] != null ? (Guid)Session["CompanyId"] : Guid.Empty;
             }
         }
 
@@ -30,9 +26,7 @@ namespace InventoryManagementSystem.Controllers
         {
             get
             {
-                return Session["CompanyRoleID"] != null
-                    ? (Guid)Session["CompanyRoleID"]
-                    : Guid.Empty;
+                return Session["CompanyRoleID"] != null ? (Guid)Session["CompanyRoleID"] : Guid.Empty;
             }
         }
 

@@ -109,12 +109,15 @@
 
             <div class="modal fade" id="productModal">
 
-                <div class="modal-dialog">
+                <div class="modal-dialog modal-lg">
 
                     <div class="modal-content">
 
-                        <div class="modal-header">
-                            <h5 id="IdAddProduct"> Add Product</h5>
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title" id="IdAddProduct">
+                                Add Product
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"> </button>
                         </div>
 
                         <div class="modal-body">
@@ -152,8 +155,14 @@
                         </div>
 
                         <div class="modal-footer">
+
+                            <button class="btn btn-secondary" data-bs-dismiss="modal">
+                                Close
+                            </button>
+
                             <button class="btn btn-primary" id="btnSaveUpdateProduct" onclick="SaveProduct()"> Save </button>
-                        </div>
+
+                        </div>                      
 
                     </div>
 
@@ -167,129 +176,129 @@
 </div>                                
 
                 
-                <script>
+ <script>
 
-                    function SaveProduct() {
-                        var obj =
-                        {
-                            ProductId: $("#ProductId").val(),
-                            CategoryId: $("#CategoryId").val(),
+     function SaveProduct() {
+         var obj =
+         {
+             ProductId: $("#ProductId").val(),
+             CategoryId: $("#CategoryId").val(),
 
-                            ProductName: $("#ProductName").val(),
+             ProductName: $("#ProductName").val(),
 
-                            ProductCode: $("#ProductCode").val(),
+             ProductCode: $("#ProductCode").val(),
 
-                            PurchasePrice: $("#PurchasePrice").val(),
+             PurchasePrice: $("#PurchasePrice").val(),
 
-                            SalePrice: $("#SalePrice").val(),
-                            IsActive: $("#IsActive").is(":checked")
-                        };
+             SalePrice: $("#SalePrice").val(),
+             IsActive: $("#IsActive").is(":checked")
+         };
 
-                        $.ajax({
+         $.ajax({
 
-                            url: '/Product/Save',
+             url: '/Product/Save',
 
-                            type: 'POST',
+             type: 'POST',
 
-                            data: obj,
+             data: obj,
 
-                            success: function () {
-                                if ($("#IdAddProduct").text() == "Add Product") {
-                                    Swal.fire("Success", "Product Saved", "success");
+             success: function () {
+                 if ($("#IdAddProduct").text() == "Add Product") {
+                     Swal.fire("Success", "Product Saved", "success");
 
-                                } else if ($("#IdAddProduct").text() == "Update Product") {
-                                    Swal.fire("Success", "Product Update", "success");
-                                } else {
-                                    Swal.fire("Success", "Product Save & Update", "success");
-                                }
+                 } else if ($("#IdAddProduct").text() == "Update Product") {
+                     Swal.fire("Success", "Product Update", "success");
+                 } else {
+                     Swal.fire("Success", "Product Save & Update", "success");
+                 }
 
-                                setTimeout(function () {
-                                    location.reload();
-                                }, 1000);
-                            }
-                        });
-                    }
+                 setTimeout(function () {
+                     location.reload();
+                 }, 1000);
+             }
+         });
+     }
 
-                    $(document).ready(function () {
+     $(document).ready(function () {
 
-                        LoadCategory();
+         LoadCategory();
 
-                        $('.table').DataTable();
-                    });
+         $('.table').DataTable();
+     });
 
-                    function LoadCategory() {
-                        $.get('/Product/GetCategories',
-                            function (data) {
-                                $("#CategoryId").empty();
+     function LoadCategory() {
+         $.get('/Product/GetCategories',
+             function (data) {
+                 $("#CategoryId").empty();
 
-                                $("#CategoryId").append('<option value="">Select Category</option>');
+                 $("#CategoryId").append('<option value="">Select Category</option>');
 
-                                $.each(data, function (i, v) {
-                                    $("#CategoryId").append(
+                 $.each(data, function (i, v) {
+                     $("#CategoryId").append(
 
-                                        '<option value="' + v.CategoryId + '">' + v.CategoryName + '</option>'
+                         '<option value="' + v.CategoryId + '">' + v.CategoryName + '</option>'
 
-                                    );
-                                });
-                            });
-                    }
-
-
-                    //function EditCategory(id, name, description) {
-
-                    function EditCategory(productId, productName, productCode, categoryId, purchasePrice, salePrice) {
-                        $("#ProductId").val(productId);
-                        $("#ProductName").val(productName);
-                        $("#ProductCode").val(productCode);
-                        $("#PurchasePrice").val(purchasePrice);
-                        $("#SalePrice").val(salePrice);
-                        $("#CategoryId").val(categoryId);
-                        $("#IdAddProduct").text("Update Product");
-                        $("#btnSaveUpdateProduct").text("Update");
-
-                        $("#productModal").modal('show');
-                    }
+                     );
+                 });
+             });
+     }
 
 
-                    function DeleteCategory(id) {
-                        Swal.fire({
+     //function EditCategory(id, name, description) {
 
-                            title: 'Delete Record?',
+     function EditCategory(productId, productName, productCode, categoryId, purchasePrice, salePrice) {
+         $("#ProductId").val(productId);
+         $("#ProductName").val(productName);
+         $("#ProductCode").val(productCode);
+         $("#PurchasePrice").val(purchasePrice);
+         $("#SalePrice").val(salePrice);
+         $("#CategoryId").val(categoryId);
+         $("#IdAddProduct").text("Update Product");
+         $("#btnSaveUpdateProduct").text("Update");
 
-                            icon: 'warning',
-
-                            showCancelButton: true
-
-                        }).then((result) => {
-
-                            if (result.isConfirmed) {
-                                $.ajax({
-
-                                    url: '/Product/Delete',
-
-                                    type: 'POST',
-
-                                    data: { id: id },
-
-                                    success: function () {
-                                        location.reload();
-                                    }
-                                });
-                            }
-                        });
-                    }
+         $("#productModal").modal('show');
+     }
 
 
-                    $("#btnAddProductModel").on("click", function () {
-                        $("#ProductId").val("");
-                        $("#ProductName").val("");
-                        $("#ProductCode").val("");
-                        $("#PurchasePrice").val("");
-                        $("#SalePrice").val("");
-                        $("#CategoryId").val("");
-                        $("#IdAddProduct").text("Add Product");
-                        $("#btnSaveUpdateProduct").text("Save");
+     function DeleteCategory(id) {
+         Swal.fire({
 
-                    });
+             title: 'Delete Record?',
 
-                </script>
+             icon: 'warning',
+
+             showCancelButton: true
+
+         }).then((result) => {
+
+             if (result.isConfirmed) {
+                 $.ajax({
+
+                     url: '/Product/Delete',
+
+                     type: 'POST',
+
+                     data: { id: id },
+
+                     success: function () {
+                         location.reload();
+                     }
+                 });
+             }
+         });
+     }
+
+
+     $("#btnAddProductModel").on("click", function () {
+         $("#ProductId").val("");
+         $("#ProductName").val("");
+         $("#ProductCode").val("");
+         $("#PurchasePrice").val("");
+         $("#SalePrice").val("");
+         $("#CategoryId").val("");
+         $("#IdAddProduct").text("Add Product");
+         $("#btnSaveUpdateProduct").text("Save");
+
+     });
+
+ </script>

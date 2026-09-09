@@ -88,12 +88,15 @@
 
             <div class="modal fade" id="categoryModal">
 
-                <div class="modal-dialog">
+                <div class="modal-dialog modal-lg">
 
                     <div class="modal-content">
 
-                        <div class="modal-header">
-                            <h5 id="IdCategoryModel">Add Category</h5>
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title" id="IdCategoryModel">
+                                Add Category
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"> </button>
                         </div>
 
                         <div class="modal-body">
@@ -119,7 +122,13 @@
                         </div>
 
                         <div class="modal-footer">
+
+                            <button class="btn btn-secondary" data-bs-dismiss="modal">
+                                Close
+                            </button>
+
                             <button class="btn btn-primary" id="btnSaveUpdateCategory" onclick="SaveCategory()"> Save </button>
+
                         </div>
 
                     </div>
@@ -138,6 +147,11 @@
 
 
 <script>
+
+    $(document).ready(function () {
+
+        $('.table').DataTable();
+    });
 
     function SaveCategory() {
         if ($("#CategoryName").val() == "") {

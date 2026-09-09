@@ -24,7 +24,7 @@ namespace InventoryManagementWebAPIService.Controllers
             //             .OrderByDescending(x => x.CustomerId)
             //             .ToList();
 
-            var list = db.Customers.Where(x => x.CompanyId == companyId && x.IsActive).ToList();
+            var list = db.Customers.Where(x => x.CompanyId == companyId).ToList();
 
             return Ok(list);
         }
@@ -38,7 +38,7 @@ namespace InventoryManagementWebAPIService.Controllers
                 return BadRequest("Customer Name is required.");
 
             model.CreatedDate = DateTime.Now;
-            model.IsActive = true;
+            model.IsActive = model.IsActive;
 
             db.Customers.Add(model);
             db.SaveChanges();
@@ -63,6 +63,8 @@ namespace InventoryManagementWebAPIService.Controllers
             customer.Email = model.Email;
             customer.Address = model.Address;
             customer.ModifiedBy = model.ModifiedBy;
+            customer.ModifiedDate = DateTime.Now;
+            customer.IsActive = model.IsActive;
 
             db.SaveChanges();
 
@@ -70,15 +72,12 @@ namespace InventoryManagementWebAPIService.Controllers
         }
 
         [HttpDelete]
-        [Route("DeleteCustomer/{id}")]
+        [Route("DeleteCustomer")]
         public IHttpActionResult DeleteCustomer(int id, Guid companyId, Guid userId)
         {
             //var customer = db.Customers.Find(id);
 
-            var customer = db.Customers.FirstOrDefault(x =>
-                x.CustomerId == id &&
-                x.CompanyId == companyId &&
-                x.IsActive);
+            var customer = db.Customers.FirstOrDefault(x => x.CustomerId == id && x.CompanyId == companyId && x.IsActive);
 
             if (customer == null)
             {
@@ -94,11 +93,10 @@ namespace InventoryManagementWebAPIService.Controllers
         }
 
         [HttpGet]
-        [Route("GetCustomerById/{id}")]
+        [Route("GetCustomerById")]
         public IHttpActionResult GetCustomerById(int id, Guid companyId, Guid userId)
         {
-            var customer = db.Customers
-                             .Where(x => x.CustomerId == id && x.CompanyId == companyId)
+            var customer = db.Customers.Where(x => x.CustomerId == id && x.CompanyId == companyId)
                              .Select(x => new
                              {
                                  x.CustomerId,
@@ -106,8 +104,7 @@ namespace InventoryManagementWebAPIService.Controllers
                                  x.MobileNo,
                                  x.Email,
                                  x.Address
-                             })
-                             .FirstOrDefault();
+                             }).FirstOrDefault();
 
             if (customer == null)
             {

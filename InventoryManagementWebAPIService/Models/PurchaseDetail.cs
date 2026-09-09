@@ -7,7 +7,7 @@ using System.Web;
 
 namespace InventoryManagementWebAPIService.Models
 {
-    [Table("PurchaseDetail")]
+    [Table("PurchaseDetails")]
     public class PurchaseDetail
     {
         [Key]

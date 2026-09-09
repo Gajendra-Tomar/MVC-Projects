@@ -27,20 +27,32 @@ namespace InventoryManagementSystem.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            using (HttpClient client = new HttpClient())
+            try
             {
-                HttpResponseMessage response = await client.GetAsync(apiUrl + "API/CustomerData/GetCustomers?companyId" + CurrentCompanyId);
-
-                if (!response.IsSuccessStatusCode)
+                using (HttpClient client = new HttpClient())
                 {
-                    return View(new List<Customer>());
+                    HttpResponseMessage response = await client.GetAsync(apiUrl + "API/CustomerData/GetCustomers?companyId=" + CurrentCompanyId);
+
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        return View(new List<Customer>());
+                    }
+
+                    var data = await response.Content.ReadAsStringAsync();
+                    var customers = JsonConvert.DeserializeObject<List<Customer>>(data);
+                    return View(customers);
+
                 }
-
-                var data = await response.Content.ReadAsStringAsync();
-                var customers = JsonConvert.DeserializeObject<List<Customer>>(data);
-                return View(customers);
-
             }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+
         }
 
         [HttpPost]

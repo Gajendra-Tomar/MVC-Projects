@@ -36,7 +36,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response = await client.GetAsync("API/PurchaseData/GetSuppliers?companyId" + CurrentCompanyId);
+                    HttpResponseMessage response = await client.GetAsync("API/PurchaseData/GetSuppliers?companyId=" + CurrentCompanyId);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -66,7 +66,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response = await client.GetAsync("API/ProductData/GetProducts?companyId" + CurrentCompanyId);
+                    HttpResponseMessage response = await client.GetAsync("API/ProductData/GetProducts?companyId=" + CurrentCompanyId);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -155,7 +155,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response = await client.GetAsync("API/PurchaseData/GetPurchaseList?companyId" + CurrentCompanyId);
+                    HttpResponseMessage response = await client.GetAsync("API/PurchaseData/GetPurchaseList?companyId=" + CurrentCompanyId);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -185,7 +185,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response = await client.GetAsync("API/PurchaseData/GetPurchaseById?companyId" + CurrentCompanyId + "&id=" + id);
+                    HttpResponseMessage response = await client.GetAsync("API/PurchaseData/GetPurchaseById?companyId=" + CurrentCompanyId + "&id=" + id);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -216,7 +216,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response = await client.DeleteAsync("API/PurchaseData/DeletePurchase?companyId" + CurrentCompanyId + "&id=" + id + "&userId=" + CurrentUserId);
+                    HttpResponseMessage response = await client.DeleteAsync("API/PurchaseData/DeletePurchase?companyId=" + CurrentCompanyId + "&id=" + id + "&userId=" + CurrentUserId);
 
                     if (response.IsSuccessStatusCode)
                     {

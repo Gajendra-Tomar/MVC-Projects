@@ -19,8 +19,10 @@ namespace InventoryManagementSystem.Filters
                     if (filterContext.HttpContext.Session != null)
                     {
                         if (filterContext.HttpContext.Session["CompanyId"] != null)
+                        {
                             log.CompanyId = (Guid)filterContext.HttpContext.Session["CompanyId"];
-
+                        }
+                            
                         if (filterContext.HttpContext.Session["UserId"] != null)
                             log.UserId = (Guid)filterContext.HttpContext.Session["UserId"];
 
@@ -28,40 +30,28 @@ namespace InventoryManagementSystem.Filters
                     }
 
                     // Controller & Action
-                    log.ControllerName =
-                        filterContext.RouteData.Values["controller"]?.ToString();
+                    log.ControllerName = filterContext.RouteData.Values["controller"]?.ToString();
 
-                    log.ActionName =
-                        filterContext.RouteData.Values["action"]?.ToString();
+                    log.ActionName = filterContext.RouteData.Values["action"]?.ToString();
 
                     // Request Details
-                    log.HttpMethod =
-                        filterContext.HttpContext.Request.HttpMethod;
+                    log.HttpMethod = filterContext.HttpContext.Request.HttpMethod;
 
-                    log.Url =
-                        filterContext.HttpContext.Request.Url?.ToString();
+                    log.Url = filterContext.HttpContext.Request.Url?.ToString();
 
                     // Exception
-                    log.ErrorMessage =
-                        filterContext.Exception.Message;
+                    log.ErrorMessage = filterContext.Exception.Message;
 
-                    log.StackTrace =
-                        filterContext.Exception.StackTrace;
+                    log.StackTrace = filterContext.Exception.StackTrace;
 
-                    log.InnerException =
-                        filterContext.Exception.InnerException?.ToString();
+                    log.InnerException = filterContext.Exception.InnerException?.ToString();
 
                     // Client Information
-                    log.IPAddress =
-                        filterContext.HttpContext.Request.UserHostAddress;
+                    log.IPAddress = filterContext.HttpContext.Request.UserHostAddress;
 
-                    log.BrowserName =
-                        filterContext.HttpContext.Request.Browser.Browser +
-                        " " +
-                        filterContext.HttpContext.Request.Browser.Version;
+                    log.BrowserName = filterContext.HttpContext.Request.Browser.Browser + " " + filterContext.HttpContext.Request.Browser.Version;
 
-                    log.CreatedDate =
-                        DateTime.Now;
+                    log.CreatedDate = DateTime.Now;
 
                     db.ErrorLogs.Add(log);
 

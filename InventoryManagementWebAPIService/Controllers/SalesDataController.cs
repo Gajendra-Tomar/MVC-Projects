@@ -45,10 +45,12 @@ namespace InventoryManagementWebAPIService.Controllers
                         detail.Qty = (int)item.Qty;
                         detail.Rate = item.Rate;
                         detail.Amount = item.Amount;
-
+                        detail.CompanyId = model.CompanyId;
+                        detail.CreatedDate = DateTime.Now;
+                        detail.CreatedBy = model.CreatedBy;
+                        detail.IsActive = true;
 
                         db.SalesDetails.Add(detail);
-
 
                         var product = db.Products.FirstOrDefault(x => x.CompanyId == model.CompanyId && x.ProductId == item.ProductId && x.IsActive);
 
@@ -105,7 +107,6 @@ namespace InventoryManagementWebAPIService.Controllers
                     sales.IsActive = true;
                     db.SaveChanges();
 
-
                     var oldDetails = db.SalesDetails.Where(x => x.SalesId == model.SalesId).ToList();
 
                     foreach (var item in oldDetails)
@@ -138,6 +139,11 @@ namespace InventoryManagementWebAPIService.Controllers
                         detail.Qty = (int)item.Qty;
                         detail.Rate = item.Rate;
                         detail.Amount = item.Amount;
+
+                        detail.CompanyId = model.CompanyId;
+                        detail.ModifiedDate = DateTime.Now;
+                        detail.ModifiedBy = model.ModifiedBy;
+                        detail.IsActive = true;
 
                         db.SalesDetails.Add(detail);
 

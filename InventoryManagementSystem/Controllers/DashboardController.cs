@@ -24,7 +24,6 @@ namespace InventoryManagementSystem.Controllers
         {
             var ticket = FormsAuthentication.Decrypt(HttpContext.Request.Cookies[FormsAuthentication.FormsCookieName].Value);
 
-
             string userId = Convert.ToString(ticket.UserData);
 
             if (HttpContext.User.Identity.Name == null)

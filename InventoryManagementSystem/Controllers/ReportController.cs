@@ -41,7 +41,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                HttpResponseMessage response = await client.GetAsync("API/ReportData/GetStockReport?companyId" + CurrentCompanyId);
+                HttpResponseMessage response = await client.GetAsync("API/ReportData/GetStockReport?companyId=" + CurrentCompanyId);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -70,7 +70,7 @@ namespace InventoryManagementSystem.Controllers
                 client.BaseAddress = new Uri(apiUrl);
 
                 //string url = $"API/ReportData/GetPurchaseReport?fromDate={fromDate}&toDate={toDate}&supplierId={supplierId}";
-                string url = $"API/ReportData/GetPurchaseReport?companyId" + CurrentCompanyId + "&fromDate=" + fromDate + "&toDate=" + toDate + "&supplierId=" + supplierId ;
+                string url = $"API/ReportData/GetPurchaseReport?companyId=" + CurrentCompanyId + "&fromDate=" + fromDate + "&toDate=" + toDate + "&supplierId=" + supplierId ;
 
                 HttpResponseMessage response = await client.GetAsync(url);
 
@@ -100,7 +100,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                string url = $"API/ReportData/GetSalesReport?companyId" + CurrentCompanyId + "&fromDate=" + fromDate + "&toDate=" + toDate + "&customerId=" + customerId;
+                string url = $"API/ReportData/GetSalesReport?companyId=" + CurrentCompanyId + "&fromDate=" + fromDate + "&toDate=" + toDate + "&customerId=" + customerId;
 
                 HttpResponseMessage response = await client.GetAsync(url);
 
@@ -125,7 +125,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                HttpResponseMessage response = await client.GetAsync("API/CustomerData/GetCustomers?companyId" + CurrentCompanyId);
+                HttpResponseMessage response = await client.GetAsync("API/CustomerData/GetCustomers?companyId=" + CurrentCompanyId);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -147,7 +147,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                string url = $"API/ReportData/GetPurchaseReport?companyId" + CurrentCompanyId + "&fromDate=" + fromDate + "&toDate=" + toDate + "&supplierId=" + supplierId;
+                string url = $"API/ReportData/GetPurchaseReport?companyId=" + CurrentCompanyId + "&fromDate=" + fromDate + "&toDate=" + toDate + "&supplierId=" + supplierId;
 
                 HttpResponseMessage response = await client.GetAsync(url);
 
@@ -207,7 +207,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                string url = $"API/ReportData/GetPurchaseReport?companyId" + CurrentCompanyId + "&fromDate=" + fromDate + "&toDate=" + toDate + "&supplierId=" + supplierId;
+                string url = $"API/ReportData/GetPurchaseReport?companyId=" + CurrentCompanyId + "&fromDate=" + fromDate + "&toDate=" + toDate + "&supplierId=" + supplierId;
 
                 HttpResponseMessage response = await client.GetAsync(url);
 
@@ -245,7 +245,7 @@ namespace InventoryManagementSystem.Controllers
 
                 client.BaseAddress = new Uri(apiUrl);
 
-                string url = $"API/ReportData/GetSalesReport?companyId" + CurrentCompanyId + "&fromDate=" + fromDate + "&toDate=" + toDate + "&customerId=" + customerId;
+                string url = $"API/ReportData/GetSalesReport?companyId=" + CurrentCompanyId + "&fromDate=" + fromDate + "&toDate=" + toDate + "&customerId=" + customerId;
 
                 HttpResponseMessage response = await client.GetAsync(url);
 
@@ -273,7 +273,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                string url = $"API/ReportData/GetSalesReport?companyId" + CurrentCompanyId + "&fromDate=" + fromDate + "&toDate=" + toDate + "&customerId=" + customerId;
+                string url = $"API/ReportData/GetSalesReport?companyId=" + CurrentCompanyId + "&fromDate=" + fromDate + "&toDate=" + toDate + "&customerId=" + customerId;
 
                 HttpResponseMessage response = await client.GetAsync(url);
 
@@ -335,7 +335,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                HttpResponseMessage response = await client.GetAsync("API/ReportData/GetStockReport?companyId" + CurrentCompanyId);
+                HttpResponseMessage response = await client.GetAsync("API/ReportData/GetStockReport?companyId=" + CurrentCompanyId);
 
                 if (!response.IsSuccessStatusCode)
                 {
@@ -361,7 +361,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 client.BaseAddress = new Uri(apiUrl);
 
-                HttpResponseMessage response = await client.GetAsync("API/ReportData/GetStockReport?companyId" + CurrentCompanyId);
+                HttpResponseMessage response = await client.GetAsync("API/ReportData/GetStockReport?companyId=" + CurrentCompanyId);
 
                 if (!response.IsSuccessStatusCode)
                 {

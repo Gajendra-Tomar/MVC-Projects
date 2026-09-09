@@ -75,6 +75,8 @@ namespace InventoryManagementWebAPIService.Controllers
                         detail.Amount = item.Amount;
                         detail.CompanyId = model.CompanyId;
                         detail.CreatedBy = model.CreatedBy;
+                        detail.CreatedDate = DateTime.Now;
+                        detail.IsActive = true;
 
                         db.PurchaseDetails.Add(detail);
 

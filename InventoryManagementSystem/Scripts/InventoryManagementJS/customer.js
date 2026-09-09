@@ -57,7 +57,8 @@ function SaveCustomer() {
 
         Email: $("#Email").val(),
 
-        Address: $("#Address").val()
+        Address: $("#Address").val(),
+        IsActive: $("#IsActive").is(":checked")
     };
 
     $.ajax({
