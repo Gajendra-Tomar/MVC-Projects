@@ -343,7 +343,7 @@
     $("#btnSaveUpdateUser").on("click", function () {
 
         debugger;
-        if ($("#btnSaveUpdateUser").text() == 'Save') {
+        if ($("#btnSaveUpdateUser").text().trim() == 'Save') {
             SaveUser();
         } else {
             UpdateUser();

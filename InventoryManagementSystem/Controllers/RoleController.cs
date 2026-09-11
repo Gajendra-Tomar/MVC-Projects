@@ -104,7 +104,7 @@ namespace InventoryManagementSystem.Controllers
             {
                 CompanyId = CurrentCompanyId,
                 RoleId = role.RoleId,
-                IsActive = true,
+                IsActive = model.IsActive,
                 CreatedDate = DateTime.Now,
                 CreatedBy = CurrentUserId
             };
@@ -210,10 +210,12 @@ namespace InventoryManagementSystem.Controllers
                 return View(model);
             }
 
+            mapping.IsActive = model.IsActive;
             role.RoleName = model.RoleName;
             role.Description = model.Description;
             role.ModifiedBy = CurrentUserId;
             role.ModifiedDate = DateTime.Now;
+            role.IsActive = model.IsActive;
 
             db.SaveChanges();
 

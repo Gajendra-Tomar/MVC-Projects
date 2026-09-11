@@ -203,10 +203,10 @@
              data: obj,
 
              success: function () {
-                 if ($("#IdAddProduct").text() == "Add Product") {
+                 if ($("#IdAddProduct").text().trim() == "Add Product") {
                      Swal.fire("Success", "Product Saved", "success");
 
-                 } else if ($("#IdAddProduct").text() == "Update Product") {
+                 } else if ($("#IdAddProduct").text().trim() == "Update Product") {
                      Swal.fire("Success", "Product Update", "success");
                  } else {
                      Swal.fire("Success", "Product Save & Update", "success");
