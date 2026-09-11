@@ -19,10 +19,28 @@ namespace InventoryManagementWebAPIService.Controllers
         [Route("GetSuppliers")]
         public IHttpActionResult GetSuppliers(Guid companyId)
         {
-            var list = db.Suppliers.Where(x => x.CompanyId == companyId).OrderByDescending(x => x.SupplierId).ToList();
+            var list = db.Suppliers
+                .Where(x => x.CompanyId == companyId)
+                .OrderByDescending(x => x.SupplierId)
+                .Select(x => new
+                {
+                    x.SupplierId,
+                    x.SupplierName,
+                    x.ContactNo,
+                    x.Email,
+                    x.Address,
+                    x.CompanyId,
+                    x.CreatedDate,
+                    x.CreatedBy,
+                    x.ModifiedDate,
+                    x.ModifiedBy,
+                    x.IsActive
+                })
+                .ToList();
 
             return Ok(list);
         }
+
 
         [HttpPost]
         [Route("AddSupplier")]
