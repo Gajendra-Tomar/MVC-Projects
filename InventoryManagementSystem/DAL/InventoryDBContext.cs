@@ -26,5 +26,22 @@ namespace InventoryManagementSystem.DAL
 
         public DbSet<PurchaseDetail> PurchaseDetails { get; set; }
 
+        public DbSet<OTPCode> OTPCodes { get; set; }
+        public DbSet<PasswordHistory> PasswordHistorys { get; set; }
+
+        public DbSet<RolesMaster> RolesMasters { get; set; }
+        public DbSet<CompanyRolesMapping> CompanyRolesMappings { get; set; }
+
+
+        public DbSet<MenusMaster> MenusMasters { get; set; }
+
+        public DbSet<RoleMenuPermission> RoleMenuPermissions { get; set; }
+
+        public DbSet<Company> Companies { get; set; }
+
+        public DbSet<AuditLog> AuditLogs { get; set; }
+
+        public DbSet<ErrorLog> ErrorLogs { get; set; }
+
     }
 }

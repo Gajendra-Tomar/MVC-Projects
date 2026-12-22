@@ -28,6 +28,17 @@ namespace InventoryManagementWebAPIService.DAL
         public DbSet<Sales> Sales { get; set; }
         public DbSet<SalesDetail> SalesDetails { get; set; }
 
+        public DbSet<RolesMaster> RolesMasters { get; set; }
+        public DbSet<CompanyRolesMapping> CompanyRolesMappings { get; set; }
+
+
+        public DbSet<MenusMaster> MenusMasters { get; set; }
+
+        public DbSet<RoleMenuPermission> RoleMenuPermissions { get; set; }
+
+        public DbSet<Company> Companies { get; set; }
+
+        public DbSet<ErrorLog> ErrorLogs { get; set; }
 
     }
 }

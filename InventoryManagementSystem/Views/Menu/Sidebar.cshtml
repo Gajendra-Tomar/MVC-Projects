@@ -1,0 +1,46 @@
+﻿@model IEnumerable<InventoryManagementSystem.Models.ViewModels.MenuPermissionVM>
+
+<div class="sidebar-header">
+
+    <h4>
+        <img src="~/Content/Images/InventoryManagement.png"
+             width="35"
+             height="35" />
+
+        Inventory
+    </h4>
+
+    <small>
+        Management System
+    </small>
+
+</div>
+
+<hr />
+
+<ul class="sidebar-menu">
+
+    @foreach (var item in Model)
+    {
+        <li class="nav-item">
+
+            <a href="@Url.Action(item.ActionName, item.ControllerName)"
+               class="nav-link menu-link">
+
+                <img src="~/Content/Images/@item.MenuIcon" class="sidebar-icon" alt="@item.MenuName" />
+
+                <span>
+                    @item.MenuName
+                </span>
+
+            </a>
+
+        </li>
+    }
+
+    <li class="nav-item">
+        @*<a href="/Account/Logout" class="nav-link text-danger fw-bold"> <img src="~/Content/Images/logout.png" class="sidebar-icon" /> Logout </a>*@
+        <a href="/Account/Logout" class="nav-link menu-link"> <img src="~/Content/Images/logout.png" class="sidebar-icon" /> Logout </a>
+    </li>
+
+</ul>

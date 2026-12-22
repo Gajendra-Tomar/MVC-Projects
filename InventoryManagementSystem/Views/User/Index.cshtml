@@ -1,0 +1,354 @@
+﻿@model IEnumerable<InventoryManagementSystem.Models.ViewModels.UserListVM>
+
+@{
+    ViewBag.Title = "User List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <div class="card shadow">
+
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+
+            <h4 class="mb-0"> User List </h4>
+
+            <button type="button" class="btn btn-light" onclick="OpenAddUser()">
+                <i class="fa fa-plus"></i>
+                Add User
+            </button>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped table-hover">
+
+                    <thead class="table-dark">
+
+                        <tr>
+
+                            <th>#</th>
+
+                            <th>User Name</th>
+
+                            <th>Full Name</th>
+
+                            <th>Email</th>
+
+                            <th>Mobile</th>
+
+                            <th>Role</th>
+
+                            <th>Status</th>
+
+                            <th>Email Verified</th>
+
+                            <th>Last Login</th>
+
+                            <th>Created Date</th>
+
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @{
+                            int srNo = 1;
+                        }
+
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <td>
+                                    @srNo
+                                </td>
+
+                                <td>
+                                    @item.UserName
+                                </td>
+
+                                <td>
+                                    @item.FullName
+                                </td>
+
+                                <td>
+                                    @item.Email
+                                </td>
+
+                                <td>
+                                    @item.MobileNo
+                                </td>
+
+                                <td>
+                                    @item.RoleName
+                                </td>
+
+                                <td>
+
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge bg-success">
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">
+                                            Inactive
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    @if (item.EmailVerified)
+                                    {
+                                        <span class="badge bg-success">
+                                            Verified
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            Not Verified
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    @(item.LastLoginDate.HasValue ? item.LastLoginDate.Value.ToString("dd-MM-yyyy HH:mm") : "-")
+
+                                </td>
+
+                                <td>
+                                    @item.CreatedDate.ToString("dd-MM-yyyy")
+                                </td>
+
+                                <td>
+
+                                    <button type="button" class="btn btn-warning btn-sm" onclick="EditUser('@item.UserId')">
+                                        <i class="fa fa-edit"></i>
+                                    </button>
+
+                                    @if (item.IsActive)
+                                    {
+                                        <button type="button" class="btn btn-danger btn-sm" onclick="DeleteUser('@item.UserId')">
+                                            <i class="fa fa-trash"></i>
+                                        </button>
+                                    }                                    
+
+                                </td>
+
+                            </tr>
+
+                            srNo++;
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- ================= USER MODAL ================= -->
+
+            <div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+
+                <div class="modal-dialog modal-lg">
+
+                    <div class="modal-content">
+
+                        <div class="modal-header bg-primary text-white">
+
+                            <h5 class="modal-title" id="modalTitle">
+                                Add User
+                            </h5>
+
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"> </button>
+
+                        </div>
+
+                        <div class="modal-body">
+
+                            <input type="hidden" id="UserId" value="" />
+
+                            <div class="row">
+
+
+                                <!-- User Name -->
+
+                                @*<div class="col-md-6 mb-3">
+
+                                    <label class="form-label">
+                                        User Name
+                                    </label>
+
+                                    <input type="text" id="UserName" class="form-control" placeholder="Enter user name" />
+
+                                </div>*@
+
+                                <div class="col-md-6 mb-3">
+                                    <label>User Name</label>
+
+                                    <input type="text" id="UserName" name="UserName" class="form-control" maxlength="100" autocomplete="off" placeholder="Enter username" />
+
+                                    <small class="text-muted">
+                                        Only letters, numbers and underscore (_) are allowed.
+                                    </small>
+                                </div>
+
+                                <!-- Full Name -->
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label">
+                                        Full Name
+                                    </label>
+
+                                    <input type="text" id="FullName" name="FullName" class="form-control" placeholder="Enter full name" />
+
+                                </div>
+
+
+                                <!-- Email -->
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label">Email</label>
+                                    <input type="email" id="Email" name="Email" class="form-control" placeholder="Enter email" />
+
+                                </div>
+
+
+                                <!-- Mobile -->
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label">Mobile</label>
+                                    <input type="number" maxlength="10" id="MobileNo" name="MobileNo" class="form-control" placeholder="Enter mobile number" />
+
+                                </div>
+
+
+                                <!-- Role -->
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label">Role</label>
+
+                                    <select id="CompanyRoleId" class="form-select">
+                                        <option value=""> Select Role </option>
+                                    </select>
+
+                                </div>
+
+
+                                <div class="col-md-6 mb-3" id="divIDPassword">
+                                    <label>Password</label>
+                                    <input type="password" id="Password" name="Password" class="form-control" placeholder="Please Enter Password.." />
+                                </div>
+
+                                <div class="col-md-6 mb-3" id="divIDConfirmPassword">
+                                    <label>Confirm Password</label>
+                                    <input type="password" id="ConfirmPassword" name="ConfirmPassword" class="form-control" placeholder="Please Enter Confirm Password.." />
+                                </div>
+
+                                <!-- Active -->
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label d-block">
+                                        Status
+                                    </label>
+
+                                    <div class="form-check mt-2">
+
+                                        <input type="checkbox" id="IsActive" class="form-check-input" checked />
+
+                                        <label class="form-check-label">
+                                            Active
+                                        </label>
+
+                                    </div>
+
+                                </div>
+
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="modal-footer">
+
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                Close
+                            </button>
+
+
+                            <button type="button" class="btn btn-success" id="btnSaveUpdateUser">
+                                <i class="fa fa-save"></i>
+                                Save
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ================= END USER MODAL ================= -->
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script src="~/Scripts/InventoryManagementJS/users.js"></script>
+
+
+<script type="text/javascript">
+
+    $(document).on("input", "#UserName", function () {
+
+        var value = $(this).val();
+
+        // Convert to lowercase
+        value = value.toLowerCase();
+
+        // Remove spaces and special characters
+        // Allowed: a-z, 0-9, _
+        value = value.replace(/[^a-z0-9_]/g, "");
+
+        $(this).val(value);
+    });
+
+
+    $("#btnSaveUpdateUser").on("click", function () {
+
+        debugger;
+        if ($("#btnSaveUpdateUser").text().trim() == 'Save') {
+            SaveUser();
+        } else {
+            UpdateUser();
+        }
+
+    });
+
+</script>

@@ -16,12 +16,11 @@ namespace InventoryManagementWebAPIService.Controllers
 
         [HttpGet]
         [Route("GetProducts")]
-        public IHttpActionResult GetProducts()
+        public IHttpActionResult GetProducts(Guid companyId)
         {
             try
             {
-                var data = db.Products
-                             .Where(x => x.IsActive)
+                var data = db.Products.Where(x => x.CompanyId == companyId && x.IsActive)
                              .OrderBy(x => x.ProductName)
                              .Select(x => new
                              {

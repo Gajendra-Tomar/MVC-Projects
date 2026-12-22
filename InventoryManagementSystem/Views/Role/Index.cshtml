@@ -1,0 +1,91 @@
+﻿@model IEnumerable<InventoryManagementSystem.Models.ViewModels.RoleListVM>
+
+@{
+    ViewBag.Title = "Roles";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card shadow">
+
+    <div class="card-header bg-primary text-white">
+
+        <div class="d-flex justify-content-between">
+
+            <h4>Roles</h4>
+
+            <a href="@Url.Action("Add")"
+               class="btn btn-light">
+
+                Add Role
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="card-body">
+
+        <table class="table table-bordered">
+            @Html.AntiForgeryToken()
+            <thead>
+
+                <tr>
+
+                    <th>Role</th>
+
+                    <th>Description</th>
+
+                    <th>Status</th>
+
+                    <th>Action</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>@item.RoleName</td>
+
+                        <td>@item.Description</td>
+
+                        @if (item.IsActive)
+                        {
+                            <td>Active</td>
+                            
+                        }
+                        else
+                        {
+                            <td>Inactive</td>
+                        }
+
+                        <td>
+
+                            <a href="@Url.Action("Edit", "Role", new { id = item.CompanyRoleId })">
+                                Edit
+                            </a>
+                            @*<a href="@Url.Action("Delete", "Role", new { id = item.CompanyRoleId })">
+                Edit
+            </a>*@
+                            <button class="btn btn-danger btn-sm" onclick="DeleteRole('@item.CompanyRoleId')">
+                                Delete
+                            </button>
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script src="~/Scripts/InventoryManagementJS/role.js"></script>

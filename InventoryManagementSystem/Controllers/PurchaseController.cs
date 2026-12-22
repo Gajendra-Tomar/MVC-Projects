@@ -1,4 +1,5 @@
 ﻿using InventoryManagementSystem.DAL;
+using InventoryManagementSystem.Filters;
 using InventoryManagementSystem.Models;
 using InventoryManagementSystem.Models.ViewModels;
 using Newtonsoft.Json;
@@ -15,7 +16,7 @@ using System.Web.Mvc;
 namespace InventoryManagementSystem.Controllers
 {
     [SessionAuthorize]
-    public class PurchaseController : Controller
+    public class PurchaseController : BaseController
     {
         private readonly string apiUrl = ConfigurationManager.AppSettings["InventoryWebAPI"];
         public ActionResult Index(int? id)
@@ -35,7 +36,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response = await client.GetAsync("API/PurchaseData/GetSuppliers");
+                    HttpResponseMessage response = await client.GetAsync("API/PurchaseData/GetSuppliers?companyId=" + CurrentCompanyId);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -65,8 +66,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response =
-                        await client.GetAsync("API/ProductData/GetProducts");
+                    HttpResponseMessage response = await client.GetAsync("API/ProductData/GetProducts?companyId=" + CurrentCompanyId);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -88,6 +88,7 @@ namespace InventoryManagementSystem.Controllers
 
 
         [HttpPost]
+        [PermissionAuthorize("Purchase", PermissionType.Add)]
         public async Task<JsonResult> Save(PurchaseVM model)
         {
             try
@@ -95,18 +96,22 @@ namespace InventoryManagementSystem.Controllers
                 using (HttpClient client = new HttpClient())
                 {
                     client.BaseAddress = new Uri(apiUrl);
-
-                    var json = JsonConvert.SerializeObject(model);
-                    var content = new StringContent(json, Encoding.UTF8, "application/json");
-
+                    model.CompanyId = CurrentCompanyId;
+                    
                     HttpResponseMessage response;
 
                     if (model.PurchaseId == 0)
                     {
+                        model.CreatedBy = CurrentUserId;
+                        var json = JsonConvert.SerializeObject(model);
+                        var content = new StringContent(json, Encoding.UTF8, "application/json");
                         response = await client.PostAsync("API/PurchaseData/SavePurchase", content);
                     }
                     else
                     {
+                        model.ModifiedBy = CurrentUserId;
+                        var json = JsonConvert.SerializeObject(model);
+                        var content = new StringContent(json, Encoding.UTF8, "application/json");
                         response = await client.PutAsync("API/PurchaseData/UpdatePurchase", content); // agar API HttpPut hai
                     }
 
@@ -150,7 +155,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response = await client.GetAsync("API/PurchaseData/GetPurchaseList");
+                    HttpResponseMessage response = await client.GetAsync("API/PurchaseData/GetPurchaseList?companyId=" + CurrentCompanyId);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -180,8 +185,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response =
-                        await client.GetAsync("API/PurchaseData/GetPurchaseById?id=" + id);
+                    HttpResponseMessage response = await client.GetAsync("API/PurchaseData/GetPurchaseById?companyId=" + CurrentCompanyId + "&id=" + id);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -203,6 +207,7 @@ namespace InventoryManagementSystem.Controllers
 
 
         [HttpPost]
+        [PermissionAuthorize("Purchase", PermissionType.Delete)]
         public async Task<JsonResult> Delete(int id)
         {
             try
@@ -211,8 +216,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response =
-                        await client.DeleteAsync("API/PurchaseData/DeletePurchase?id=" + id);
+                    HttpResponseMessage response = await client.DeleteAsync("API/PurchaseData/DeletePurchase?companyId=" + CurrentCompanyId + "&id=" + id + "&userId=" + CurrentUserId);
 
                     if (response.IsSuccessStatusCode)
                     {

@@ -18,12 +18,11 @@ namespace InventoryManagementWebAPIService.Controllers
 
         [HttpGet]
         [Route("GetSuppliers")]
-        public IHttpActionResult GetSuppliers()
+        public IHttpActionResult GetSuppliers(Guid companyId)
         {
             try
             {
-                var data = db.Suppliers
-                             .Where(x => x.IsActive)
+                var data = db.Suppliers.Where(x => x.CompanyId == companyId && x.IsActive)
                              .OrderBy(x => x.SupplierName)
                              .Select(x => new
                              {
@@ -57,6 +56,8 @@ namespace InventoryManagementWebAPIService.Controllers
                     purchase.Remarks = model.Remarks;
                     purchase.IsActive = true;
                     purchase.CreatedDate = DateTime.Now;
+                    purchase.CompanyId = model.CompanyId;
+                    purchase.CreatedBy = model.CreatedBy;
 
                     db.Purchases.Add(purchase);
 
@@ -72,10 +73,14 @@ namespace InventoryManagementWebAPIService.Controllers
                         detail.Qty = item.Qty;
                         detail.Rate = item.Rate;
                         detail.Amount = item.Amount;
+                        detail.CompanyId = model.CompanyId;
+                        detail.CreatedBy = model.CreatedBy;
+                        detail.CreatedDate = DateTime.Now;
+                        detail.IsActive = true;
 
                         db.PurchaseDetails.Add(detail);
 
-                        Product product = db.Products.FirstOrDefault(x => x.ProductId == item.ProductId);
+                        Product product = db.Products.FirstOrDefault(x => x.CompanyId == model.CompanyId && x.ProductId == item.ProductId);
 
                         if (product != null)
                         {
@@ -108,7 +113,7 @@ namespace InventoryManagementWebAPIService.Controllers
 
         [HttpGet]
         [Route("GetPurchaseList")]
-        public IHttpActionResult GetPurchaseList()
+        public IHttpActionResult GetPurchaseList(Guid companyId)
         {
             try
             {
@@ -116,7 +121,7 @@ namespace InventoryManagementWebAPIService.Controllers
                             join s in db.Suppliers
                             on p.SupplierId equals s.SupplierId
 
-                            where p.IsActive == true
+                            where p.CompanyId == companyId && p.IsActive == true
 
                             select new PurchaseListVM
                             {
@@ -128,7 +133,7 @@ namespace InventoryManagementWebAPIService.Controllers
 
                                 PurchaseDate = p.PurchaseDate,
 
-                                GrandTotal = p.GrandTotal
+                                GrandTotal = p.GrandTotal ?? 0m
                             }).OrderByDescending(x => x.PurchaseId).ToList();
 
                 return Ok(data);
@@ -141,12 +146,11 @@ namespace InventoryManagementWebAPIService.Controllers
 
         [HttpGet]
         [Route("GetPurchaseById")]
-        public IHttpActionResult GetPurchaseById(int id)
+        public IHttpActionResult GetPurchaseById(Guid companyId, int id)
         {
             try
             {
-                var purchase = db.Purchases
-                                 .FirstOrDefault(x => x.PurchaseId == id);
+                var purchase = db.Purchases.FirstOrDefault(x => x.CompanyId == companyId && x.PurchaseId == id);
 
                 if (purchase == null)
                     return NotFound();
@@ -157,11 +161,11 @@ namespace InventoryManagementWebAPIService.Controllers
                 model.SupplierId = purchase.SupplierId;
                 model.InvoiceNo = purchase.InvoiceNo;
                 model.PurchaseDate = purchase.PurchaseDate;
-                model.GrandTotal = purchase.GrandTotal;
+                model.GrandTotal = purchase.GrandTotal ?? 0m;
                 model.Remarks = purchase.Remarks;
 
                 model.PurchaseDetails = db.PurchaseDetails
-                                          .Where(x => x.PurchaseId == id)
+                                          .Where(x => x.CompanyId == companyId && x.PurchaseId == id)
                                           .Select(x => new PurchaseDetailVM
                                           {
                                               ProductId = x.ProductId,
@@ -188,8 +192,7 @@ namespace InventoryManagementWebAPIService.Controllers
                 try
                 {
 
-                    Purchase purchase = db.Purchases
-                      .FirstOrDefault(x => x.PurchaseId == model.PurchaseId);
+                    Purchase purchase = db.Purchases.FirstOrDefault(x => x.CompanyId == model.CompanyId && x.PurchaseId == model.PurchaseId);
 
                     purchase.SupplierId = model.SupplierId;
 
@@ -200,15 +203,16 @@ namespace InventoryManagementWebAPIService.Controllers
                     purchase.GrandTotal = model.GrandTotal;
 
                     purchase.Remarks = model.Remarks;
+                    purchase.ModifiedBy = model.ModifiedBy;
+                    purchase.ModifiedDate = DateTime.Now;
 
                     db.Entry(purchase).State = EntityState.Modified;
 
-                    var oldDetails = db.PurchaseDetails.Where(x => x.PurchaseId == model.PurchaseId).ToList();
+                    var oldDetails = db.PurchaseDetails.Where(x => x.CompanyId == model.CompanyId && x.PurchaseId == model.PurchaseId).ToList();
 
                     foreach (var item in oldDetails)
                     {
-                        Product product = db.Products
-                                            .FirstOrDefault(x => x.ProductId == item.ProductId);
+                        Product product = db.Products.FirstOrDefault(x => x.CompanyId == model.CompanyId && x.ProductId == item.ProductId);
 
                         if (product != null)
                         {
@@ -234,10 +238,14 @@ namespace InventoryManagementWebAPIService.Controllers
                         detail.Rate = item.Rate;
 
                         detail.Amount = item.Amount;
+                        detail.ModifiedBy = model.ModifiedBy;
+                        detail.ModifiedDate = DateTime.Now;
+                        detail.CompanyId = model.CompanyId;
+                        detail.IsActive = true;
 
                         db.PurchaseDetails.Add(detail);
 
-                        Product product = db.Products.FirstOrDefault(x => x.ProductId == item.ProductId);
+                        Product product = db.Products.FirstOrDefault(x => x.CompanyId == model.CompanyId && x.ProductId == item.ProductId);
 
                         if (product != null)
                         {
@@ -268,6 +276,35 @@ namespace InventoryManagementWebAPIService.Controllers
             }
         }
 
+
+        [Route("DeletePurchase")]
+        [HttpPost]
+        public IHttpActionResult DeletePurchase(int id, Guid companyId, Guid userId)
+        {
+            var data = db.Purchases.FirstOrDefault(x =>
+                x.PurchaseId == id &&
+                x.CompanyId == companyId &&
+                x.IsActive);
+
+            if (data == null)
+            {
+                return NotFound();
+            }
+
+            data.IsActive = false;
+
+            data.ModifiedBy = userId;
+
+            data.ModifiedDate = DateTime.Now;
+
+            db.SaveChanges();
+
+            return Ok(new
+            {
+                success = true,
+                message = "Purchase deleted successfully."
+            });
+        }
 
     }
 }

@@ -17,20 +17,20 @@ namespace InventoryManagementWebAPIService.Controllers
 
         [HttpGet]
         [Route("GetStockReport")]
-        public IHttpActionResult GetStockReport()
+        public IHttpActionResult GetStockReport(Guid companyId)
         {
             var data = (from p in db.Products
                         join c in db.Categories
                         on p.CategoryId equals c.CategoryId
-                        where p.IsActive
+                        where p.CompanyId == companyId && p.IsActive
                         select new StockReportVM
                         {
                             ProductId = p.ProductId,
                             ProductName = p.ProductName,
                             CategoryName = c.CategoryName,
                             CurrentStock = (int) p.CurrentStock,
-                            PurchasePrice = p.PurchasePrice,
-                            SalePrice = p.SalePrice
+                            PurchasePrice = p.PurchasePrice ?? 0m,
+                            SalePrice = p.SalePrice ?? 0m
                         }).ToList();
 
             return Ok(data);
@@ -39,19 +39,19 @@ namespace InventoryManagementWebAPIService.Controllers
 
         [HttpGet]
         [Route("GetPurchaseReport")]
-        public IHttpActionResult GetPurchaseReport(DateTime? fromDate, DateTime? toDate, int? supplierId)
+        public IHttpActionResult GetPurchaseReport(Guid companyId, DateTime? fromDate, DateTime? toDate, int? supplierId)
         {
             var query = from p in db.Purchases
                         join s in db.Suppliers
                         on p.SupplierId equals s.SupplierId
-                        where p.IsActive
+                        where p.CompanyId == companyId && p.IsActive
                         select new PurchaseListVM
                         {
                             PurchaseId = p.PurchaseId,
                             InvoiceNo = p.InvoiceNo,
                             SupplierName = s.SupplierName,
                             PurchaseDate = p.PurchaseDate,
-                            GrandTotal = p.GrandTotal
+                            GrandTotal = p.GrandTotal ?? 0m
                         };
 
             if (fromDate != null)
@@ -70,12 +70,12 @@ namespace InventoryManagementWebAPIService.Controllers
 
         [HttpGet]
         [Route("GetSalesReport")]
-        public IHttpActionResult GetSalesReport(DateTime? fromDate, DateTime? toDate, int? customerId)
+        public IHttpActionResult GetSalesReport(Guid companyId, DateTime? fromDate, DateTime? toDate, int? customerId)
         {
             var query = from s in db.Sales
                         join c in db.Customers
                         on s.CustomerId equals c.CustomerId
-                        where s.IsActive
+                        where s.CompanyId == companyId && s.IsActive
                         select new SalesReportVM
                         {
                             SalesId = s.SalesId,

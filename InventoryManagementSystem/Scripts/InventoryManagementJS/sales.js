@@ -69,13 +69,8 @@ function LoadProducts() {
             $.each(response, function (i, item) {
 
                 $("#ProductId").append(
-
-                    '<option value="' + item.ProductId +
-                    '" data-rate="' + item.SalePrice +
-                    '" data-stock="' + item.CurrentStock + '">' +
-
+                    '<option value="' + item.ProductId + '" data-rate="' + item.PurchasePrice + '">' +
                     item.ProductName +
-
                     '</option>');
 
             });

@@ -30,7 +30,8 @@ namespace InventoryManagementWebAPIService.Controllers
                     sales.Remarks = model.Remarks;
                     sales.IsActive = true;
                     sales.CreatedDate = DateTime.Now;
-
+                    sales.CreatedBy = model.CreatedBy;
+                    sales.CompanyId = model.CompanyId;
                     db.Sales.Add(sales);
 
                     db.SaveChanges();
@@ -44,11 +45,14 @@ namespace InventoryManagementWebAPIService.Controllers
                         detail.Qty = (int)item.Qty;
                         detail.Rate = item.Rate;
                         detail.Amount = item.Amount;
+                        detail.CompanyId = model.CompanyId;
+                        detail.CreatedDate = DateTime.Now;
+                        detail.CreatedBy = model.CreatedBy;
+                        detail.IsActive = true;
 
                         db.SalesDetails.Add(detail);
 
-
-                        var product = db.Products.FirstOrDefault(x => x.ProductId == item.ProductId);
+                        var product = db.Products.FirstOrDefault(x => x.CompanyId == model.CompanyId && x.ProductId == item.ProductId && x.IsActive);
 
                         if (product == null)
                             throw new Exception("Product Not Found.");
@@ -87,8 +91,7 @@ namespace InventoryManagementWebAPIService.Controllers
             {
                 try
                 {
-                    var sales = db.Sales
-                                  .FirstOrDefault(x => x.SalesId == model.SalesId);
+                    var sales = db.Sales.FirstOrDefault(x => x.CompanyId == model.CompanyId && x.SalesId == model.SalesId);
 
                     if (sales == null)
                         return BadRequest("Sales Not Found.");
@@ -98,18 +101,17 @@ namespace InventoryManagementWebAPIService.Controllers
                     sales.SalesDate = model.SalesDate;
                     sales.GrandTotal = model.GrandTotal;
                     sales.Remarks = model.Remarks;
-
+                    sales.ModifiedBy = model.ModifiedBy;
+                    sales.ModifiedDate = DateTime.Now;
+                    sales.CompanyId = model.CompanyId;
+                    sales.IsActive = true;
                     db.SaveChanges();
 
-
-                    var oldDetails = db.SalesDetails
-                   .Where(x => x.SalesId == model.SalesId)
-                   .ToList();
+                    var oldDetails = db.SalesDetails.Where(x => x.SalesId == model.SalesId).ToList();
 
                     foreach (var item in oldDetails)
                     {
-                        var product = db.Products
-                                        .FirstOrDefault(x => x.ProductId == item.ProductId);
+                        var product = db.Products.FirstOrDefault(x => x.CompanyId == model.CompanyId && x.ProductId == item.ProductId);
 
                         if (product != null)
                         {
@@ -122,8 +124,7 @@ namespace InventoryManagementWebAPIService.Controllers
 
                     foreach (var item in model.SalesDetails)
                     {
-                        var product = db.Products
-                                        .FirstOrDefault(x => x.ProductId == item.ProductId);
+                        var product = db.Products.FirstOrDefault(x => x.CompanyId == model.CompanyId && x.ProductId == item.ProductId && x.IsActive);
 
                         if (product == null)
                             throw new Exception("Product Not Found.");
@@ -138,6 +139,11 @@ namespace InventoryManagementWebAPIService.Controllers
                         detail.Qty = (int)item.Qty;
                         detail.Rate = item.Rate;
                         detail.Amount = item.Amount;
+
+                        detail.CompanyId = model.CompanyId;
+                        detail.ModifiedDate = DateTime.Now;
+                        detail.ModifiedBy = model.ModifiedBy;
+                        detail.IsActive = true;
 
                         db.SalesDetails.Add(detail);
 
@@ -169,11 +175,11 @@ namespace InventoryManagementWebAPIService.Controllers
 
         [HttpGet]
         [Route("GetSalesById")]
-        public IHttpActionResult GetSalesById(int id)
+        public IHttpActionResult GetSalesById(Guid companyId , int id)
         {
             try
             {
-                var sales = db.Sales.FirstOrDefault(x => x.SalesId == id);
+                var sales = db.Sales.FirstOrDefault(x => x.CompanyId == companyId && x.SalesId == id && x.IsActive);
 
                 if (sales == null)
                     return NotFound();
@@ -187,8 +193,7 @@ namespace InventoryManagementWebAPIService.Controllers
                 model.GrandTotal = sales.GrandTotal;
                 model.Remarks = sales.Remarks;
 
-                model.SalesDetails = db.SalesDetails
-                                       .Where(x => x.SalesId == id)
+                model.SalesDetails = db.SalesDetails.Where(x => x.SalesId == id)
                                        .Select(x => new SalesDetailVM
                                        {
                                            ProductId = x.ProductId,
@@ -208,25 +213,22 @@ namespace InventoryManagementWebAPIService.Controllers
 
         [HttpDelete]
         [Route("DeleteSales")]
-        public IHttpActionResult DeleteSales(int id)
+        public IHttpActionResult DeleteSales(Guid companyId, int id, Guid userId)
         {
             using (var transaction = db.Database.BeginTransaction())
             {
                 try
                 {
-                    var sales = db.Sales.FirstOrDefault(x => x.SalesId == id);
+                    var sales = db.Sales.FirstOrDefault(x => x.CompanyId == companyId && x.SalesId == id && x.IsActive);
 
                     if (sales == null)
                         return BadRequest("Sales Not Found.");
 
-                    var details = db.SalesDetails
-                                    .Where(x => x.SalesId == id)
-                                    .ToList();
+                    var details = db.SalesDetails.Where(x => x.SalesId == id).ToList();
 
                     foreach (var item in details)
                     {
-                        var product = db.Products
-                                        .FirstOrDefault(x => x.ProductId == item.ProductId);
+                        var product = db.Products.FirstOrDefault(x => x.CompanyId == companyId && x.ProductId == item.ProductId && x.IsActive);
 
                         if (product != null)
                         {
@@ -237,6 +239,8 @@ namespace InventoryManagementWebAPIService.Controllers
                     db.SalesDetails.RemoveRange(details);
 
                     // Soft Delete
+                    sales.ModifiedBy = userId;
+                    sales.ModifiedDate = DateTime.Now;
                     sales.IsActive = false;
 
                     db.SaveChanges();
@@ -262,14 +266,14 @@ namespace InventoryManagementWebAPIService.Controllers
 
         [HttpGet]
         [Route("GetSalesList")]
-        public IHttpActionResult GetSalesList()
+        public IHttpActionResult GetSalesList(Guid companyId)
         {
             try
             {
                 var data = (from s in db.Sales
                             join c in db.Customers
                             on s.CustomerId equals c.CustomerId
-                            where s.IsActive == true
+                            where s.CompanyId == companyId && s.IsActive == true
                             orderby s.SalesId descending
                             select new SalesListVM
                             {
@@ -296,17 +300,16 @@ namespace InventoryManagementWebAPIService.Controllers
 
         [HttpGet]
         [Route("GetInvoice")]
-        public IHttpActionResult GetInvoice(int id)
+        public IHttpActionResult GetInvoice(Guid companyId, int id)
         {
             try
             {
-                var sales = db.Sales.FirstOrDefault(x => x.SalesId == id && x.IsActive);
+                var sales = db.Sales.FirstOrDefault(x => x.CompanyId == companyId && x.SalesId == id && x.IsActive);
 
                 if (sales == null)
                     return NotFound();
 
-                var customer = db.Customers
-                                 .FirstOrDefault(x => x.CustomerId == sales.CustomerId);
+                var customer = db.Customers.FirstOrDefault(x => x.CompanyId == companyId && x.CustomerId == sales.CustomerId && x.IsActive);
 
                 InvoiceVM invoice = new InvoiceVM();
 

@@ -8,12 +8,13 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
+using System.Web.Security;
 
 namespace InventoryManagementSystem.Controllers
 {
     [RoutePrefix("Dashboard")]
     [SessionAuthorize]
-    public class DashboardController : Controller
+    public class DashboardController : BaseController
     {
         String apiUrl = ConfigurationManager.AppSettings["InventoryWebAPI"];
 
@@ -21,7 +22,11 @@ namespace InventoryManagementSystem.Controllers
         [Route("")]
         public ActionResult Index()
         {
-            if (Session["UserId"] == null)
+            var ticket = FormsAuthentication.Decrypt(HttpContext.Request.Cookies[FormsAuthentication.FormsCookieName].Value);
+
+            string userId = Convert.ToString(ticket.UserData);
+
+            if (HttpContext.User.Identity.Name == null)
             {
                 return RedirectToAction("Login", "Account");
             }
@@ -40,7 +45,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response = await client.GetAsync("API/DashboardData/GetDashboard");
+                    HttpResponseMessage response = await client.GetAsync("API/DashboardData/GetDashboard?companyId=" + CurrentCompanyId);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -79,7 +84,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response = await client.GetAsync("API/DashboardData/GetRecentSales");
+                    HttpResponseMessage response = await client.GetAsync("API/DashboardData/GetRecentSales?companyId=" + CurrentCompanyId);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -118,7 +123,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response = await client.GetAsync("API/DashboardData/GetRecentPurchases");
+                    HttpResponseMessage response = await client.GetAsync("API/DashboardData/GetRecentPurchases?companyId=" + CurrentCompanyId);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -152,7 +157,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response = await client.GetAsync("API/DashboardData/GetLowStockProducts");
+                    HttpResponseMessage response = await client.GetAsync("API/DashboardData/GetLowStockProducts?companyId=" + CurrentCompanyId);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -189,7 +194,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response = await client.GetAsync("API/DashboardData/GetMonthlySales");
+                    HttpResponseMessage response = await client.GetAsync("API/DashboardData/GetMonthlySales?companyId=" + CurrentCompanyId);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -228,7 +233,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response = await client.GetAsync("API/DashboardData/GetMonthlyPurchase");
+                    HttpResponseMessage response = await client.GetAsync("API/DashboardData/GetMonthlyPurchase?companyId=" + CurrentCompanyId);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -263,7 +268,7 @@ namespace InventoryManagementSystem.Controllers
                 {
                     client.BaseAddress = new Uri(apiUrl);
 
-                    HttpResponseMessage response = await client.GetAsync("API/DashboardData/GetMonthlyChart");
+                    HttpResponseMessage response = await client.GetAsync("API/DashboardData/GetMonthlyChart?companyId=" + CurrentCompanyId);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -287,7 +292,6 @@ namespace InventoryManagementSystem.Controllers
             }
 
         }
-
 
 
 
